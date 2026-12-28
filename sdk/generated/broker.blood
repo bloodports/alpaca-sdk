@@ -2293,7 +2293,7 @@ pub struct GetV1RebalancingRuns {
     pub limit: Option<i64> = .None,
 }
 pub fn GetV1RebalancingRuns.request(p: GetV1RebalancingRuns) -> alpaca.core.Request fails { alpaca.core.Error } {
-    let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/rebalancing/runs", format: .Json, pagination: .Token }
+    let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/rebalancing/runs", format: .Json, pagination: .NumericToken }
     if p.account_id is .Some(x) { r.param("account_id", x) }
     if p.status is .Some(x) { r.param("status", x) }
     if p.field_type is .Some(x) { r.param("type", x) }
@@ -2370,7 +2370,7 @@ pub struct GetV1RebalancingSubscriptions {
     pub limit: Option<i64> = .None,
 }
 pub fn GetV1RebalancingSubscriptions.request(p: GetV1RebalancingSubscriptions) -> alpaca.core.Request fails { alpaca.core.Error } {
-    let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/rebalancing/subscriptions", format: .Json, pagination: .Token }
+    let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/rebalancing/subscriptions", format: .Json, pagination: .NumericToken }
     if p.account_id is .Some(x) { r.param("account_id", x) }
     if p.portfolio_id is .Some(x) { r.param("portfolio_id", x) }
     if p.page_token is .Some(x) { if x < 0 || x > 1000000 { fail .Invalid } }
@@ -3164,7 +3164,7 @@ pub struct SearchVasPs {
     pub include_subsidiary_vas_ps: Option<bool> = .None,
 }
 pub fn SearchVasPs.request(p: SearchVasPs) -> alpaca.core.Request fails { alpaca.core.Error } {
-    let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/wallets/travel-rule/vasps", format: .Json, pagination: .None }
+    let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/wallets/travel-rule/vasps", format: .Json, pagination: .PageNumber }
     if p.q is .Some(x) { r.param("q", x) }
     if p.email_domain is .Some(x) { r.param("emailDomain", x) }
     if p.chainalysis_name is .Some(x) { r.param("chainalysisName", x) }
@@ -3177,6 +3177,9 @@ pub fn SearchVasPs.request(p: SearchVasPs) -> alpaca.core.Request fails { alpaca
     if p.include_subsidiary_vas_ps is .Some(x) { r.param("includeSubsidiaryVASPs", "${x}") }
     r.validate()?
     r
+}
+pub fn SearchVasPs.pages(p: SearchVasPs, maximum: u64) -> alpaca.Pages fails { alpaca.core.Error } {
+    alpaca.Pages.new(p.request()?, maximum)?
 }
 pub fn SearchVasPs.decode(response: alpaca.core.Response) -> alpaca.models.broker.SearchVasPsResponse fails { alpaca.core.Error } {
     response.decode<alpaca.models.broker.SearchVasPsResponse>()?

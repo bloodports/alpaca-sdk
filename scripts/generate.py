@@ -130,7 +130,11 @@ def generate(op):
     kind = ("Redirect" if status == "301" else "Events" if "text/event-stream" in content else
             "Mixed" if len(content) > 1 else "Binary" if content and "application/json" not in content else "Json" if content else "Empty")
     paging = "None"
-    if "page_token" in params:
+    if "page" in params and "per_page" in params:
+        paging = "PageNumber"
+    elif "page_token" in params and parameter(params["page_token"]) == "i64":
+        paging = "NumericToken"
+    elif "page_token" in params:
         paging = "Activities" if "/activities" in op["path"] else "Acats" if "/acats" in op["path"] else "Token"
     elif "offset" in params:
         paging = "Offset"
@@ -258,8 +262,12 @@ def generate(op):
                success=list(k for k in op["responses"] if k.startswith("2") or k == "301"),
                media=list(content),
                status="implemented", notes=op["notes"],
-               automatic_pagination=paging, pagination=[k for k in params if k in ("page_token", "offset", "after", "before", "cursor", "since")],
+               automatic_pagination=paging, pagination=[k for k in params if k in ("page_token", "page", "offset", "after", "before", "cursor", "since")],
                limits={k: v for k, v in params.items() if "maximum" in v or "minimum" in v})
+    if paging == "NumericToken":
+        row["notes"].append("next_page_token is an integer offset. Accepts null at the end.")
+    if paging == "PageNumber":
+        row["notes"].append("Zero-based VASP search. Stops at the page count, or a short result if pages is missing.")
     if kind == "Mixed":
         row["notes"].append("Raw response retains inline CSV/PDF. Decode JSON only for response_type=download_url.")
     if kind == "Redirect":

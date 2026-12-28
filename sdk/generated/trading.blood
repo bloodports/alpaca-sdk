@@ -889,7 +889,7 @@ pub struct SearchVasPs {
     pub include_subsidiary_vas_ps: Option<bool> = .None,
 }
 pub fn SearchVasPs.request(p: SearchVasPs) -> alpaca.core.Request fails { alpaca.core.Error } {
-    let r = alpaca.core.Request { family: .Trading, method: .Get, path: "/v2/wallets/travel-rule/vasps", format: .Json, pagination: .None }
+    let r = alpaca.core.Request { family: .Trading, method: .Get, path: "/v2/wallets/travel-rule/vasps", format: .Json, pagination: .PageNumber }
     if p.q is .Some(x) { r.param("q", x) }
     if p.email_domain is .Some(x) { r.param("emailDomain", x) }
     if p.chainalysis_name is .Some(x) { r.param("chainalysisName", x) }
@@ -902,6 +902,9 @@ pub fn SearchVasPs.request(p: SearchVasPs) -> alpaca.core.Request fails { alpaca
     if p.include_subsidiary_vas_ps is .Some(x) { r.param("includeSubsidiaryVASPs", "${x}") }
     r.validate()?
     r
+}
+pub fn SearchVasPs.pages(p: SearchVasPs, maximum: u64) -> alpaca.Pages fails { alpaca.core.Error } {
+    alpaca.Pages.new(p.request()?, maximum)?
 }
 pub fn SearchVasPs.decode(response: alpaca.core.Response) -> alpaca.models.trading.SearchVasPsResponse fails { alpaca.core.Error } {
     response.decode<alpaca.models.trading.SearchVasPsResponse>()?

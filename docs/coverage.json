@@ -1608,7 +1608,9 @@
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
-    "pagination": [],
+    "pagination": [
+      "page"
+    ],
     "limits": {}
   },
   {
@@ -2996,8 +2998,10 @@
       "application/json"
     ],
     "status": "implemented",
-    "notes": [],
-    "automatic_pagination": "Token",
+    "notes": [
+      "next_page_token is an integer offset. Accepts null at the end."
+    ],
+    "automatic_pagination": "NumericToken",
     "pagination": [
       "page_token"
     ],
@@ -3114,8 +3118,10 @@
       "application/json"
     ],
     "status": "implemented",
-    "notes": [],
-    "automatic_pagination": "Token",
+    "notes": [
+      "next_page_token is an integer offset. Accepts null at the end."
+    ],
+    "automatic_pagination": "NumericToken",
     "pagination": [
       "page_token"
     ],
@@ -4132,9 +4138,13 @@
       "application/json"
     ],
     "status": "implemented",
-    "notes": [],
-    "automatic_pagination": "None",
-    "pagination": [],
+    "notes": [
+      "Zero-based VASP search. Stops at the page count, or a short result if pages is missing."
+    ],
+    "automatic_pagination": "PageNumber",
+    "pagination": [
+      "page"
+    ],
     "limits": {
       "page": {
         "location": "query",
@@ -7630,9 +7640,13 @@
       "application/json"
     ],
     "status": "implemented",
-    "notes": [],
-    "automatic_pagination": "None",
-    "pagination": [],
+    "notes": [
+      "Zero-based VASP search. Stops at the page count, or a short result if pages is missing."
+    ],
+    "automatic_pagination": "PageNumber",
+    "pagination": [
+      "page"
+    ],
     "limits": {
       "page": {
         "location": "query",

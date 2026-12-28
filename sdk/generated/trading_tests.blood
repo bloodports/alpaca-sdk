@@ -526,7 +526,8 @@ test "trading searchVASPs wire" {
     assert op.target() == "/v2/wallets/travel-rule/vasps?q=a%2Fb%20%2B&emailDomain=a%2Fb%20%2B&chainalysisName=a%2Fb%20%2B&fields=a%2Fb%20%2B&page=7&per_page=7&order=a%2Fb%20%2B&includeSubsidiaryVASPs=true"
     assert op.format == .Json
     assert op.body is .None
-    assert op.pagination == .None
+    assert op.pagination == .PageNumber
+    check_page(op)?
     verify(op, 200)?
     let _ = alpaca.trading.wire.SearchVasPs.decode(fixture(r#"{"page":42,"pages":42,"total":42,"vasps":[{"address":"synthetic","city":"synthetic","country":"synthetic","did":"synthetic","emailDomain":"synthetic","id":"synthetic","name":"synthetic"}]}"#))?
     assert (try alpaca.trading.wire.SearchVasPs.decode(fixture("["))) is .Err(.Malformed)

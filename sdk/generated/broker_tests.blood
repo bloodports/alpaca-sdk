@@ -1425,7 +1425,7 @@ test "broker get-v1-rebalancing-runs wire" {
     assert op.target() == "/v1/rebalancing/runs?account_id=a%2Fb%20%2B&status=a%2Fb%20%2B&type=a%2Fb%20%2B&page_token=7&limit=7"
     assert op.format == .Json
     assert op.body is .None
-    assert op.pagination == .Token
+    assert op.pagination == .NumericToken
     check_page(op)?
     verify(op, 200)?
     let _ = alpaca.broker.wire.GetV1RebalancingRuns.decode(fixture(r#"{"next_page_token":42,"runs":[{"account_id":"synthetic","canceled_at":"synthetic","completed_at":"synthetic","failed_orders":[{}]}]}"#))?
@@ -1474,7 +1474,7 @@ test "broker get-v1-rebalancing-subscriptions wire" {
     assert op.target() == "/v1/rebalancing/subscriptions?account_id=a%2Fb%20%2B&portfolio_id=a%2Fb%20%2B&page_token=7&limit=7"
     assert op.format == .Json
     assert op.body is .None
-    assert op.pagination == .Token
+    assert op.pagination == .NumericToken
     check_page(op)?
     verify(op, 200)?
     let _ = alpaca.broker.wire.GetV1RebalancingSubscriptions.decode(fixture(r#"{"next_page_token":42,"subscriptions":[{"account_id":"synthetic","created_at":"synthetic","id":"synthetic","last_rebalanced_at":"synthetic","portfolio_id":"synthetic","trade_marker":{}}]}"#))?
@@ -1963,7 +1963,8 @@ test "broker searchVASPs wire" {
     assert op.target() == "/v1/wallets/travel-rule/vasps?q=a%2Fb%20%2B&emailDomain=a%2Fb%20%2B&chainalysisName=a%2Fb%20%2B&fields=a%2Fb%20%2B&page=7&per_page=7&order=a%2Fb%20%2B&includeSubsidiaryVASPs=true"
     assert op.format == .Json
     assert op.body is .None
-    assert op.pagination == .None
+    assert op.pagination == .PageNumber
+    check_page(op)?
     verify(op, 200)?
     let _ = alpaca.broker.wire.SearchVasPs.decode(fixture(r#"{"page":42,"pages":42,"total":42,"vasps":[{"address":"synthetic","city":"synthetic","country":"synthetic","did":"synthetic","emailDomain":"synthetic","id":"synthetic","name":"synthetic"}]}"#))?
     assert (try alpaca.broker.wire.SearchVasPs.decode(fixture("["))) is .Err(.Malformed)

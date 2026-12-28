@@ -78,10 +78,48 @@ priv fn check_page(op: alpaca.core.Request) fails { alpaca.core.Error } {
         .Acats => r#"{"page_token_next":"next+/"}"#,
         .Activities => r#"[{},{},{},{},{},{},{"id":"next+/"}]"#,
         .Offset => "[{},{},{},{},{},{},{}]",
+        .NumericToken => r#"{"next_page_token":14}"#,
+        .PageNumber => r#"{"vasps":[{}],"page":7,"pages":9}"#,
         .None => fail .Invalid,
     }
     pages.observe(fixture(data))?
     let url = pages.current()?.target()
     if op.pagination == .Offset { assert url.contains("offset=14") }
+    else if op.pagination == .NumericToken { assert url.contains("page_token=14") }
+    else if op.pagination == .PageNumber { assert url.contains("page=8") }
     else { assert url.contains("page_token=next%2B%2F") }
+}
+
+test "Broker rebalancing uses a numeric cursor and respects its upper bound" {
+    let pages = alpaca.broker.wire.GetV1RebalancingRuns { limit: .Some(100) }.pages(4)?
+    provide { http.Client.Stub(.empty()), alpaca.auth.Basic("mock", "only"), alpaca.transport.Offline } {
+        let c = alpaca.Client.broker_sandbox()
+        http.ClientStubCtrl.on_get("/v1/rebalancing/runs", 200, r#"{"runs":[],"next_page_token":100}"#)
+        let .Some(first) = pages.next(c)? else { fail alpaca.core.Error.Invalid }
+        let result = alpaca.broker.wire.GetV1RebalancingRuns.decode(first)?
+        assert result.next_page_token is .Some(n) && n.text == "100"
+        assert pages.current()?.target() == "/v1/rebalancing/runs?limit=100&page_token=100"
+        http.ClientStubCtrl.clear_routes()
+        http.ClientStubCtrl.on_get("/v1/rebalancing/runs", 200, r#"{"runs":[],"next_page_token":null}"#)
+        assert pages.next(c)? is .Some(_)
+        assert pages.next(c)? is .None
+        assert http.ClientStubCtrl.request_count() == 2
+    }
+    let repeated = alpaca.broker.wire.GetV1RebalancingSubscriptions { page_token: .Some(200) }.pages(3)?
+    assert (try repeated.observe(fixture(r#"{"next_page_token":100}"#))) is .Err(.PageCycle)
+    let beyond = alpaca.broker.wire.GetV1RebalancingSubscriptions {}.pages(2)?
+    assert (try beyond.observe(fixture(r#"{"next_page_token":1000001}"#))) is .Err(.PageLimit)
+}
+
+test "zero-based directory paging preserves filters and handles omitted counts" {
+    let p = alpaca.trading.wire.SearchVasPs { q: .Some("local"), per_page: .Some(1) }.pages(3)?
+    p.observe(fixture(r#"{"vasps":[{}],"page":0,"pages":2}"#))?
+    assert p.current()?.target() == "/v2/wallets/travel-rule/vasps?q=local&per_page=1&page=1"
+    p.observe(fixture(r#"{"vasps":[{}],"page":1,"pages":2}"#))?
+    assert (try p.current()) is .Err(.PageLimit)
+    let search = alpaca.broker.wire.SearchVasPs { per_page: .Some(2) }.pages(3)?
+    search.observe(fixture(r#"{"vasps":[{},{}]}"#))?
+    assert search.current()?.target().ends_with("&page=1")
+    search.observe(fixture(r#"{"vasps":[{}]}"#))?
+    assert (try search.current()) is .Err(.PageLimit)
 }

@@ -33,17 +33,34 @@ pub fn option(account_id: str, contract: alpaca.trading.OptionOrder) -> alpaca.c
     alpaca.broker.wire.CreateOrderForAccount { account_id: account_id.clone(), body }.request()?
 }
 
-pub fn fixed_income(account_id: str, security: str, par: str, side: alpaca.trading.Side, limit: Option<str>, client_id: str) -> alpaca.core.Request fails { alpaca.core.Error } {
-    let kind: alpaca.trading.Kind = if limit is .Some(price) { .Limit(price.clone()) } else { .Market }
-    order(account_id, alpaca.trading.Order {
-        symbol: security.clone(), amount: .Quantity(par.clone()), side, kind, client_order_id: .Some(client_id.clone()),
+pub struct FixedIncome {
+    pub account_id: str,
+    pub security: str,
+    pub par: str,
+    pub side: alpaca.trading.Side,
+    pub limit: Option<str> = .None,
+    pub client_order_id: str,
+}
+
+pub fn FixedIncome.request(o: FixedIncome) -> alpaca.core.Request fails { alpaca.core.Error } {
+    let kind: alpaca.trading.Kind = if o.limit is .Some(price) { .Limit(price.clone()) } else { .Market }
+    order(o.account_id, alpaca.trading.Order {
+        symbol: o.security.clone(), amount: .Quantity(o.par.clone()), side: o.side, kind,
+        client_order_id: .Some(o.client_order_id.clone()),
     })?
 }
 
-pub fn ipo(account_id: str, offering: str, notional: str, client_id: str) -> alpaca.core.Request fails { alpaca.core.Error } {
-    order(account_id, alpaca.trading.Order {
-        symbol: offering.clone(), amount: .Notional(notional.clone()), side: .Buy,
-        kind: .Market, duration: .Gtc, client_order_id: .Some(client_id.clone()),
+pub struct Ipo {
+    pub account_id: str,
+    pub offering: str,
+    pub notional: str,
+    pub client_order_id: str,
+}
+
+pub fn Ipo.request(o: Ipo) -> alpaca.core.Request fails { alpaca.core.Error } {
+    order(o.account_id, alpaca.trading.Order {
+        symbol: o.offering.clone(), amount: .Notional(o.notional.clone()), side: .Buy,
+        kind: .Market, duration: .Gtc, client_order_id: .Some(o.client_order_id.clone()),
     })?
 }
 

@@ -92,7 +92,10 @@ test "options support stop limits and Broker spread commission per contract" {
 }
 
 test "IPO and fixed income requests use distinct quantities and replacement rules" {
-    let indication = std.json.Value.parse(alpaca.broker.ipo("user", "OFFERING", "800.00", "local")?.body ?? "")?
+    let ipo = alpaca.broker.Ipo {
+        account_id: "user", offering: "OFFERING", notional: "800.00", client_order_id: "local",
+    }
+    let indication = std.json.Value.parse(ipo.request()?.body ?? "")?
     assert alpaca.core.field(indication, "qty") is .Absent
     assert alpaca.core.text(indication, "notional")? == "800.00"
     assert alpaca.core.text(indication, "time_in_force")? == "gtc"
@@ -102,7 +105,9 @@ test "IPO and fixed income requests use distinct quantities and replacement rule
     let patch = replace_ipo("oid", "900.00")?
     assert patch.body == .Some(r#"{"notional":"900.00"}"#)
     assert alpaca.broker.replace_ipo("user", "oid", "900.00")?.body == patch.body
-    let bond = alpaca.broker.fixed_income("user", "BOND", "1000", .Buy, .Some("99.125"), "mock")?
+    let bond = alpaca.broker.FixedIncome {
+        account_id: "user", security: "BOND", par: "1000", side: .Buy, limit: .Some("99.125"), client_order_id: "mock",
+    }.request()?
     let body = std.json.Value.parse(bond.body ?? "")?
     assert alpaca.core.text(body, "qty")? == "1000"
     assert alpaca.core.text(body, "limit_price")? == "99.125"

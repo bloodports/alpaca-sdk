@@ -98,7 +98,7 @@ pub fn Pages.advance(mut p: Pages, token: Option<str>) fails { alpaca.core.Error
 @derive(std.Json)
 priv struct Envelope { next_page_token: Option<str>, page_token_next: Option<str> }
 
-@derive(std.Json)
+@derive(Copy, std.Json)
 priv struct NumericEnvelope { next_page_token: Option<u64> }
 
 @derive(std.Json)

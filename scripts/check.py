@@ -7,6 +7,9 @@ import tempfile
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
+# Git dependencies fetch the sdk subdirectory. Keep its license self-contained.
+if (root / "sdk/LICENSE").read_bytes() != (root / "LICENSE").read_bytes():
+    sys.exit("Keep sdk/LICENSE identical to the repository LICENSE")
 with tempfile.TemporaryDirectory() as scratch:
     out = Path(scratch)
     (out / "scripts").mkdir()

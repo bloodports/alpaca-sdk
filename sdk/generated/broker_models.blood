@@ -110,7 +110,7 @@ pub struct AcatsError {
 @derive(std.Json)
 pub struct AcatsInitiateTransferDetails {
     @std.Json(omit_empty: true) pub cash: Option<Vec<AcatsCashBalance>> = .None,
-    @std.Json(omit_empty: true) pub securities: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub securities: Option<AcatsSecurities> = .None,
     @std.Json(omit_empty: true, rename: "type") pub field_type: Option<str> = .None,
 }
 
@@ -267,7 +267,7 @@ pub struct AccountCreationRequest {
     @std.Json(omit_empty: true) pub investment_objective: Option<str> = .None,
     @std.Json(omit_empty: true) pub investment_time_horizon: Option<str> = .None,
     @std.Json(omit_empty: true) pub liquidity_needs: Option<str> = .None,
-    @std.Json(omit_empty: true) pub minor_identity: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub minor_identity: Option<CustodialAccountMinorIdentity> = .None,
     @std.Json(omit_empty: true) pub primary_account_holder_id: Option<str> = .None,
     @std.Json(omit_empty: true) pub risk_tolerance: Option<str> = .None,
     @std.Json(omit_empty: true) pub trading_configurations: Option<AccountConfigurations> = .None,
@@ -327,12 +327,12 @@ pub struct AccountExtended {
     @std.Json(omit_empty: true) pub status: Option<str> = .None,
     @std.Json(omit_empty: true) pub trading_configurations: Option<AccountConfigurations> = .None,
     @std.Json(omit_empty: true) pub trusted_contact: Option<TrustedContact> = .None,
-    @std.Json(omit_empty: true) pub usd: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub usd: Option<AccountExtendedUsd> = .None,
 }
 
 @derive(std.Json)
 pub struct AccountFpslEvent {
-    @std.Json(omit_empty: true, rename: "US") pub us: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true, rename: "US") pub us: Option<AccountFpslEventUs> = .None,
 }
 
 @derive(std.Json)
@@ -421,6 +421,27 @@ pub struct Activity {
     @std.Json(omit_empty: true) pub account_id: Option<str> = .None,
     @std.Json(omit_empty: true) pub activity_type: Option<str> = .None,
     @std.Json(omit_empty: true) pub id: Option<str> = .None,
+    @std.Json(omit_empty: true) pub cum_qty: Option<str> = .None,
+    @std.Json(omit_empty: true) pub leaves_qty: Option<str> = .None,
+    @std.Json(omit_empty: true) pub order_id: Option<str> = .None,
+    @std.Json(omit_empty: true) pub order_status: Option<str> = .None,
+    @std.Json(omit_empty: true) pub price: Option<str> = .None,
+    @std.Json(omit_empty: true) pub qty: Option<str> = .None,
+    @std.Json(omit_empty: true) pub side: Option<str> = .None,
+    @std.Json(omit_empty: true) pub symbol: Option<str> = .None,
+    @std.Json(omit_empty: true) pub transaction_time: Option<str> = .None,
+    @std.Json(omit_empty: true, rename: "type") pub field_type: Option<str> = .None,
+    @std.Json(omit_empty: true) pub activity_sub_type: Option<str> = .None,
+    @std.Json(omit_empty: true) pub created_at: Option<str> = .None,
+    @std.Json(omit_empty: true) pub currency: Option<str> = .None,
+    @std.Json(omit_empty: true) pub cusip: Option<str> = .None,
+    @std.Json(omit_empty: true) pub date: Option<str> = .None,
+    @std.Json(omit_empty: true) pub description: Option<str> = .None,
+    @std.Json(omit_empty: true) pub group_id: Option<str> = .None,
+    @std.Json(omit_empty: true) pub net_amount: Option<str> = .None,
+    @std.Json(omit_empty: true) pub per_share_amount: Option<str> = .None,
+    @std.Json(omit_empty: true) pub status: Option<str> = .None,
+    @std.Json(omit_empty: true) pub transfer_id: Option<str> = .None,
 }
 
 @derive(std.Json)
@@ -493,20 +514,20 @@ pub struct ActivityV2DetailTrd {
 @derive(std.Json)
 pub struct AdminActionAcatsStatus {
     @std.Json(omit_empty: true, rename: "at") pub field_at: Option<str> = .None,
-    @std.Json(omit_empty: true) pub belongs_to: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub belongs_to: Option<AdminActionBelongsTo> = .None,
     @std.Json(omit_empty: true) pub belongs_to_id_reference: Option<str> = .None,
-    @std.Json(omit_empty: true) pub belongs_to_kind: Option<std.json.Value> = .None,
-    @std.Json(omit_empty: true) pub category: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub belongs_to_kind: Option<str> = .None,
+    @std.Json(omit_empty: true) pub category: Option<str> = .None,
     @std.Json(omit_empty: true) pub correspondent: Option<str> = .None,
-    @std.Json(omit_empty: true) pub created_by: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub created_by: Option<AdminActionCreatedBy> = .None,
     @std.Json(omit_empty: true) pub created_by_id_reference: Option<str> = .None,
-    @std.Json(omit_empty: true) pub created_by_kind: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub created_by_kind: Option<str> = .None,
     @std.Json(omit_empty: true) pub event_id: Option<str> = .None,
     @std.Json(omit_empty: true) pub note: Option<str> = .None,
     @std.Json(omit_empty: true) pub replaces_event_id: Option<str> = .None,
     @std.Json(omit_empty: true, rename: "type") pub field_type: Option<str> = .None,
-    @std.Json(omit_empty: true) pub visibility: Option<std.json.Value> = .None,
-    @std.Json(omit_empty: true) pub context: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub visibility: Option<str> = .None,
+    @std.Json(omit_empty: true) pub context: Option<AdminActionAcatsStatusContext> = .None,
 }
 
 @derive(std.Json)
@@ -524,88 +545,88 @@ pub struct AdminActionAcatsStatusDetails {
 @derive(std.Json)
 pub struct AdminActionBelongsTo {
     @std.Json(omit_empty: true) pub id_reference: Option<str> = .None,
-    @std.Json(omit_empty: true) pub kind: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub kind: Option<str> = .None,
 }
 
 @derive(std.Json)
 pub struct AdminActionCreatedBy {
     @std.Json(omit_empty: true) pub id_reference: Option<str> = .None,
-    @std.Json(omit_empty: true) pub kind: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub kind: Option<str> = .None,
 }
 
 @derive(std.Json)
 pub struct AdminActionEventGeneral {
     @std.Json(omit_empty: true, rename: "at") pub field_at: Option<str> = .None,
-    @std.Json(omit_empty: true) pub belongs_to: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub belongs_to: Option<AdminActionBelongsTo> = .None,
     @std.Json(omit_empty: true) pub belongs_to_id_reference: Option<str> = .None,
-    @std.Json(omit_empty: true) pub belongs_to_kind: Option<std.json.Value> = .None,
-    @std.Json(omit_empty: true) pub category: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub belongs_to_kind: Option<str> = .None,
+    @std.Json(omit_empty: true) pub category: Option<str> = .None,
     @std.Json(omit_empty: true) pub correspondent: Option<str> = .None,
-    @std.Json(omit_empty: true) pub created_by: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub created_by: Option<AdminActionCreatedBy> = .None,
     @std.Json(omit_empty: true) pub created_by_id_reference: Option<str> = .None,
-    @std.Json(omit_empty: true) pub created_by_kind: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub created_by_kind: Option<str> = .None,
     @std.Json(omit_empty: true) pub event_id: Option<str> = .None,
     @std.Json(omit_empty: true) pub note: Option<str> = .None,
     @std.Json(omit_empty: true) pub replaces_event_id: Option<str> = .None,
-    @std.Json(omit_empty: true, rename: "type") pub field_type: Option<std.json.Value> = .None,
-    @std.Json(omit_empty: true) pub visibility: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true, rename: "type") pub field_type: Option<str> = .None,
+    @std.Json(omit_empty: true) pub visibility: Option<str> = .None,
 }
 
 @derive(std.Json)
 pub struct AdminActionLegacyNote {
     @std.Json(omit_empty: true, rename: "at") pub field_at: Option<str> = .None,
-    @std.Json(omit_empty: true) pub belongs_to: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub belongs_to: Option<AdminActionBelongsTo> = .None,
     @std.Json(omit_empty: true) pub belongs_to_id_reference: Option<str> = .None,
-    @std.Json(omit_empty: true) pub belongs_to_kind: Option<std.json.Value> = .None,
-    @std.Json(omit_empty: true) pub category: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub belongs_to_kind: Option<str> = .None,
+    @std.Json(omit_empty: true) pub category: Option<str> = .None,
     @std.Json(omit_empty: true) pub correspondent: Option<str> = .None,
-    @std.Json(omit_empty: true) pub created_by: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub created_by: Option<AdminActionCreatedBy> = .None,
     @std.Json(omit_empty: true) pub created_by_id_reference: Option<str> = .None,
-    @std.Json(omit_empty: true) pub created_by_kind: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub created_by_kind: Option<str> = .None,
     @std.Json(omit_empty: true) pub event_id: Option<str> = .None,
     @std.Json(omit_empty: true) pub note: Option<str> = .None,
     @std.Json(omit_empty: true) pub replaces_event_id: Option<str> = .None,
     @std.Json(omit_empty: true, rename: "type") pub field_type: Option<str> = .None,
-    @std.Json(omit_empty: true) pub visibility: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub visibility: Option<str> = .None,
     @std.Json(omit_empty: true) pub context: Option<std.json.Value> = .None,
 }
 
 @derive(std.Json)
 pub struct AdminActionLiquidation {
     @std.Json(omit_empty: true, rename: "at") pub field_at: Option<str> = .None,
-    @std.Json(omit_empty: true) pub belongs_to: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub belongs_to: Option<AdminActionBelongsTo> = .None,
     @std.Json(omit_empty: true) pub belongs_to_id_reference: Option<str> = .None,
-    @std.Json(omit_empty: true) pub belongs_to_kind: Option<std.json.Value> = .None,
-    @std.Json(omit_empty: true) pub category: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub belongs_to_kind: Option<str> = .None,
+    @std.Json(omit_empty: true) pub category: Option<str> = .None,
     @std.Json(omit_empty: true) pub correspondent: Option<str> = .None,
-    @std.Json(omit_empty: true) pub created_by: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub created_by: Option<AdminActionCreatedBy> = .None,
     @std.Json(omit_empty: true) pub created_by_id_reference: Option<str> = .None,
-    @std.Json(omit_empty: true) pub created_by_kind: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub created_by_kind: Option<str> = .None,
     @std.Json(omit_empty: true) pub event_id: Option<str> = .None,
     @std.Json(omit_empty: true) pub note: Option<str> = .None,
     @std.Json(omit_empty: true) pub replaces_event_id: Option<str> = .None,
     @std.Json(omit_empty: true, rename: "type") pub field_type: Option<str> = .None,
-    @std.Json(omit_empty: true) pub visibility: Option<std.json.Value> = .None,
-    @std.Json(omit_empty: true) pub context: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub visibility: Option<str> = .None,
+    @std.Json(omit_empty: true) pub context: Option<AdminActionLiquidationContext> = .None,
 }
 
 @derive(std.Json)
 pub struct AdminActionTransactionCancel {
     @std.Json(omit_empty: true, rename: "at") pub field_at: Option<str> = .None,
-    @std.Json(omit_empty: true) pub belongs_to: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub belongs_to: Option<AdminActionBelongsTo> = .None,
     @std.Json(omit_empty: true) pub belongs_to_id_reference: Option<str> = .None,
-    @std.Json(omit_empty: true) pub belongs_to_kind: Option<std.json.Value> = .None,
-    @std.Json(omit_empty: true) pub category: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub belongs_to_kind: Option<str> = .None,
+    @std.Json(omit_empty: true) pub category: Option<str> = .None,
     @std.Json(omit_empty: true) pub correspondent: Option<str> = .None,
-    @std.Json(omit_empty: true) pub created_by: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub created_by: Option<AdminActionCreatedBy> = .None,
     @std.Json(omit_empty: true) pub created_by_id_reference: Option<str> = .None,
-    @std.Json(omit_empty: true) pub created_by_kind: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub created_by_kind: Option<str> = .None,
     @std.Json(omit_empty: true) pub event_id: Option<str> = .None,
     @std.Json(omit_empty: true) pub note: Option<str> = .None,
     @std.Json(omit_empty: true) pub replaces_event_id: Option<str> = .None,
     @std.Json(omit_empty: true, rename: "type") pub field_type: Option<str> = .None,
-    @std.Json(omit_empty: true) pub visibility: Option<std.json.Value> = .None,
-    @std.Json(omit_empty: true) pub context: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub visibility: Option<str> = .None,
+    @std.Json(omit_empty: true) pub context: Option<AdminActionTransactionCancelContext> = .None,
 }
 
 @derive(std.Json)
@@ -627,7 +648,7 @@ pub struct AdminConfigurations {
 
 @derive(std.Json)
 pub struct AdminConfigurationsEvent {
-    @std.Json(omit_empty: true) pub acct_daily_transfer_limit: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub acct_daily_transfer_limit: Option<AdminConfigurationsEventAcctDailyTransferLimit> = .None,
     @std.Json(omit_empty: true) pub allow_instant_ach: Option<bool> = .None,
     @std.Json(omit_empty: true) pub disable_algodash_access: Option<bool> = .None,
     @std.Json(omit_empty: true) pub disable_api_key: Option<bool> = .None,
@@ -636,8 +657,8 @@ pub struct AdminConfigurationsEvent {
     @std.Json(omit_empty: true) pub disable_fractional: Option<bool> = .None,
     @std.Json(omit_empty: true) pub disable_shorting: Option<bool> = .None,
     @std.Json(omit_empty: true) pub incoming_transfers_blocked: Option<bool> = .None,
-    @std.Json(omit_empty: true) pub max_margin_multiplier: Option<std.json.Value> = .None,
-    @std.Json(omit_empty: true) pub max_options_trading_level: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub max_margin_multiplier: Option<AdminConfigurationsEventMaxMarginMultiplier> = .None,
+    @std.Json(omit_empty: true) pub max_options_trading_level: Option<AdminConfigurationsEventMaxOptionsTradingLevel> = .None,
     @std.Json(omit_empty: true) pub outgoing_transfers_blocked: Option<bool> = .None,
     @std.Json(omit_empty: true) pub restrict_to_liquidation_reasons: Option<RestrictToLiquidationReasons> = .None,
 }
@@ -765,9 +786,34 @@ pub struct BatchCreateFundingWalletResponse {
 @derive(std.Json)
 pub struct BatchJournalRequest {
     @std.Json(omit_empty: true) pub correspondent: Option<str> = .None,
-    @std.Json(omit_empty: true) pub entries: Option<Vec<std.json.Value>> = .None,
+    @std.Json(omit_empty: true) pub entries: Option<Vec<BatchJournalRequestEntriesItem>> = .None,
     @std.Json(omit_empty: true) pub entry_type: Option<str> = .None,
     @std.Json(omit_empty: true) pub from_account: Option<str> = .None,
+}
+
+@derive(std.Json)
+pub struct BatchJournalResponse {
+    @std.Json(omit_empty: true) pub created_at: Option<str> = .None,
+    @std.Json(omit_empty: true) pub currency: Option<str> = .None,
+    @std.Json(omit_empty: true) pub description: Option<str> = .None,
+    @std.Json(omit_empty: true) pub from_account: Option<str> = .None,
+    @std.Json(omit_empty: true) pub id: Option<str> = .None,
+    @std.Json(omit_empty: true) pub net_amount: Option<str> = .None,
+    @std.Json(omit_empty: true) pub price: Option<str> = .None,
+    @std.Json(omit_empty: true) pub qty: Option<str> = .None,
+    @std.Json(omit_empty: true) pub settle_date: Option<str> = .None,
+    @std.Json(omit_empty: true) pub status: Option<str> = .None,
+    @std.Json(omit_empty: true) pub symbol: Option<str> = .None,
+    @std.Json(omit_empty: true) pub system_date: Option<str> = .None,
+    @std.Json(omit_empty: true) pub to_account: Option<str> = .None,
+    @std.Json(omit_empty: true) pub transmitter_info: Option<TransmitterInfo> = .None,
+    @std.Json(omit_empty: true) pub entry_type: Option<str> = .None,
+    @std.Json(omit_empty: true) pub transmitter_account_number: Option<str> = .None,
+    @std.Json(omit_empty: true) pub transmitter_address: Option<str> = .None,
+    @std.Json(omit_empty: true) pub transmitter_financial_institution: Option<str> = .None,
+    @std.Json(omit_empty: true) pub transmitter_name: Option<str> = .None,
+    @std.Json(omit_empty: true) pub transmitter_timestamp: Option<str> = .None,
+    @std.Json(omit_empty: true) pub error_message: Option<str> = .None,
 }
 
 @derive(std.Json)
@@ -1236,6 +1282,17 @@ pub struct CreateAccountAgreementRequest {
 }
 
 @derive(std.Json)
+pub struct CreateAgreementRequest {
+    @std.Json(omit_empty: true) pub agreement: Option<str> = .None,
+    @std.Json(omit_empty: true) pub ip_address: Option<str> = .None,
+    @std.Json(omit_empty: true) pub party_id: Option<str> = .None,
+    @std.Json(omit_empty: true) pub revision: Option<str> = .None,
+    @std.Json(omit_empty: true) pub signed_at: Option<str> = .None,
+    @std.Json(omit_empty: true) pub signer_party_id: Option<str> = .None,
+    @std.Json(omit_empty: true) pub account_id: Option<str> = .None,
+}
+
+@derive(std.Json)
 pub struct CreateBankRequest {
     @std.Json(omit_empty: true) pub account_number: Option<str> = .None,
     @std.Json(omit_empty: true) pub bank_code: Option<str> = .None,
@@ -1314,12 +1371,12 @@ pub struct CreateOrderRequest {
     @std.Json(omit_empty: true) pub qty: Option<str> = .None,
     @std.Json(omit_empty: true) pub side: Option<str> = .None,
     @std.Json(omit_empty: true) pub source: Option<str> = .None,
-    @std.Json(omit_empty: true) pub stop_loss: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub stop_loss: Option<CreateOrderRequestStopLoss> = .None,
     @std.Json(omit_empty: true) pub stop_price: Option<str> = .None,
     @std.Json(omit_empty: true) pub subtag: Option<str> = .None,
     @std.Json(omit_empty: true) pub swap_fee_bps: Option<str> = .None,
     @std.Json(omit_empty: true) pub symbol: Option<str> = .None,
-    @std.Json(omit_empty: true) pub take_profit: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub take_profit: Option<CreateOrderRequestTakeProfit> = .None,
     @std.Json(omit_empty: true) pub time_in_force: Option<str> = .None,
     @std.Json(omit_empty: true) pub trail_percent: Option<str> = .None,
     @std.Json(omit_empty: true) pub trail_price: Option<str> = .None,
@@ -1580,7 +1637,7 @@ pub struct FoptActivityV2 {
 pub struct FpslAnalyticsLoansResponse {
     @std.Json(omit_empty: true) pub account_number: Option<str> = .None,
     @std.Json(omit_empty: true) pub in_progress_lending_activities: Option<std.json.Number> = .None,
-    @std.Json(omit_empty: true) pub interest: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub interest: Option<FpslInterest> = .None,
     @std.Json(omit_empty: true) pub total_lending_activities: Option<std.json.Number> = .None,
 }
 
@@ -1602,7 +1659,7 @@ pub struct FpslLoan {
     @std.Json(omit_empty: true) pub collateral: Option<str> = .None,
     @std.Json(omit_empty: true) pub correspondent: Option<str> = .None,
     @std.Json(omit_empty: true) pub date: Option<str> = .None,
-    @std.Json(omit_empty: true) pub interest: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub interest: Option<FpslInterest> = .None,
     @std.Json(omit_empty: true) pub market_value: Option<str> = .None,
     @std.Json(omit_empty: true) pub quantity: Option<std.json.Number> = .None,
     @std.Json(omit_empty: true) pub symbol: Option<str> = .None,
@@ -1835,7 +1892,7 @@ pub struct Identity {
     @std.Json(omit_empty: true) pub permanent_resident: Option<bool> = .None,
     @std.Json(omit_empty: true) pub risk_tolerance: Option<str> = .None,
     @std.Json(omit_empty: true) pub tax_id: Option<str> = .None,
-    @std.Json(omit_empty: true) pub tax_id_type: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub tax_id_type: Option<str> = .None,
     @std.Json(omit_empty: true) pub total_net_worth_max: Option<str> = .None,
     @std.Json(omit_empty: true) pub total_net_worth_min: Option<str> = .None,
     @std.Json(omit_empty: true) pub visa_expiration_date: Option<str> = .None,
@@ -1950,6 +2007,30 @@ pub struct JnlsActivityV2 {
 }
 
 @derive(std.Json)
+pub struct Journal {
+    @std.Json(omit_empty: true) pub created_at: Option<str> = .None,
+    @std.Json(omit_empty: true) pub currency: Option<str> = .None,
+    @std.Json(omit_empty: true) pub description: Option<str> = .None,
+    @std.Json(omit_empty: true) pub from_account: Option<str> = .None,
+    @std.Json(omit_empty: true) pub id: Option<str> = .None,
+    @std.Json(omit_empty: true) pub net_amount: Option<str> = .None,
+    @std.Json(omit_empty: true) pub price: Option<str> = .None,
+    @std.Json(omit_empty: true) pub qty: Option<str> = .None,
+    @std.Json(omit_empty: true) pub settle_date: Option<str> = .None,
+    @std.Json(omit_empty: true) pub status: Option<str> = .None,
+    @std.Json(omit_empty: true) pub symbol: Option<str> = .None,
+    @std.Json(omit_empty: true) pub system_date: Option<str> = .None,
+    @std.Json(omit_empty: true) pub to_account: Option<str> = .None,
+    @std.Json(omit_empty: true) pub transmitter_info: Option<TransmitterInfo> = .None,
+    @std.Json(omit_empty: true) pub entry_type: Option<str> = .None,
+    @std.Json(omit_empty: true) pub transmitter_account_number: Option<str> = .None,
+    @std.Json(omit_empty: true) pub transmitter_address: Option<str> = .None,
+    @std.Json(omit_empty: true) pub transmitter_financial_institution: Option<str> = .None,
+    @std.Json(omit_empty: true) pub transmitter_name: Option<str> = .None,
+    @std.Json(omit_empty: true) pub transmitter_timestamp: Option<str> = .None,
+}
+
+@derive(std.Json)
 pub struct JournalBase {
     @std.Json(omit_empty: true) pub created_at: Option<str> = .None,
     @std.Json(omit_empty: true) pub currency: Option<str> = .None,
@@ -1974,7 +2055,7 @@ pub struct JournalStatusEvent {
     @std.Json(omit_empty: true) pub event_id: Option<std.json.Number> = .None,
     @std.Json(omit_empty: true) pub event_ulid: Option<str> = .None,
     @std.Json(omit_empty: true) pub journal_id: Option<str> = .None,
-    @std.Json(omit_empty: true) pub status_from: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub status_from: Option<str> = .None,
     @std.Json(omit_empty: true) pub status_to: Option<str> = .None,
 }
 
@@ -1988,7 +2069,7 @@ pub struct JournalStatusEventV2 {
     @std.Json(omit_empty: true) pub idempotency_key: Option<str> = .None,
     @std.Json(omit_empty: true) pub idempotency_key_type: Option<str> = .None,
     @std.Json(omit_empty: true) pub journal_id: Option<str> = .None,
-    @std.Json(omit_empty: true) pub status_from: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub status_from: Option<str> = .None,
     @std.Json(omit_empty: true) pub status_to: Option<str> = .None,
 }
 
@@ -2472,7 +2553,7 @@ pub struct OptionsApprovalsList {
 pub struct Order {
     @std.Json(omit_empty: true) pub asset_class: Option<str> = .None,
     @std.Json(omit_empty: true) pub asset_id: Option<str> = .None,
-    @std.Json(omit_empty: true) pub broker_reason: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub broker_reason: Option<str> = .None,
     @std.Json(omit_empty: true) pub cancel_requested_at: Option<str> = .None,
     @std.Json(omit_empty: true) pub canceled_at: Option<str> = .None,
     @std.Json(omit_empty: true) pub client_order_id: Option<str> = .None,
@@ -2495,7 +2576,7 @@ pub struct Order {
     @std.Json(omit_empty: true) pub notional: Option<str> = .None,
     @std.Json(omit_empty: true) pub order_class: Option<str> = .None,
     @std.Json(omit_empty: true) pub order_type: Option<str> = .None,
-    @std.Json(omit_empty: true) pub origin: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub origin: Option<str> = .None,
     @std.Json(omit_empty: true) pub position_intent: Option<str> = .None,
     @std.Json(omit_empty: true) pub qty: Option<str> = .None,
     @std.Json(omit_empty: true) pub replaced_at: Option<str> = .None,
@@ -2528,7 +2609,7 @@ pub struct OrderClosedResponse {
 pub struct OrderLeg {
     @std.Json(omit_empty: true) pub asset_class: Option<str> = .None,
     @std.Json(omit_empty: true) pub asset_id: Option<str> = .None,
-    @std.Json(omit_empty: true) pub broker_reason: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub broker_reason: Option<str> = .None,
     @std.Json(omit_empty: true) pub canceled_at: Option<str> = .None,
     @std.Json(omit_empty: true) pub client_order_id: Option<str> = .None,
     @std.Json(omit_empty: true) pub commission: Option<str> = .None,
@@ -2550,7 +2631,7 @@ pub struct OrderLeg {
     @std.Json(omit_empty: true) pub notional: Option<str> = .None,
     @std.Json(omit_empty: true) pub order_class: Option<str> = .None,
     @std.Json(omit_empty: true) pub order_type: Option<str> = .None,
-    @std.Json(omit_empty: true) pub origin: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub origin: Option<str> = .None,
     @std.Json(omit_empty: true) pub position_intent: Option<str> = .None,
     @std.Json(omit_empty: true) pub qty: Option<str> = .None,
     @std.Json(omit_empty: true) pub replaced_at: Option<str> = .None,
@@ -2608,7 +2689,7 @@ pub struct PartialTransfer {
 pub struct PartyErrorResponse {
     @std.Json(omit_empty: true) pub error: Option<str> = .None,
     @std.Json(omit_empty: true) pub error_description: Option<str> = .None,
-    @std.Json(omit_empty: true) pub fields: Option<Vec<std.json.Value>> = .None,
+    @std.Json(omit_empty: true) pub fields: Option<Vec<PartyErrorResponseFieldsItem>> = .None,
 }
 
 @derive(std.Json)
@@ -2667,7 +2748,7 @@ pub struct PortfolioSubscription {
     @std.Json(omit_empty: true) pub id: Option<str> = .None,
     @std.Json(omit_empty: true) pub last_rebalanced_at: Option<str> = .None,
     @std.Json(omit_empty: true) pub portfolio_id: Option<str> = .None,
-    @std.Json(omit_empty: true) pub trade_marker: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub trade_marker: Option<str> = .None,
 }
 
 @derive(std.Json)
@@ -2679,6 +2760,13 @@ pub struct PortfolioWeightAssetEntry {
 
 @derive(std.Json)
 pub struct PortfolioWeightCashEntry {
+    @std.Json(omit_empty: true) pub percent: Option<str> = .None,
+    @std.Json(omit_empty: true) pub symbol: Option<str> = .None,
+    @std.Json(omit_empty: true, rename: "type") pub field_type: Option<str> = .None,
+}
+
+@derive(std.Json)
+pub struct PortfolioWeightRequest {
     @std.Json(omit_empty: true) pub percent: Option<str> = .None,
     @std.Json(omit_empty: true) pub symbol: Option<str> = .None,
     @std.Json(omit_empty: true, rename: "type") pub field_type: Option<str> = .None,
@@ -2849,7 +2937,7 @@ pub struct RestrictToLiquidationReasons {
 
 @derive(std.Json)
 pub struct ReverseBatchJournalRequest {
-    @std.Json(omit_empty: true) pub entries: Option<Vec<std.json.Value>> = .None,
+    @std.Json(omit_empty: true) pub entries: Option<Vec<ReverseBatchJournalRequestEntriesItem>> = .None,
     @std.Json(omit_empty: true) pub entry_type: Option<str> = .None,
     @std.Json(omit_empty: true) pub to_account: Option<str> = .None,
 }
@@ -3199,7 +3287,7 @@ pub struct TradeAccount {
     @std.Json(omit_empty: true) pub trade_suspended_by_user: Option<bool> = .None,
     @std.Json(omit_empty: true) pub trading_blocked: Option<bool> = .None,
     @std.Json(omit_empty: true) pub transfers_blocked: Option<bool> = .None,
-    @std.Json(omit_empty: true) pub user_configurations: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub user_configurations: Option<AccountConfigurations> = .None,
 }
 
 @derive(std.Json)
@@ -3320,7 +3408,7 @@ pub struct TransferStatusEvent {
     @std.Json(omit_empty: true, rename: "at") pub field_at: Option<str> = .None,
     @std.Json(omit_empty: true) pub event_id: Option<std.json.Number> = .None,
     @std.Json(omit_empty: true) pub event_ulid: Option<str> = .None,
-    @std.Json(omit_empty: true) pub status_from: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub status_from: Option<str> = .None,
     @std.Json(omit_empty: true) pub status_to: Option<str> = .None,
     @std.Json(omit_empty: true) pub transfer_id: Option<str> = .None,
 }
@@ -3574,7 +3662,7 @@ pub struct WhitelistedAddress {
     @std.Json(omit_empty: true) pub created_at: Option<str> = .None,
     @std.Json(omit_empty: true) pub id: Option<str> = .None,
     @std.Json(omit_empty: true) pub status: Option<str> = .None,
-    @std.Json(omit_empty: true) pub travel_rule_info: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub travel_rule_info: Option<TravelRuleInfo> = .None,
 }
 
 @derive(std.Json)
@@ -3794,7 +3882,7 @@ pub struct PostV1RebalancingPortfoliosPayload {
     @std.Json(omit_empty: true) pub description: Option<str> = .None,
     @std.Json(omit_empty: true) pub name: Option<str> = .None,
     @std.Json(omit_empty: true) pub rebalance_conditions: Option<Vec<RebalancingConditions>> = .None,
-    @std.Json(omit_empty: true) pub weights: Option<Vec<std.json.Value>> = .None,
+    @std.Json(omit_empty: true) pub weights: Option<Vec<PortfolioWeightRequest>> = .None,
 }
 
 @derive(std.Json)
@@ -3803,7 +3891,7 @@ pub struct PatchV1RebalancingPortfoliosPortfolioIdPayload {
     @std.Json(omit_empty: true) pub description: Option<str> = .None,
     @std.Json(omit_empty: true) pub name: Option<str> = .None,
     @std.Json(omit_empty: true) pub rebalance_conditions: Option<Vec<RebalancingConditions>> = .None,
-    @std.Json(omit_empty: true) pub weights: Option<Vec<std.json.Value>> = .None,
+    @std.Json(omit_empty: true) pub weights: Option<Vec<PortfolioWeightRequest>> = .None,
 }
 
 @derive(std.Json)
@@ -3815,9 +3903,9 @@ pub struct GetV1RebalancingRunsResult {
 @derive(std.Json)
 pub struct PostV1RebalancingRunsPayload {
     @std.Json(omit_empty: true) pub account_id: Option<str> = .None,
-    @std.Json(omit_empty: true) pub amount: Option<str> = .None,
+    @std.Json(omit_empty: true) pub amount: Option<std.json.Value> = .None,
     @std.Json(omit_empty: true, rename: "type") pub field_type: Option<str> = .None,
-    @std.Json(omit_empty: true) pub weights: Option<Vec<std.json.Value>> = .None,
+    @std.Json(omit_empty: true) pub weights: Option<Vec<PortfolioWeightRequest>> = .None,
 }
 
 @derive(std.Json)
@@ -3869,4 +3957,98 @@ pub struct GetV1TransfersJitLedgerIdBalancesResult {
 @derive(std.Json)
 pub struct GetCryptoTransferEstimateResult {
     @std.Json(omit_empty: true) pub fee: Option<str> = .None,
+}
+
+@derive(std.Json)
+pub struct AccountExtendedUsd {
+    @std.Json(omit_empty: true) pub last_equity: Option<str> = .None,
+}
+
+@derive(std.Json)
+pub struct AccountFpslEventUs {
+    @std.Json(omit_empty: true) pub status_from: Option<str> = .None,
+    @std.Json(omit_empty: true) pub status_to: Option<str> = .None,
+    @std.Json(omit_empty: true) pub tier_from: Option<str> = .None,
+    @std.Json(omit_empty: true) pub tier_to: Option<str> = .None,
+}
+
+@derive(std.Json)
+pub struct AdminActionAcatsStatusContext {
+    @std.Json(omit_empty: true) pub acats_id: Option<str> = .None,
+    @std.Json(omit_empty: true) pub status_details: Option<AdminActionAcatsStatusDetails> = .None,
+    @std.Json(omit_empty: true) pub transfer_identifier: Option<str> = .None,
+}
+
+@derive(std.Json)
+pub struct AdminActionLiquidationContext {
+    @std.Json(omit_empty: true) pub available_qty: Option<str> = .None,
+    @std.Json(omit_empty: true) pub error: Option<str> = .None,
+    @std.Json(omit_empty: true) pub reason: Option<str> = .None,
+    @std.Json(omit_empty: true) pub requested_qty: Option<str> = .None,
+    @std.Json(omit_empty: true) pub symbol: Option<str> = .None,
+}
+
+@derive(std.Json)
+pub struct AdminActionTransactionCancelContext {
+    @std.Json(omit_empty: true) pub entry_type: Option<str> = .None,
+    @std.Json(omit_empty: true) pub external_id: Option<str> = .None,
+    @std.Json(omit_empty: true) pub transaction_id: Option<str> = .None,
+}
+
+@derive(std.Json)
+pub struct AdminConfigurationsEventAcctDailyTransferLimit {
+    @std.Json(omit_empty: true, rename: "from") pub field_from: Option<str> = .None,
+    @std.Json(omit_empty: true) pub to: Option<str> = .None,
+}
+
+@derive(std.Json)
+pub struct AdminConfigurationsEventMaxMarginMultiplier {
+    @std.Json(omit_empty: true, rename: "from") pub field_from: Option<str> = .None,
+    @std.Json(omit_empty: true) pub to: Option<str> = .None,
+}
+
+@derive(std.Json)
+pub struct AdminConfigurationsEventMaxOptionsTradingLevel {
+    @std.Json(omit_empty: true, rename: "from") pub field_from: Option<str> = .None,
+    @std.Json(omit_empty: true) pub to: Option<str> = .None,
+}
+
+@derive(std.Json)
+pub struct BatchJournalRequestEntriesItem {
+    @std.Json(omit_empty: true) pub amount: Option<str> = .None,
+    @std.Json(omit_empty: true) pub currency: Option<str> = .None,
+    @std.Json(omit_empty: true) pub description: Option<str> = .None,
+    @std.Json(omit_empty: true) pub qty: Option<str> = .None,
+    @std.Json(omit_empty: true) pub symbol: Option<str> = .None,
+    @std.Json(omit_empty: true) pub to_account: Option<str> = .None,
+    @std.Json(omit_empty: true) pub transmitter_account_number: Option<str> = .None,
+    @std.Json(omit_empty: true) pub transmitter_address: Option<str> = .None,
+    @std.Json(omit_empty: true) pub transmitter_financial_institution: Option<str> = .None,
+    @std.Json(omit_empty: true) pub transmitter_name: Option<str> = .None,
+    @std.Json(omit_empty: true) pub transmitter_timestamp: Option<str> = .None,
+}
+
+@derive(std.Json)
+pub struct CreateOrderRequestStopLoss {
+    @std.Json(omit_empty: true) pub limit_price: Option<str> = .None,
+    @std.Json(omit_empty: true) pub stop_price: Option<str> = .None,
+}
+
+@derive(std.Json)
+pub struct CreateOrderRequestTakeProfit {
+    @std.Json(omit_empty: true) pub limit_price: Option<str> = .None,
+}
+
+@derive(std.Json)
+pub struct PartyErrorResponseFieldsItem {
+    @std.Json(omit_empty: true) pub error: Option<str> = .None,
+    @std.Json(omit_empty: true) pub name: Option<str> = .None,
+}
+
+@derive(std.Json)
+pub struct ReverseBatchJournalRequestEntriesItem {
+    @std.Json(omit_empty: true) pub amount: Option<str> = .None,
+    @std.Json(omit_empty: true) pub currency: Option<str> = .None,
+    @std.Json(omit_empty: true) pub description: Option<str> = .None,
+    @std.Json(omit_empty: true) pub from_account: Option<str> = .None,
 }

@@ -26,6 +26,8 @@ def title(name):
 
 def base(s):
     t = s.get("type")
+    if not t and s.get("enum") and all(isinstance(x, str) for x in s["enum"]):
+        t = "string"
     if isinstance(t, list):
         t = next((k for k in t if k != "null"), None)
     return t
@@ -40,14 +42,88 @@ def expanded(s, seen=()):
     if "allOf" in s:
         result = {}
         fields = {}
+        required = []
         for x in s["allOf"] + [{k: v for k, v in s.items() if k != "allOf"}]:
             part = expanded(x, seen)
             result.update(part)
+            if isinstance(part.get("required"), list):
+                required.extend(part["required"])
             fields.update(part.get("fields", {}))
+        if required:
+            result["required"] = list(dict.fromkeys(required))
         if fields:
             result["fields"] = fields
         return result
     return s
+
+
+def normalize_fields(s, owner):
+    """Name inline records before building the reference graph. Option handles null."""
+    for k in ("oneOf", "anyOf"):
+        if k in s:
+            members = [x for x in s[k] if x.get("type") != "null"]
+            if len(members) == 1 and len(members) < len(s[k]):
+                del s[k]
+                s.update(members[0])
+    if set(s) == {"allOf"} and len(s["allOf"]) == 1:
+        s.update(s.pop("allOf")[0])
+    for alt in s.get("allOf", []):
+        normalize_fields(alt, owner)
+    def visit(node, name):
+        normalize_fields(node, name)
+        if node.get("fields"):
+            assert name not in schemas, name
+            schemas[name] = node.copy()
+            node.clear()
+            node["ref"] = name
+    for key, node in s.get("fields", {}).items():
+        visit(node, owner + title(key))
+    if "items" in s:
+        visit(s["items"], owner + "Item")
+    if "additionalProperties" in s:
+        visit(s["additionalProperties"], owner + "Value")
+
+
+def prepare_activities(operations):
+    """Both APIs mix trade and non-trade rows in one array. Keep all their fields."""
+    if api not in ("trading", "broker"):
+        return
+    names = (("TradingActivities", "NonTradeActivities") if api == "trading"
+             else ("TradeActivity", "NonTradeActivity"))
+    fields = dict(expanded(schemas.get("Activity", {})).get("fields", {}))
+    for name in names:
+        for key, value in expanded(schemas[name])["fields"].items():
+            if key in fields:
+                assert base(expanded(fields[key])) == base(expanded(value)), (name, key)
+            fields[key] = value
+    schemas["Activity"] = {"type": "object", "fields": fields}
+    if api == "trading":
+        for op in operations:
+            if op["path"].startswith("/v2/account/activities"):
+                array = op["responses"]["200"]["application/json"]
+                assert {x["ref"] for x in next(iter(array["items"].values()))} == set(names)
+                array["items"] = {"ref": "Activity"}
+
+
+def prepare_broker_unions():
+    if api != "broker":
+        return
+    # These alternatives have distinct discriminators or optional members, but
+    # shared members have the same representation. Preserve the complete union.
+    for name in ("Journal", "BatchJournalResponse", "PortfolioWeightRequest", "CreateAgreementRequest"):
+        variants = [expanded(x) for x in schemas[name]["oneOf"]]
+        fields = {}
+        common = list(variants[0].get("required", []))
+        for variant in variants:
+            common = [k for k in common if k in variant.get("required", [])]
+            for key, value in variant["fields"].items():
+                if key in fields:
+                    assert base(expanded(fields[key])) == base(expanded(value)), (name, key)
+                fields[key] = value
+        schemas[name] = {"type": "object", "fields": fields, "required": common}
+    for name in ("TransferStatusFrom", "JournalStatusFrom"):
+        assert all(base(expanded(x)) == "string" for x in schemas[name]["oneOf"])
+        schemas[name] = {"type": "string"}
 
 
 def model_type(s, parent="", prefix=""):
@@ -57,6 +133,8 @@ def model_type(s, parent="", prefix=""):
             return "std.json.Value"
         return prefix + title(name)
     s = expanded(s)
+    if isinstance(s.get("type"), list) and len(set(s["type"]) - {"null"}) > 1:
+        return "std.json.Value"
     t = base(s)
     if t == "array":
         return "Vec<" + model_type(s.get("items", {}), parent, prefix) + ">"
@@ -328,6 +406,10 @@ if __name__ == "__main__":
                     assert name not in schemas
                     schemas[name] = s
                     media["application/json"] = {"ref": name}
+        for name, shape in list(schemas.items()):
+            normalize_fields(shape, title(name))
+        prepare_activities(data["operations"])
+        prepare_broker_unions()
         records = {k: expanded(s) for k, s in schemas.items() if expanded(s).get("fields")}
         refs = {k: set(re.findall(r'"ref": "([^"]+)"', json.dumps(s))) for k, s in records.items()}
         (OUT / f"{api}_models.blood").write_text(model_code())

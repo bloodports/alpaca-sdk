@@ -473,10 +473,10 @@ pub struct CreateOrderRequest {
     @std.Json(omit_empty: true) pub position_intent: Option<str> = .None,
     @std.Json(omit_empty: true) pub qty: Option<str> = .None,
     @std.Json(omit_empty: true) pub side: Option<str> = .None,
-    @std.Json(omit_empty: true) pub stop_loss: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub stop_loss: Option<CreateOrderRequestStopLoss> = .None,
     @std.Json(omit_empty: true) pub stop_price: Option<str> = .None,
     @std.Json(omit_empty: true) pub symbol: Option<str> = .None,
-    @std.Json(omit_empty: true) pub take_profit: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub take_profit: Option<CreateOrderRequestTakeProfit> = .None,
     @std.Json(omit_empty: true) pub time_in_force: Option<str> = .None,
     @std.Json(omit_empty: true) pub trail_percent: Option<str> = .None,
     @std.Json(omit_empty: true) pub trail_price: Option<str> = .None,
@@ -1116,7 +1116,7 @@ pub struct OptionDeliverable {
 pub struct Order {
     @std.Json(omit_empty: true) pub asset_class: Option<str> = .None,
     @std.Json(omit_empty: true) pub asset_id: Option<str> = .None,
-    @std.Json(omit_empty: true) pub broker_reason: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub broker_reason: Option<str> = .None,
     @std.Json(omit_empty: true) pub canceled_at: Option<str> = .None,
     @std.Json(omit_empty: true) pub client_order_id: Option<str> = .None,
     @std.Json(omit_empty: true) pub created_at: Option<str> = .None,
@@ -1137,7 +1137,7 @@ pub struct Order {
     @std.Json(omit_empty: true) pub notional: Option<str> = .None,
     @std.Json(omit_empty: true) pub order_class: Option<str> = .None,
     @std.Json(omit_empty: true) pub order_type: Option<str> = .None,
-    @std.Json(omit_empty: true) pub origin: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub origin: Option<str> = .None,
     @std.Json(omit_empty: true) pub position_intent: Option<str> = .None,
     @std.Json(omit_empty: true) pub qty: Option<str> = .None,
     @std.Json(omit_empty: true) pub ratio_qty: Option<str> = .None,
@@ -1160,7 +1160,7 @@ pub struct Order {
 pub struct OrderLeg {
     @std.Json(omit_empty: true) pub asset_class: Option<str> = .None,
     @std.Json(omit_empty: true) pub asset_id: Option<str> = .None,
-    @std.Json(omit_empty: true) pub broker_reason: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub broker_reason: Option<str> = .None,
     @std.Json(omit_empty: true) pub canceled_at: Option<str> = .None,
     @std.Json(omit_empty: true) pub client_order_id: Option<str> = .None,
     @std.Json(omit_empty: true) pub created_at: Option<str> = .None,
@@ -1179,7 +1179,7 @@ pub struct OrderLeg {
     @std.Json(omit_empty: true) pub notional: Option<str> = .None,
     @std.Json(omit_empty: true) pub order_class: Option<str> = .None,
     @std.Json(omit_empty: true) pub order_type: Option<str> = .None,
-    @std.Json(omit_empty: true) pub origin: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub origin: Option<str> = .None,
     @std.Json(omit_empty: true) pub position_intent: Option<str> = .None,
     @std.Json(omit_empty: true) pub qty: Option<str> = .None,
     @std.Json(omit_empty: true) pub replaced_at: Option<str> = .None,
@@ -1640,7 +1640,7 @@ pub struct WhitelistedAddress {
     @std.Json(omit_empty: true) pub created_at: Option<str> = .None,
     @std.Json(omit_empty: true) pub id: Option<str> = .None,
     @std.Json(omit_empty: true) pub status: Option<str> = .None,
-    @std.Json(omit_empty: true) pub travel_rule_info: Option<std.json.Value> = .None,
+    @std.Json(omit_empty: true) pub travel_rule_info: Option<TravelRuleInfo> = .None,
 }
 
 @derive(std.Json)
@@ -1706,4 +1706,40 @@ pub struct PublicMarket {
     @std.Json(omit_empty: true) pub mic: Option<str> = .None,
     @std.Json(omit_empty: true) pub name: Option<str> = .None,
     @std.Json(omit_empty: true) pub timezone: Option<str> = .None,
+}
+
+@derive(std.Json)
+pub struct CreateOrderRequestStopLoss {
+    @std.Json(omit_empty: true) pub limit_price: Option<str> = .None,
+    @std.Json(omit_empty: true) pub stop_price: Option<str> = .None,
+}
+
+@derive(std.Json)
+pub struct CreateOrderRequestTakeProfit {
+    @std.Json(omit_empty: true) pub limit_price: Option<str> = .None,
+}
+
+@derive(std.Json)
+pub struct Activity {
+    @std.Json(omit_empty: true) pub activity_type: Option<str> = .None,
+    @std.Json(omit_empty: true) pub cum_qty: Option<str> = .None,
+    @std.Json(omit_empty: true) pub id: Option<str> = .None,
+    @std.Json(omit_empty: true) pub leaves_qty: Option<str> = .None,
+    @std.Json(omit_empty: true) pub order_id: Option<str> = .None,
+    @std.Json(omit_empty: true) pub order_status: Option<str> = .None,
+    @std.Json(omit_empty: true) pub price: Option<str> = .None,
+    @std.Json(omit_empty: true) pub qty: Option<str> = .None,
+    @std.Json(omit_empty: true) pub side: Option<str> = .None,
+    @std.Json(omit_empty: true) pub symbol: Option<str> = .None,
+    @std.Json(omit_empty: true) pub transaction_time: Option<str> = .None,
+    @std.Json(omit_empty: true, rename: "type") pub field_type: Option<str> = .None,
+    @std.Json(omit_empty: true) pub activity_sub_type: Option<str> = .None,
+    @std.Json(omit_empty: true) pub created_at: Option<str> = .None,
+    @std.Json(omit_empty: true) pub currency: Option<str> = .None,
+    @std.Json(omit_empty: true) pub cusip: Option<str> = .None,
+    @std.Json(omit_empty: true) pub date: Option<str> = .None,
+    @std.Json(omit_empty: true) pub group_id: Option<str> = .None,
+    @std.Json(omit_empty: true) pub net_amount: Option<str> = .None,
+    @std.Json(omit_empty: true) pub per_share_amount: Option<str> = .None,
+    @std.Json(omit_empty: true) pub status: Option<str> = .None,
 }

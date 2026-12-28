@@ -154,10 +154,10 @@ pub fn GetAccountActivities.request(p: GetAccountActivities) -> alpaca.core.Requ
 pub fn GetAccountActivities.pages(p: GetAccountActivities, maximum: u64) -> alpaca.Pages fails { alpaca.core.Error } {
     alpaca.Pages.new(p.request()?, maximum)?
 }
-pub fn GetAccountActivities.decode(response: alpaca.core.Response) -> Vec<std.json.Value> fails { alpaca.core.Error } {
-    response.decode<Vec<std.json.Value>>()?
+pub fn GetAccountActivities.decode(response: alpaca.core.Response) -> Vec<alpaca.models.trading.Activity> fails { alpaca.core.Error } {
+    response.decode<Vec<alpaca.models.trading.Activity>>()?
 }
-pub fn GetAccountActivities.execute(p: GetAccountActivities, c: alpaca.Client) -> Vec<std.json.Value>
+pub fn GetAccountActivities.execute(p: GetAccountActivities, c: alpaca.Client) -> Vec<alpaca.models.trading.Activity>
     needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
     GetAccountActivities.decode(c.send(p.request()?)?)?
 }
@@ -189,10 +189,10 @@ pub fn GetAccountActivitiesByActivityType.request(p: GetAccountActivitiesByActiv
 pub fn GetAccountActivitiesByActivityType.pages(p: GetAccountActivitiesByActivityType, maximum: u64) -> alpaca.Pages fails { alpaca.core.Error } {
     alpaca.Pages.new(p.request()?, maximum)?
 }
-pub fn GetAccountActivitiesByActivityType.decode(response: alpaca.core.Response) -> Vec<std.json.Value> fails { alpaca.core.Error } {
-    response.decode<Vec<std.json.Value>>()?
+pub fn GetAccountActivitiesByActivityType.decode(response: alpaca.core.Response) -> Vec<alpaca.models.trading.Activity> fails { alpaca.core.Error } {
+    response.decode<Vec<alpaca.models.trading.Activity>>()?
 }
-pub fn GetAccountActivitiesByActivityType.execute(p: GetAccountActivitiesByActivityType, c: alpaca.Client) -> Vec<std.json.Value>
+pub fn GetAccountActivitiesByActivityType.execute(p: GetAccountActivitiesByActivityType, c: alpaca.Client) -> Vec<alpaca.models.trading.Activity>
     needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
     GetAccountActivitiesByActivityType.decode(c.send(p.request()?)?)?
 }

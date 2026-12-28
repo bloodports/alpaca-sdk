@@ -11,19 +11,14 @@ pub enum Exit {
     Both { limit: str, loss: StopLoss },
 }
 
-priv fn profit(price: str) -> std.json.Value fails { alpaca.core.Error } {
-    let leg = std.json.object()
-    leg.push("limit_price", .Str(alpaca.models.Decimal.positive(price)?.text()))
-    leg.finish()
+priv fn profit(price: str) -> alpaca.models.trading.CreateOrderRequestTakeProfit fails { alpaca.core.Error } {
+    alpaca.models.trading.CreateOrderRequestTakeProfit { limit_price: positive(price)? }
 }
 
-priv fn protection(loss: StopLoss) -> std.json.Value fails { alpaca.core.Error } {
-    let leg = std.json.object()
-    leg.push("stop_price", .Str(alpaca.models.Decimal.positive(loss.stop)?.text()))
-    if loss.limit is .Some(x) {
-        leg.push("limit_price", .Str(alpaca.models.Decimal.positive(x)?.text()))
-    }
-    leg.finish()
+priv fn protection(loss: StopLoss) -> alpaca.models.trading.CreateOrderRequestStopLoss fails { alpaca.core.Error } {
+    let leg = alpaca.models.trading.CreateOrderRequestStopLoss { stop_price: positive(loss.stop)? }
+    if loss.limit is .Some(x) { leg.limit_price = positive(x)? }
+    leg
 }
 
 /// Compare positive fixed-point strings at arbitrary scale, even above u64.

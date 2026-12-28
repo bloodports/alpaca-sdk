@@ -1231,10 +1231,11 @@ pub fn GetV1AccountsPositions.execute(p: GetV1AccountsPositions, c: alpaca.Clien
 
 /// POST /v1/agreements
 pub struct CreateAgreement {
-    pub body: std.json.Value,
+    pub body: alpaca.models.broker.CreateAgreementRequest,
 }
 pub fn CreateAgreement.request(p: CreateAgreement) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Post, path: "/v1/agreements", format: .Json, pagination: .None }
+    if p.body.party_id is .None || p.body.agreement is .None || p.body.signed_at is .None || p.body.ip_address is .None { fail .Invalid }
     r.body = .Some(std.json.encode(p.body))
     r.validate()?
     r
@@ -1972,10 +1973,10 @@ pub fn GetAllJournals.request(p: GetAllJournals) -> alpaca.core.Request fails { 
     r.validate()?
     r
 }
-pub fn GetAllJournals.decode(response: alpaca.core.Response) -> Vec<std.json.Value> fails { alpaca.core.Error } {
-    response.decode<Vec<std.json.Value>>()?
+pub fn GetAllJournals.decode(response: alpaca.core.Response) -> Vec<alpaca.models.broker.Journal> fails { alpaca.core.Error } {
+    response.decode<Vec<alpaca.models.broker.Journal>>()?
 }
-pub fn GetAllJournals.execute(p: GetAllJournals, c: alpaca.Client) -> Vec<std.json.Value>
+pub fn GetAllJournals.execute(p: GetAllJournals, c: alpaca.Client) -> Vec<alpaca.models.broker.Journal>
     needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
     GetAllJournals.decode(c.send(p.request()?)?)?
 }
@@ -1993,10 +1994,10 @@ pub fn CreateJournal.request(p: CreateJournal) -> alpaca.core.Request fails { al
     r.validate()?
     r
 }
-pub fn CreateJournal.decode(response: alpaca.core.Response) -> std.json.Value fails { alpaca.core.Error } {
-    response.decode<std.json.Value>()?
+pub fn CreateJournal.decode(response: alpaca.core.Response) -> alpaca.models.broker.Journal fails { alpaca.core.Error } {
+    response.decode<alpaca.models.broker.Journal>()?
 }
-pub fn CreateJournal.execute(p: CreateJournal, c: alpaca.Client) -> std.json.Value
+pub fn CreateJournal.execute(p: CreateJournal, c: alpaca.Client) -> alpaca.models.broker.Journal
     needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
     CreateJournal.decode(c.send(p.request()?)?)?
 }
@@ -2024,10 +2025,10 @@ pub fn GetV1JournalsJournalId.request(p: GetV1JournalsJournalId) -> alpaca.core.
     r.validate()?
     r
 }
-pub fn GetV1JournalsJournalId.decode(response: alpaca.core.Response) -> std.json.Value fails { alpaca.core.Error } {
-    response.decode<std.json.Value>()?
+pub fn GetV1JournalsJournalId.decode(response: alpaca.core.Response) -> alpaca.models.broker.Journal fails { alpaca.core.Error } {
+    response.decode<alpaca.models.broker.Journal>()?
 }
-pub fn GetV1JournalsJournalId.execute(p: GetV1JournalsJournalId, c: alpaca.Client) -> std.json.Value
+pub fn GetV1JournalsJournalId.execute(p: GetV1JournalsJournalId, c: alpaca.Client) -> alpaca.models.broker.Journal
     needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
     GetV1JournalsJournalId.decode(c.send(p.request()?)?)?
 }
@@ -2045,10 +2046,10 @@ pub fn CreateBatchJournal.request(p: CreateBatchJournal) -> alpaca.core.Request 
     r.validate()?
     r
 }
-pub fn CreateBatchJournal.decode(response: alpaca.core.Response) -> Vec<std.json.Value> fails { alpaca.core.Error } {
-    response.decode<Vec<std.json.Value>>()?
+pub fn CreateBatchJournal.decode(response: alpaca.core.Response) -> Vec<alpaca.models.broker.BatchJournalResponse> fails { alpaca.core.Error } {
+    response.decode<Vec<alpaca.models.broker.BatchJournalResponse>>()?
 }
-pub fn CreateBatchJournal.execute(p: CreateBatchJournal, c: alpaca.Client) -> Vec<std.json.Value>
+pub fn CreateBatchJournal.execute(p: CreateBatchJournal, c: alpaca.Client) -> Vec<alpaca.models.broker.BatchJournalResponse>
     needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
     CreateBatchJournal.decode(c.send(p.request()?)?)?
 }

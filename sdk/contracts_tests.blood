@@ -150,3 +150,30 @@ test "Broker mutation results tolerate an empty body without hiding malformed JS
     let result = alpaca.broker.wire.DeleteV1TradingAccountsAccountIdWatchlistsWatchlistIdSymbol.decode(reply)?
     assert result is .Some(list) && list.name == .Some("local")
 }
+
+test "both activity families retain trade and non-trade fields in mixed pages" {
+    let page = fixture(r#"[{"activity_type":"FILL","id":"a","qty":"0.0050000001","price":"91.2300"},{"activity_type":"DIV","id":"b","net_amount":"12345678901234567890.99","status":"future"}]"#)
+    let personal = alpaca.trading.wire.GetAccountActivities.decode(page)?
+    let managed = alpaca.broker.wire.GetAccountActivities.decode(page)?
+    assert personal.len() == 2 && managed.len() == 2
+    assert personal[0].qty == .Some("0.0050000001")
+    assert managed[0].price == .Some("91.2300")
+    assert managed[1].net_amount == .Some("12345678901234567890.99")
+    assert personal[1].status == .Some("future") && managed[1].price is .None
+}
+
+test "cash and securities journal variants and inline entries have typed amounts" {
+    let data = fixture(r#"[{"entry_type":"JNLC","net_amount":"100.0000001","qty":null},{"entry_type":"JNLS","qty":"0.00000001","symbol":"SYN","error_message":"local"}]"#)
+    let rows = alpaca.broker.wire.CreateBatchJournal.decode(data)?
+    assert rows[0].net_amount == .Some("100.0000001") && rows[0].qty is .None
+    assert rows[1].symbol == .Some("SYN") && rows[1].qty == .Some("0.00000001")
+    assert rows[1].error_message == .Some("local")
+    let entry = alpaca.models.broker.BatchJournalRequestEntriesItem {
+        amount: .Some("100.0000001"), to_account: .Some("test-b"),
+    }
+    let batch = alpaca.models.broker.BatchJournalRequest {
+        entry_type: .Some("JNLC"), from_account: .Some("test-a"), entries: .Some([entry]),
+    }
+    let request = alpaca.broker.wire.CreateBatchJournal { body: batch }.request()?
+    assert (request.body ?? "").contains(r#""amount":"100.0000001""#)
+}

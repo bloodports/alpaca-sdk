@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Download and verify one official Blood archive, keeping its adjacent std-store.
+set -euo pipefail
+version=0.0.25
+case "$(uname -sm)" in
+  "Linux x86_64") platform=linux-x86_64; sha=0c5e90877eda2a174500dbe02f37b35b0c5e771a7e60919b3eb42cb517fd7e84 ;;
+  "Linux aarch64") platform=linux-arm64; sha=68a0dd09f4386ee8a39c4120857e015fc94afa1830ca98341bb7a0fb294b2249 ;;
+  "Darwin arm64") platform=macos-arm64; sha=d480f13c805a11a829297fd5dcc9cb0cef71fbcbbacae87725dd3edaabdbe566 ;;
+  *) echo 'No pinned release archive for this OS and architecture' >&2; exit 1 ;;
+esac
+dest=${1:-"$HOME/.local/blood-$version"}
+if [[ -e "$dest" ]]; then
+    [[ -x "$dest/blood" && -s "$dest/std-store/sysroot.k2" ]]
+    "$dest/blood" --version | grep -F "blood $version "
+    exit
+fi
+mkdir -p "$(dirname "$dest")"
+tmp=$(mktemp -d "$dest.tmp.XXXXXX")
+trap 'chmod -R u+w "$tmp"; rm -rf "$tmp"' EXIT
+url="https://github.com/anomalyco/blood/releases/download/v$version/blood-$version-$platform.tar.gz"
+curl --retry 3 -fsSL "$url" -o "$tmp/release.tar.gz"
+if command -v sha256sum >/dev/null; then
+    echo "$sha  $tmp/release.tar.gz" | sha256sum -c -
+else
+    echo "$sha  $tmp/release.tar.gz" | shasum -a 256 -c -
+fi
+mkdir "$tmp/install"
+tar -xzf "$tmp/release.tar.gz" -C "$tmp/install"
+[[ -x "$tmp/install/blood" && -s "$tmp/install/std-store/sysroot.k2" ]]
+mv "$tmp/install" "$dest"
+"$dest/blood" --version

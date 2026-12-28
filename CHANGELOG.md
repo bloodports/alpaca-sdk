@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+* Upgrade Blood and all eight first-party packages to 0.0.26. Declare the HTTP stub dependency directly in the example app.
+* Run the standard and extended benchmarks on one Blacksmith runner, refresh native build measurements and show the compiler version on each graphic.
+
 * Compare the community Rust SDK `apca` on all offline workloads. Add optional clean and incremental build trials, cache and executable sizes, and three reproducible benchmark graphics.
 * Add direct MessagePack dispatch for US stock trades via `decode_stock_frame` and `Session.receive_stocks`. Measure typed and generic dispatch separately on the same fixtures.
 * Speed up stock, crypto and option bar decoding while preserving original number text and the standard JSON fallback.

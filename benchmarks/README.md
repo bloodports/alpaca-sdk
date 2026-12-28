@@ -4,35 +4,53 @@
 
 Five SDKs process identical synthetic inputs on Linux x86-64. No HTTP, feed connections or order submissions occur during measurement. These numbers describe specific SDKs, adapters and compiler profiles. Live execution quality and network latency are outside the comparison.
 
-* [Standard run](https://github.com/bloodports/alpaca-sdk/actions/runs/52372922725) · `e9fe50f` · [5 processes per SDK](RESULTS.md) · [Raw samples](results.json) · [Native builds](BUILDS.md) · [Build samples](builds.json)
-* [Extended run](https://github.com/bloodports/alpaca-sdk/actions/runs/52371149028) · `8a32f5f` · [15 processes per SDK](extended/RESULTS.md) · [Raw samples](extended/results.json) · [Throughput graphic](../assets/campaign/alpaca-benchmarks.png) · [Memory and startup graphic](../assets/campaign/alpaca-memory-startup.png)
+* [Standard run](https://github.com/bloodports/alpaca-sdk/actions/runs/52377058500) · `80a30cf` · [5 processes per SDK](RESULTS.md) · [Raw samples](results.json) · [Native builds](BUILDS.md) · [Build samples](builds.json)
+* [Extended run](https://github.com/bloodports/alpaca-sdk/actions/runs/52377058500) · `80a30cf` · [15 processes per SDK](extended/RESULTS.md) · [Raw samples](extended/results.json) · [Throughput graphic](../assets/campaign/alpaca-benchmarks.png) · [Memory and startup graphic](../assets/campaign/alpaca-memory-startup.png)
+
+## Blood 0.0.26 refresh
+
+The table compares the [previous snapshot](https://github.com/bloodports/alpaca-sdk/tree/aacff79/benchmarks) and this run. Runtime values use 15 processes per SDK. Build values use three trials. Fixture hashes match. The snapshots came from different jobs and include the first-party package updates, so a change cannot be attributed to the compiler alone. For example, the unchanged Go and Rust clean builds also fell from 13.98 to 9.79 seconds and 28.67 to 20.47 seconds respectively.
+
+| Blood workload | 0.0.25 | 0.0.26 | Change |
+|---|---:|---:|---:|
+| JSON bars/s | 4,063,847 | 5,115,997 | +25.9% |
+| Orders serialized/s | 6,367,367 | 7,816,317 | +22.8% |
+| Paginated bars/s | 4,049,405 | 5,039,117 | +24.4% |
+| Typed trades/s | 6,978,091 | 7,881,531 | +12.9% |
+| Generic trades/s | 2,749,289 | 3,175,430 | +15.5% |
+| Startup (ms) | 0.552 | 0.498 | -9.8% |
+| Peak RSS (MiB) | 5.88 | 5.88 | +0.0% |
+| Clean build (s) | 5.10 | 1.55 | -69.6% |
+| Unchanged (ms) | 38.2 | 27.6 | -27.6% |
+| One-line edit (ms) | 261.9 | 189.0 | -27.8% |
+| Cache + output (MiB) | 99.31 | 58.00 | -41.6% |
 
 ## Typed stock dispatch
 
-The jobs used the same runtime benchmark code, toolchains and fixtures. Each process contributed 25 timed batches of 1,024 trades per path. Values are pooled median rates in millions of trades per second. Parentheses show the slowest and fastest process medians.
+Both sample sizes ran sequentially on one Blacksmith runner with the same binaries and inputs. Each process contributed 25 timed batches of 1,024 trades per path. Values are pooled median rates in millions of trades per second. Parentheses show the slowest and fastest process medians.
 
 | Trade decoder | 5 processes | 15 processes |
 |---|---:|---:|
-| Blood typed | 7.35 (7.11–7.45) | 6.98 (6.59–7.25) |
-| Blood generic | 2.82 (2.63–2.98) | 2.75 (2.31–2.90) |
-| Go | 3.69 (2.39–3.80) | 3.38 (2.19–3.73) |
-| Rust | 1.35 (1.22–1.37) | 1.30 (1.24–1.34) |
-| TypeScript | 1.15 (1.12–1.19) | 1.13 (1.07–1.18) |
-| Python | 0.28 (0.23–0.29) | 0.27 (0.25–0.28) |
+| Blood typed | 7.73 (7.38–8.03) | 7.88 (7.58–8.28) |
+| Blood generic | 3.12 (2.98–3.24) | 3.18 (2.97–3.40) |
+| Go | 3.74 (2.57–3.99) | 3.97 (2.54–4.10) |
+| Rust | 1.42 (1.37–1.45) | 1.46 (1.41–1.51) |
+| TypeScript | 1.19 (1.17–1.24) | 1.25 (0.89–1.30) |
+| Python | 0.30 (0.29–0.31) | 0.31 (0.30–0.31) |
 
-Each Blood process runs both decoders. In the extended run, the typed path processed 2.54 times as many trades per second as the generic path. This comparison applies to US stock trades. Quotes, control messages and other channels still use the general decoder. Treat small differences between jobs cautiously, especially when process ranges overlap.
+Each Blood process runs both decoders. In the extended run, the typed path processed 2.48 times as many trades per second as the generic path. This comparison applies to US stock trades. Quotes, control messages and other channels still use the general decoder. Treat small differences between runs cautiously, especially when process ranges overlap.
 
 ## Native development builds
 
 [Build report](BUILDS.md) · [Raw trials](builds.json) · [Build graphic](../assets/campaign/alpaca-builds.png)
 
-The graphic shows medians. These ranges span all three trials. The one-line edit ranges for Go and Rust overlap, so their small median difference deserves caution.
+The graphic shows medians. These ranges span all three trials. The Blood and Go edit times overlap.
 
 | SDK | Clean (s) | Unchanged (ms) | One-line edit (ms) |
 |---|---:|---:|---:|
-| Blood | 4.82–5.69 | 37–54 | 261–312 |
-| Go | 12.16–16.30 | 50–58 | 330–402 |
-| Rust | 24.08–32.46 | 62–111 | 384–782 |
+| Blood | 1.49–2.22 | 26–34 | 186–325 |
+| Go | 9.74–11.10 | 40–44 | 259–315 |
+| Rust | 19.77–21.94 | 50–92 | 348–679 |
 
 The build test measures what happens when a developer or agent builds the benchmark program against each SDK. It runs after the runtime comparison. It rotates the order of Blood, Go and Rust across three independent trials per SDK, each on up to two logical CPUs. Every trial uses a new directory and builds the same target three times.
 

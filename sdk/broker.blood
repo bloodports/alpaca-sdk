@@ -1,0 +1,50 @@
+namespace alpaca.broker
+
+pub fn documents(account_id: str) -> alpaca.core.Request fails { alpaca.core.Error } {
+    alpaca.broker.wire.GetDocsForAccount { account_id: account_id.clone() }.request()?
+}
+
+pub fn order(account_id: str, trade: alpaca.trading.Order) -> alpaca.core.Request fails { alpaca.core.Error } {
+    let body = trade.payload()?
+    // Broker accepts the shared order fields, with additional commission and routing fields.
+    let broker_body = std.json.decode<alpaca.models.broker.CreateOrderRequest>(std.json.encode(body)) catch {
+        _ => fail .Invalid
+    }
+    alpaca.broker.wire.CreateOrderForAccount { account_id: account_id.clone(), body: broker_body }.request()?
+}
+
+@derive(Copy, Eq)
+pub enum Direction { Incoming, Outgoing }
+
+pub enum Funding { Ach { relationship: str }, Wire { bank: str } }
+
+pub struct Transfer {
+    pub account_id: str,
+    pub amount: str,
+    pub direction: Direction,
+    pub funding: Funding,
+    pub idempotency_key: str,
+}
+
+pub fn Transfer.request(t: Transfer) -> alpaca.core.Request fails { alpaca.core.Error } {
+    if t.idempotency_key.trim().is_empty() { fail .Invalid }
+    let body = alpaca.models.broker.CreateTransferRequest {
+        amount: .Some(alpaca.models.Decimal.positive(t.amount)?.text()),
+        direction: .Some(if t.direction == .Incoming { "INCOMING" } else { "OUTGOING" }),
+    }
+    match t.funding {
+        .Ach(id) => {
+            if id.trim().is_empty() { fail .Invalid }
+            body.transfer_type = .Some("ach")
+            body.relationship_id = .Some(id.clone())
+        },
+        .Wire(bank) => {
+            if bank.trim().is_empty() { fail .Invalid }
+            body.transfer_type = .Some("wire")
+            body.bank_id = .Some(bank.clone())
+        },
+    }
+    alpaca.broker.wire.CreateTransferForAccount {
+        account_id: t.account_id.clone(), body, idempotency_key: .Some(t.idempotency_key.clone()),
+    }.request()?
+}

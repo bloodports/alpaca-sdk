@@ -1,0 +1,147 @@
+namespace alpaca.trading
+
+@derive(Copy, Eq)
+pub enum Side { Buy, Sell }
+
+pub fn Side.wire(s: Side) -> str { if s == .Buy { "buy" } else { "sell" } }
+
+@derive(Copy, Eq)
+pub enum Duration { Day, Gtc, Opg, Cls, Ioc, Fok }
+
+pub fn Duration.wire(d: Duration) -> str {
+    match d {
+        .Day => "day", .Gtc => "gtc", .Opg => "opg",
+        .Cls => "cls", .Ioc => "ioc", .Fok => "fok",
+    }
+}
+
+pub enum Amount { Quantity { value: str }, Notional { value: str } }
+
+pub enum Kind {
+    Market,
+    Limit { price: str },
+    Stop { stop: str },
+    StopLimit { stop: str, limit: str },
+    TrailPrice { value: str },
+    TrailPercent { value: str },
+}
+
+pub struct Order {
+    pub symbol: str,
+    pub side: Side,
+    pub amount: Amount,
+    pub kind: Kind,
+    pub duration: Duration = .Day,
+    pub client_order_id: Option<str> = .None,
+    pub extended_hours: bool = false,
+}
+
+priv fn positive(s: str) -> Option<str> fails { alpaca.core.Error } {
+    .Some(alpaca.models.Decimal.positive(s)?.text())
+}
+
+priv fn check_id(id: Option<str>) fails { alpaca.core.Error } {
+    if id is .Some(s) && (s.trim().is_empty() || s.len() > 48) { fail .Invalid }
+}
+
+/// Builds the shared Trading and Broker order fields without floating-point conversions.
+pub fn Order.payload(o: Order) -> alpaca.models.trading.CreateOrderRequest fails { alpaca.core.Error } {
+    if o.symbol.trim().is_empty() { fail .Invalid }
+    check_id(o.client_order_id)?
+    let body = alpaca.models.trading.CreateOrderRequest {
+        symbol: .Some(o.symbol.clone()), side: .Some(o.side.wire()),
+        time_in_force: .Some(o.duration.wire()), client_order_id: o.client_order_id.clone(),
+    }
+    if o.extended_hours {
+        if !(o.kind is .Limit(_)) || (o.duration != .Day && o.duration != .Gtc) { fail .Invalid }
+        body.extended_hours = .Some(true)
+    }
+    match o.amount {
+        .Quantity(q) => { body.qty = positive(q)? },
+        .Notional(n) => { body.notional = positive(n)? },
+    }
+    match o.kind {
+        .Market => { body.field_type = .Some("market") },
+        .Limit(price) => {
+            body.field_type = .Some("limit")
+            body.limit_price = positive(price)?
+        },
+        .Stop(stop) => {
+            body.field_type = .Some("stop")
+            body.stop_price = positive(stop)?
+        },
+        .StopLimit { stop, limit } => {
+            body.field_type = .Some("stop_limit")
+            body.stop_price = positive(stop)?
+            body.limit_price = positive(limit)?
+        },
+        .TrailPrice(value) => {
+            body.field_type = .Some("trailing_stop")
+            body.trail_price = positive(value)?
+        },
+        .TrailPercent(value) => {
+            body.field_type = .Some("trailing_stop")
+            body.trail_percent = positive(value)?
+        },
+    }
+    body
+}
+
+pub fn Order.request(o: Order) -> alpaca.core.Request fails { alpaca.core.Error } {
+    alpaca.trading.wire.PostOrder { body: o.payload()? }.request()?
+}
+
+pub struct Leg {
+    pub symbol: str,
+    pub side: Side,
+    pub ratio: u64 = 1,
+    pub opening: bool = true,
+}
+
+pub struct Spread {
+    pub quantity: u64,
+    pub legs: Vec<Leg>,
+    /// Signed. A negative limit indicates a net credit.
+    pub limit: Option<str> = .None,
+    pub client_order_id: Option<str> = .None,
+}
+
+pub fn Spread.request(order: Spread) -> alpaca.core.Request fails { alpaca.core.Error } {
+    check_id(order.client_order_id)?
+    if order.quantity == 0 || order.legs.len() < 2 || order.legs.len() > 4 { fail .Invalid }
+    let legs: Vec<alpaca.models.trading.MLegOrderLeg> = []
+    let symbols: Vec<str> = []
+    for leg in order.legs {
+        if leg.ratio == 0 || leg.symbol.trim().is_empty() || symbols.contains(leg.symbol) { fail .Invalid }
+        symbols.push(leg.symbol.clone())
+        let suffix = if leg.opening { "open" } else { "close" }
+        legs.push(alpaca.models.trading.MLegOrderLeg {
+            symbol: .Some(leg.symbol.clone()), ratio_qty: .Some("${leg.ratio}"), side: .Some(leg.side.wire()),
+            position_intent: .Some("${leg.side.wire()}_to_$suffix"),
+        })
+    }
+    let kind = if order.limit is .Some(s) {
+        let _ = alpaca.models.Decimal.parse(s)?
+        "limit"
+    } else { "market" }
+    alpaca.trading.wire.PostOrder { body: alpaca.models.trading.CreateOrderRequest {
+        order_class: .Some("mleg"), legs: .Some(legs), qty: .Some("${order.quantity}"),
+        time_in_force: .Some("day"), field_type: .Some(kind), limit_price: order.limit.clone(),
+        client_order_id: order.client_order_id.clone(),
+    } }.request()?
+}
+
+pub fn replace(order_id: str, changes: alpaca.models.trading.PatchOrderRequest) -> alpaca.core.Request fails { alpaca.core.Error } {
+    check_id(changes.client_order_id)?
+    if changes.qty is .Some(q) {
+        if changes.notional is .Some(_) { fail .Invalid }
+        let _ = positive(q)?
+    }
+    if changes.notional is .Some(n) { let _ = positive(n)? }
+    if std.json.encode(changes) == "{}" { fail .Invalid }
+    alpaca.trading.wire.PatchOrderByOrderId { order_id: order_id.clone(), body: changes.clone() }.request()?
+}
+
+pub fn cancel(order_id: str) -> alpaca.core.Request fails { alpaca.core.Error } {
+    alpaca.trading.wire.DeleteOrderByOrderId { order_id: order_id.clone() }.request()?
+}

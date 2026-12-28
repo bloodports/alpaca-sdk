@@ -1,0 +1,39 @@
+namespace alpaca
+
+pub fn Client.paper() -> Client { Client {} }
+pub fn Client.data() -> Client { Client { environment: .Data } }
+pub fn Client.broker_sandbox() -> Client { Client { environment: .BrokerSandbox } }
+
+pub fn Client.account(c: Client) -> alpaca.models.trading.Account
+    needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
+    alpaca.trading.wire.GetAccount {}.execute(c)?
+}
+
+pub fn Client.positions(c: Client) -> Vec<alpaca.models.trading.Position>
+    needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
+    alpaca.trading.wire.GetAllOpenPositions {}.execute(c)?
+}
+
+pub fn Client.order_by_client_id(c: Client, id: str) -> alpaca.models.trading.Order
+    needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
+    alpaca.trading.wire.GetOrderByClientOrderId { client_order_id: id.clone() }.execute(c)?
+}
+
+pub fn Client.latest_trade(c: Client, symbol: str) -> alpaca.models.market_data.StockTrade
+    needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
+    let response = alpaca.market_data.wire.StockLatestTradeSingle { symbol: symbol.clone() }.execute(c)?
+    let .Some(trade) = response.trade else { fail .Malformed }
+    trade
+}
+
+pub fn Client.stock_bars(c: Client, symbols: Vec<str>, interval: alpaca.market_data.Timeframe) -> alpaca.models.market_data.StockBarsResp
+    needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
+    alpaca.market_data.wire.StockBars {
+        symbols: alpaca.market_data.symbols(symbols)?, timeframe: interval.wire()?,
+    }.execute(c)?
+}
+
+pub fn Client.broker_account(c: Client, account_id: str) -> alpaca.models.broker.AccountExtended
+    needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
+    alpaca.broker.wire.GetAccount { account_id: account_id.clone() }.execute(c)?
+}

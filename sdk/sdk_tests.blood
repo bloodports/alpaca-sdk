@@ -1,0 +1,107 @@
+namespace alpaca
+
+test "decimal lexemes and full unsigned trade IDs round trip" {
+    verify.property(seed: 947, trials: 300) { mut t =>
+        let n = t.draw<u64>()
+        let digits = "${n}.00000000000000000001"
+        let d = alpaca.models.Decimal.positive(digits) catch { _ => return false }
+        let json = "{\"i\":$n,\"p\":$digits}"
+        let trade = std.json.decode<alpaca.models.market_data.StockTrade>(json) catch { _ => return false }
+        trade.i == .Some(n) && trade.p is .Some(price) && price.text == d.text()
+    }
+}
+
+test "strict amounts and timestamps" {
+    for s in ["-1", "0", "00.000", ".", "1.", " 1", "+5", "1e3", "1.2.3", "NaN", ""] {
+        assert (try alpaca.models.Decimal.positive(s)) is .Err(.Invalid)
+    }
+    let time = "2025-04-02T19:20:21.000000123-04:00"
+    assert alpaca.models.Timestamp.parse(time)?.text() == time
+    assert alpaca.models.AssetClass.parse("next") is .Unknown("next")
+}
+
+test "public clients decode data trading and broker replies" {
+    provide { http.Client.Stub(.empty()), alpaca.auth.Basic("mock", "only"), alpaca.transport.Offline } {
+        http.ClientStubCtrl.on_get("/v2/stocks/SYN/trades/latest", 200,
+            r#"{"trade":{"i":18446744073709551615,"p":0.0000000000001,"t":"2026-01-01T00:00:00.123456789Z"}}"#)
+        http.ClientStubCtrl.on_get("/v2/account", 200, r#"{"cash":"9007199254740993.000001","status":"NEW_STATUS"}"#)
+        http.ClientStubCtrl.on_get("/v1/accounts/example", 200, r#"{"id":"example","account_number":"000012"}"#)
+        let trade = Client.data().latest_trade("SYN")?
+        assert trade.i == .Some(std.u64.MAX)
+        assert trade.p is .Some(p) && p.text == "0.0000000000001"
+        assert trade.t == .Some("2026-01-01T00:00:00.123456789Z")
+        let account = Client.paper().account()?
+        assert account.cash == .Some("9007199254740993.000001")
+        assert account.status == .Some("NEW_STATUS")
+        assert Client.broker_sandbox().broker_account("example")?.account_number == .Some("000012")
+    }
+}
+
+test "historical paging preserves tokens, handles empty pages and stops on cycles" {
+    let query = alpaca.market_data.Bars { market: .Crypto("us"), tickers: ["BTC/USD"], timeframe: .Minute(5) }
+    let pages = query.pages(3)?
+    assert pages.current()?.target() == "/v1beta3/crypto/us/bars?symbols=BTC%2FUSD&timeframe=5Min"
+    pages.advance(.Some("a+/="))?
+    assert pages.current()?.target().ends_with("&page_token=a%2B%2F%3D")
+    pages.advance(.Some("b"))?
+    assert (try pages.advance(.Some("a+/="))) is .Err(.PageCycle)
+    let short = query.pages(1)?
+    short.advance(.Some("more"))?
+    assert (try short.current()) is .Err(.PageLimit)
+    provide { http.Client.Stub(.empty()), alpaca.auth.Bearer("mock"), alpaca.transport.Offline } {
+        let options = alpaca.market_data.Bars { market: .Options, tickers: ["SYN"] }.pages(2)?
+        http.ClientStubCtrl.on_get("/v1beta1/options/bars", 200, r#"{"bars":{},"next_page_token":"opaque"}"#)
+        assert options.next(Client.data())? is .Some(_)
+        http.ClientStubCtrl.clear_routes()
+        http.ClientStubCtrl.on_get("/v1beta1/options/bars", 200, r#"{"bars":{},"next_page_token":null}"#)
+        assert options.next(Client.data())? is .Some(_)
+        assert options.next(Client.data())? is .None
+        assert http.ClientStubCtrl.requests()[1].url.ends_with("page_token=opaque")
+    }
+}
+
+test "order lifecycle is constructed locally with exact strings" {
+    let order = alpaca.trading.Order {
+        symbol: "SYN", side: .Buy, amount: .Quantity("0.010000001"), kind: .Limit("123.4500"),
+        client_order_id: .Some("client-7"),
+    }
+    let payload = order.request()?.body ?? ""
+    let v = std.json.Value.parse(payload)?
+    assert alpaca.core.text(v, "type")? == "limit"
+    assert alpaca.core.text(v, "qty")? == "0.010000001"
+    assert alpaca.core.text(v, "limit_price")? == "123.4500"
+    assert alpaca.core.text(v, "client_order_id")? == "client-7"
+    assert alpaca.core.field(v, "notional") is .Absent
+    let request = alpaca.broker.order("acct", order)?
+    assert request.path == "/v1/trading/accounts/acct/orders"
+    assert request.body == .Some(payload)
+    let patch = alpaca.trading.replace("order", alpaca.models.trading.PatchOrderRequest { qty: .Some("1") })?
+    assert patch.body == .Some(r#"{"qty":"1"}"#)
+    assert alpaca.trading.cancel("order")?.method is .Delete
+    order.amount = .Notional("-1")
+    assert (try order.request()) is .Err(.Invalid)
+}
+
+test "multi-leg order enforces ratios and unique legs" {
+    let spread = alpaca.trading.Spread { quantity: 2, limit: .Some("-1.25"), legs: [
+        alpaca.trading.Leg { symbol: "SYN300101C00010000", side: .Buy },
+        alpaca.trading.Leg { symbol: "SYN300101C00020000", side: .Sell, ratio: 2 },
+    ] }
+    let v = std.json.Value.parse(spread.request()?.body ?? "")?
+    assert alpaca.core.text(v, "order_class")? == "mleg"
+    assert alpaca.core.text(v.get("legs")?.at(1)?, "position_intent")? == "sell_to_open"
+    spread.legs[1].symbol = "SYN300101C00010000"
+    assert (try spread.request()) is .Err(.Invalid)
+}
+
+test "broker transfer construction includes idempotency" {
+    let t = alpaca.broker.Transfer {
+        account_id: "account", funding: .Ach("relationship"), direction: .Incoming,
+        amount: "100.0000", idempotency_key: "offline-1",
+    }
+    let op = t.request()?
+    assert op.headers[0].value == "offline-1"
+    let v = std.json.Value.parse(op.body ?? "")?
+    assert alpaca.core.text(v, "relationship_id")? == "relationship"
+    assert alpaca.core.text(v, "amount")? == "100.0000"
+}

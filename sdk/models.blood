@@ -1,0 +1,55 @@
+namespace alpaca.models
+
+/// Fixed-point text, with no scale change or rounding. Accepts a sign only for signed amounts.
+@derive(Eq)
+pub struct Decimal { priv digits: str }
+
+pub fn Decimal.parse(s: str) -> Decimal fails { alpaca.core.Error } {
+    if s.is_empty() { fail .Invalid }
+    let start: u64 = if s.starts_with("-") { 1 } else { 0 }
+    if s.len() <= start { fail .Invalid }
+    let dot = false
+    for i in start..s.len() {
+        let b = s.byte(i)
+        if b == '.' && !dot && i > start && i + 1 < s.len() {
+            dot = true
+        } else if b < '0' || b > '9' { fail .Invalid }
+    }
+    Decimal { digits: s.clone() }
+}
+
+pub fn Decimal.text(d: Decimal) -> str { d.digits.clone() }
+
+pub fn Decimal.positive(s: str) -> Decimal fails { alpaca.core.Error } {
+    let d = Decimal.parse(s)?
+    if !s.starts_with("-") {
+        for i in 0..s.len() {
+            if s.byte(i) > '0' { return d }
+        }
+    }
+    fail .Invalid
+}
+
+pub struct Timestamp { priv original: str, pub instant: std.time.Timestamp }
+
+pub fn Timestamp.parse(raw: str) -> Timestamp fails { alpaca.core.Error } {
+    let instant = std.time.parse_rfc3339(raw) catch { _ => fail .Invalid }
+    Timestamp { original: raw.clone(), instant }
+}
+
+pub fn Timestamp.text(t: Timestamp) -> str { t.original.clone() }
+
+pub enum AssetClass {
+    Equity, Option, Crypto, FixedIncome, EventContract, Unknown { wire: str },
+}
+
+pub fn AssetClass.parse(s: str) -> AssetClass {
+    match s {
+        "us_equity" => .Equity,
+        "us_option" => .Option,
+        "crypto" => .Crypto,
+        "fixed_income" => .FixedIncome,
+        "event_contract" => .EventContract,
+        _ => .Unknown(s.clone()),
+    }
+}

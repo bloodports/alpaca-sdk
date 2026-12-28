@@ -1,0 +1,61 @@
+namespace alpaca
+
+/// One response at a time. No prefetch, hidden collection or speculative network work.
+pub struct Pages {
+    priv op: alpaca.core.Request,
+    priv remaining: u64,
+    priv seen: Vec<str> = [],
+    priv done: bool = false,
+}
+
+pub fn Pages.new(move op: alpaca.core.Request, maximum: u64) -> Pages fails { alpaca.core.Error } {
+    if !(op.method is .Get) || op.format != .Json || maximum == 0 { fail .Invalid }
+    let seen: Vec<str> = []
+    for pair in op.query {
+        if pair.name == "page_token" { seen.push(pair.value.clone()) }
+    }
+    Pages { op, remaining: maximum, seen }
+}
+
+pub fn Pages.current(p: Pages) -> alpaca.core.Request fails { alpaca.core.Error } {
+    if p.done || p.remaining == 0 { fail .PageLimit }
+    p.op.clone()
+}
+
+pub fn Pages.advance(mut p: Pages, token: Option<str>) fails { alpaca.core.Error } {
+    if p.done || p.remaining == 0 { fail .PageLimit }
+    p.remaining -= 1
+    let .Some(next) = token else {
+        p.done = true
+        return
+    }
+    if next.is_empty() {
+        p.done = true
+        return
+    }
+    if p.seen.contains(next) {
+        p.done = true
+        fail .PageCycle
+    }
+    p.seen.push(next.clone())
+    for pair in mut p.op.query {
+        if pair.name == "page_token" {
+            pair.value = next.clone()
+            return
+        }
+    }
+    p.op.param("page_token", next)
+}
+
+@derive(std.Json)
+priv struct Envelope { next_page_token: Option<str> }
+
+pub fn Pages.next(mut p: Pages, c: Client) -> Option<alpaca.core.Response>
+    needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
+    if p.done { return .None }
+    if p.remaining == 0 { fail .PageLimit }
+    let reply = c.send(p.op)?
+    let envelope = reply.decode<Envelope>()?
+    p.advance(envelope.next_page_token)?
+    .Some(reply)
+}

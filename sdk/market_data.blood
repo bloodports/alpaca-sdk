@@ -1,0 +1,58 @@
+namespace alpaca.market_data
+
+pub enum Market { Stocks, Crypto { location: str }, Options }
+
+pub enum Timeframe { Minute { count: u64 }, Hour { count: u64 }, Day, Week, Month { count: u64 } }
+
+pub fn Timeframe.wire(t: Timeframe) -> str fails { alpaca.core.Error } {
+    match t {
+        .Minute(n) if n > 0 && n < 60 => "${n}Min",
+        .Hour(n) if n > 0 && n < 24 => "${n}Hour",
+        .Day => "1Day",
+        .Week => "1Week",
+        .Month(n) if n == 1 || n == 2 || n == 3 || n == 6 || n == 12 => "${n}Month",
+        _ => fail .Invalid,
+    }
+}
+
+pub fn symbols(items: Vec<str>) -> str fails { alpaca.core.Error } {
+    if items.is_empty() { fail .Invalid }
+    for s in items {
+        if s.trim().is_empty() || s.contains(",") || s.trim() != s { fail .Invalid }
+    }
+    std.text.join(items, ",")
+}
+
+pub struct Bars {
+    pub market: Market = .Stocks,
+    pub tickers: Vec<str>,
+    pub timeframe: Timeframe = .Day,
+    pub start: Option<str> = .None,
+    pub end: Option<str> = .None,
+    pub limit: Option<i64> = .None,
+    pub token: Option<str> = .None,
+}
+
+pub fn Bars.request(b: Bars) -> alpaca.core.Request fails { alpaca.core.Error } {
+    let list = symbols(b.tickers)?
+    let interval = b.timeframe.wire()?
+    if b.limit is .Some(n) && (n <= 0 || n > 10000) { fail .Invalid }
+    match b.market {
+        .Stocks => alpaca.market_data.wire.StockBars {
+            symbols: list, timeframe: interval, start: b.start.clone(), end: b.end.clone(),
+            limit: b.limit, page_token: b.token.clone(),
+        }.request()?,
+        .Crypto(loc) => alpaca.market_data.wire.CryptoBars {
+            loc: loc.clone(), symbols: list, timeframe: interval, start: b.start.clone(),
+            end: b.end.clone(), limit: b.limit, page_token: b.token.clone(),
+        }.request()?,
+        .Options => alpaca.market_data.wire.OptionBars {
+            symbols: list, timeframe: interval, start: b.start.clone(), end: b.end.clone(),
+            limit: b.limit, page_token: b.token.clone(),
+        }.request()?,
+    }
+}
+
+pub fn Bars.pages(b: Bars, maximum: u64) -> alpaca.Pages fails { alpaca.core.Error } {
+    alpaca.Pages.new(b.request()?, maximum)?
+}

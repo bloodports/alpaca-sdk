@@ -1,0 +1,20 @@
+namespace alpaca.streaming
+
+priv layer AlreadyStopped: Sink {
+    fn stopped() -> bool { true }
+    fn accept(item: Event) -> bool fails { alpaca.core.Error } { fail .Invalid }
+}
+
+test "native adapters honor cancellation before opening sockets" {
+    // LiteralLookup cannot resolve any of the SDK's DNS hostnames. No external I/O.
+    provide {
+        std.sys.Host, http.LiteralLookup, std.tasks.Tasks.Deterministic, http.tls.Live,
+        Credentials("mock", "only"), alpaca.auth.Bearer("mock"), AlreadyStopped,
+        alpaca.transport.System, NativeSocket, NativeEvents,
+    } {
+        let session = Session.new(.Test, .Json, 4)?
+        assert (try session.run(alpaca.Client.data())) is .Err(.Cancelled)
+        let events = Events.new(alpaca.broker.wire.SubscribeToAccountStatusSse {}.request()?)?
+        assert (try events.run(alpaca.Client.broker_sandbox())) is .Err(.Cancelled)
+    }
+}

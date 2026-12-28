@@ -1,0 +1,67 @@
+namespace alpaca.broker
+
+@derive(Copy, Eq)
+pub enum DocumentKind { Account, W8Ben }
+
+pub struct Document {
+    pub account_id: str,
+    pub document_id: str,
+    pub kind: DocumentKind = .Account,
+}
+
+pub fn Document.request(d: Document) -> alpaca.core.Request fails { alpaca.core.Error } {
+    match d.kind {
+        .Account => alpaca.broker.wire.DownloadDocFromAccount {
+            account_id: d.account_id.clone(), document_id: d.document_id.clone(),
+        }.request()?,
+        .W8Ben => alpaca.broker.wire.GetV1AccountsAccountIdDocumentsW8benDocumentIdDownload {
+            account_id: d.account_id.clone(), document_id: d.document_id.clone(),
+        }.request()?,
+    }
+}
+
+/// Exact HTTPS authority, without user information, ports, fragments, wildcards or subdomain matching.
+/// Configure the expected host independently of the Location returned by the API.
+priv fn check_host(host: str) fails { alpaca.core.Error } {
+    if host.is_empty() || host.len() > 253 || !host.contains(".") { fail .Invalid }
+    let labels = host.split(".")
+    if labels.len() < 2 { fail .Invalid }
+    let top = labels[labels.len() - 1]
+    if top.len() < 2 { fail .Invalid }
+    for ch in top.chars() {
+        if ch < 97 || ch > 122 { fail .Invalid }
+    }
+    for label in labels {
+        if label.is_empty() || label.len() > 63 || label.starts_with("-") || label.ends_with("-") { fail .Invalid }
+        for b in label.chars() {
+            if !(b >= 97 && b <= 122) && !(b >= 48 && b <= 57) && b != 45 { fail .Invalid }
+        }
+    }
+}
+
+/// The authenticated response metadata is separate from the uncredentialed file response.
+pub struct Download {
+    pub broker_request_id: Option<str>,
+    pub broker_rate: alpaca.core.Rate,
+    pub file: alpaca.core.Response,
+}
+
+/// Opt in to exactly one presigned download. Requires a single-hop HTTP provider
+/// without automatic credentials. The signed URL never becomes a Broker request.
+pub fn Document.download(d: Document, c: alpaca.Client, trusted_host: str) -> Download
+    needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
+    check_host(trusted_host)?
+    let first = c.send(d.request()?)?
+    if first.status != 301 { fail .Malformed }
+    let .Some(url) = first.headers.get("Location") else { fail .Malformed }
+    if !url.starts_with("https://$trusted_host/") || url.contains("#") || url.contains("\\") { fail .Invalid }
+    for b in url.chars() {
+        if b < 33 || b > 126 { fail .Invalid }
+    }
+    let req = http.ClientRequest.get(url)
+    req.timeout = http.ClientTimeout { total_ms: c.timeout_ms }
+    req.max_response_bytes = c.max_bytes
+    req.headers.set("Accept", "application/pdf") catch { _ => fail .Invalid }
+    let file = alpaca.transport.execute(alpaca.Client { environment: c.environment, retries: 0 }, req, .Binary)?
+    Download { broker_request_id: first.request_id, broker_rate: first.rate, file }
+}

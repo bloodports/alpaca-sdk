@@ -257,13 +257,13 @@ def generate(op):
                      "trading": ["keys", "basic", "bearer"]}[api],
                success=list(k for k in op["responses"] if k.startswith("2") or k == "301"),
                media=list(content),
-               status="partial" if kind == "Redirect" else "implemented", notes=op["notes"],
+               status="implemented", notes=op["notes"],
                automatic_pagination=paging, pagination=[k for k in params if k in ("page_token", "offset", "after", "before", "cursor", "since")],
                limits={k: v for k, v in params.items() if "maximum" in v or "minimum" in v})
     if kind == "Mixed":
         row["notes"].append("Raw response retains inline CSV/PDF. Decode JSON only for response_type=download_url.")
     if kind == "Redirect":
-        row["notes"].append("Returns Location only. Automatic cross-host retrieval unsupported.")
+        row["notes"].append("Returns Location. Document.download permits one HTTPS hop to a configured host without forwarding Broker credentials.")
     return "\n".join(decl), "\n".join(tests), row
 
 

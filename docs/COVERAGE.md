@@ -6,18 +6,18 @@
 
 One operation is one HTTP method and templated path in one API family. An SSE operation is counted once. The 20 WebSocket feed variants and the documented AuthX exchange are tracked separately. No operation has been tested against a real account.
 
-| Snapshot | Operations | HTTP excluding SSE | SSE | Partial |
+| Snapshot | Operations | HTTP excluding SSE | SSE | Missing |
 |---|---:|---:|---:|---:|
 | Trading 2.0.1 | 58 | 57 | 1 | 0 |
 | Market Data 1.1 | 64 | 63 | 1 | 0 |
-| Broker 1.1.1 | 165 | 152 | 13 | 2 |
-| **Total** | **287** | **272** | **15** | **2** |
+| Broker 1.1.1 | 165 | 152 | 13 | 0 |
+| **Total** | **287** | **272** | **15** | **0** |
 
-All 287 have a Blood request builder and a synthetic contract test. The inventory classifies 285 as implemented at the specified wire boundary and two Broker document operations as partial. Both partial operations expose the documented 301 response, including its Location. They do not download from a second host. No pinned method/path is missing. Coverage of a method/path does not establish full validation of all field combinations or full behavioral parity with any other SDK.
+All 287 have a Blood request builder and a synthetic contract test. The two Broker document operations expose their documented 301 response, including its Location. The opt-in `alpaca.broker.Document.download` validates one configured HTTPS host, sends a separate request with no Broker credentials and refuses subsequent redirects. It returns both the Broker metadata and the file response. No pinned method/path is missing. Coverage of a method/path does not establish full validation of all field combinations or full behavioral parity with any other SDK.
 
 * **239 JSON operations** have a typed decoder and an execution method. Open responses and some unions use `std.json.Value`. Some success codes may have additional variants. Use the raw response to examine the actual status and body.
 * **29 bodyless successes**, **one PNG operation**, **one mixed JIT report** and **two redirects** return `alpaca.core.Response`. For a JIT `download_url` response, call `GetV1TransfersJitReports.decode(reply)`. Inline CSV and PDF stay as bytes. Treat signed URLs as credentials.
-* **15 SSE operations** produce requests for `alpaca.streaming.Events`. This includes the single-activity endpoint that the specification advertises as `text/event-stream`. The shared SSE parser, replay and cancellation behavior have representative offline tests. It is the application's responsibility to stop when a finite query is complete.
+* **15 SSE operations** produce requests for `alpaca.streaming.Events`. This includes the single-activity endpoint that the specification advertises as `text/event-stream`. Every route processes a synthetic heartbeat and data frame. Shared replay and cancellation behavior have additional representative offline tests. It is the application's responsibility to stop when a finite query is complete.
 * **48 pagers** support 40 envelope tokens, four last-activity IDs, two ACATS `page_token_next` variants and two array offsets. Other time windows and order ID cursors are explicit query parameters. A page cap raises `PageLimit` if more results would be needed. Cursor repetition raises `PageCycle`. Calling `next` never prefetches.
 
 ## How to use a row

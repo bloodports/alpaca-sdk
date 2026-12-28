@@ -764,9 +764,9 @@
       "301"
     ],
     "media": [],
-    "status": "partial",
+    "status": "implemented",
     "notes": [
-      "Returns Location only. Automatic cross-host retrieval unsupported."
+      "Returns Location. Document.download permits one HTTPS hop to a configured host without forwarding Broker credentials."
     ],
     "automatic_pagination": "None",
     "pagination": [],
@@ -814,9 +814,9 @@
       "301"
     ],
     "media": [],
-    "status": "partial",
+    "status": "implemented",
     "notes": [
-      "Returns Location only. Automatic cross-host retrieval unsupported."
+      "Returns Location. Document.download permits one HTTPS hop to a configured host without forwarding Broker credentials."
     ],
     "automatic_pagination": "None",
     "pagination": [],

@@ -1,0 +1,46 @@
+namespace alpaca.broker
+
+test "both document types retrieve bytes with a clean second request" {
+    let kinds: Vec<DocumentKind> = [.Account, .W8Ben]
+    for kind in kinds {
+        provide { http.Client.Stub(.empty()), alpaca.auth.Basic("mock", "only"), alpaca.transport.Offline } {
+            let doc = Document { account_id: "acct", document_id: "doc", kind }
+            let headers = http.ClientHeaders.new()
+            headers.set("X-Request-ID", "broker-request")?
+            headers.set("Location", "https://documents.invalid/file.pdf?synthetic=1")?
+            http.ClientStubCtrl.add_route(http.StubRoute.ok(.Get, .Exact { path: doc.request()?.path }, 301, headers, []))
+            http.ClientStubCtrl.on_bytes(.Get, .Exact { path: "/file.pdf" }, 200, [37, 80, 68, 70, 255])
+            let reply = doc.download(alpaca.Client.broker_sandbox(), "documents.invalid")?
+            assert reply.file.body[4] == 255
+            assert reply.broker_request_id == .Some("broker-request")
+            let calls = http.ClientStubCtrl.requests()
+            assert calls.len() == 2
+            assert calls[0].headers.get("Authorization") is .Some(_)
+            assert calls[1].url == "https://documents.invalid/file.pdf?synthetic=1"
+            assert calls[1].headers.get("Authorization") is .None
+            assert calls[1].headers.get("APCA-API-KEY-ID") is .None
+        }
+    }
+}
+
+test "refuse a changed authority or a second redirect" {
+    provide { http.Client.Stub(.empty()), alpaca.auth.Bearer("mock"), alpaca.transport.Offline } {
+        let doc = Document { account_id: "acct", document_id: "doc" }
+        let c = alpaca.Client.broker_sandbox()
+        assert (try doc.download(c, "*.invalid")) is .Err(.Invalid)
+        assert (try doc.download(c, "127.0.0.1")) is .Err(.Invalid)
+        assert http.ClientStubCtrl.request_count() == 0
+        for target in ["https://documents.invalid.evil.invalid/file", "https://documents.invalid@other.invalid/file", "http://documents.invalid/file"] {
+            let headers = http.ClientHeaders.new()
+            headers.set("Location", target)?
+            http.ClientStubCtrl.set_default_reply(.Some(.Ok { status: 301, headers }))
+            assert (try doc.download(c, "documents.invalid")) is .Err(.Invalid)
+        }
+        assert http.ClientStubCtrl.request_count() == 3
+        let headers = http.ClientHeaders.new()
+        headers.set("Location", "https://documents.invalid/file")?
+        http.ClientStubCtrl.set_default_reply(.Some(.Ok { status: 301, headers }))
+        assert (try doc.download(c, "documents.invalid")) is .Err(.Remote { status: 301, .. })
+        assert http.ClientStubCtrl.request_count() == 5
+    }
+}

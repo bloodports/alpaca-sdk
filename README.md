@@ -9,23 +9,23 @@
 
 A native [Blood](https://github.com/anomalyco/blood) SDK for Alpaca Trading, Market Data and Broker. Build requests locally, use typed wire records, page through historical data and consume WebSocket or SSE events. The SDK has no foreign-language runtime dependency.
 
-**Experimental · private · unreleased.** Blood 0.0.25 is pre-alpha. Its TLS and cryptography are unaudited. This package has been tested offline only. Do not use it in production or with real funds. This independent [bloodports](https://bloodports.org) project has no affiliation with or endorsement from Alpaca or the Blood language project.
+**Experimental · private · unreleased.** Blood 0.0.26 is pre-alpha. Its TLS and cryptography are unaudited. This package has been tested offline only. Do not use it in production or with real funds. This independent [bloodports](https://bloodports.org) project has no affiliation with or endorsement from Alpaca or the Blood language project.
 
 [Operation index](docs/operations.md) · [Coverage and limitations](docs/COVERAGE.md) · [Examples](examples/) · [Benchmarks](benchmarks/README.md) · [Security](SECURITY.md) · [Artwork](assets/README.md)
 
 ## Install
 
-Use a local checkout while the project is private. The review branch is not published to a registry. You need Clang 16 or later, Git, curl and the pinned compiler. Python 3.10+ is used for maintenance and CI only.
+Use a local checkout while the project is private. The review branch is not published to a registry. You need Clang 16 or later, Git, curl and the pinned compiler. Python 3.11+ is used for maintenance and CI only.
 
 ```sh
 # From this checkout, install the official checksum-pinned compiler and std-store.
 scripts/install-blood
-export PATH="$HOME/.local/blood-0.0.25:$PATH"
+export PATH="$HOME/.local/blood-0.0.26:$PATH"
 blood pkg fetch
 blood run demo.main --frozen
 ```
 
-For a separate app, run `scripts/new-consumer "$HOME/my-alpaca-app"` from this checkout. It creates a **new** directory containing the SDK, the example app, the pinned workspace and lockfile, and notices. In that directory run `blood run demo.main --frozen`. Replace the files under `app/` with your own. For an existing workspace, copy `sdk/` as a member and merge the dependency and transitive grants shown in [the example manifest](examples/package.blood) and [workspace](workspace.blood). Keep the package at Blood 0.0.25 and lock dependencies before building.
+For a separate app, run `scripts/new-consumer "$HOME/my-alpaca-app"` from this checkout. It creates a **new** directory containing the SDK, the example app, the pinned workspace and lockfile, and notices. In that directory run `blood run demo.main --frozen`. Replace the files under `app/` with your own. For an existing workspace, copy `sdk/` as a member and merge the dependency and transitive grants shown in [the example manifest](examples/package.blood) and [workspace](workspace.blood). Keep the package at Blood 0.0.26 and lock dependencies before building.
 
 ### First trade lookup, entirely offline
 
@@ -89,7 +89,7 @@ scripts/ci
 blood test --release --frozen
 ```
 
-After the one-time dependency fetch, the gate runs offline. It checks generated output and whitespace, verifies the lock, runs Blood check and lint, builds the demo and benchmark, runs the demo and executes native tests. Blood 0.0.25 has no source formatter. [Blood CI](https://github.com/bloodports/alpaca-sdk/actions/workflows/ci.yml) runs on Blacksmith Linux x86-64 for pushes and PRs. Manual dispatch can add Linux arm64 and macOS arm64. The recorded local verification covers Linux x86-64.
+After the one-time dependency fetch, the gate runs offline. It checks generated output and whitespace, verifies the lock, runs Blood check and lint, builds the demo and benchmark, runs the demo and executes native tests. Blood 0.0.26 has no source formatter. [Blood CI](https://github.com/bloodports/alpaca-sdk/actions/workflows/ci.yml) runs on Blacksmith Linux x86-64 for pushes and PRs. Manual dispatch can add Linux arm64 and macOS arm64. The recorded local verification covers Linux x86-64.
 
 ## Offline performance
 

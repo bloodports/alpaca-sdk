@@ -37,3 +37,74 @@ test "client order IDs use the documented character limit" {
     order.client_order_id = .Some(id)
     assert (try order.payload()) is .Err(.Invalid)
 }
+
+test "event contract outcomes are paper only with exact bounds and future GTD" {
+    let now = alpaca.models.Timestamp.parse("2026-05-01T00:00:00.000000002Z")?.instant
+    let order = EventOrder {
+        symbol: "SYN", side: .Sell, outcome: .No, contracts: 2, limit: "0.9900",
+        duration: .Gtd("2026-05-01T00:00:00.000000003Z"), client_order_id: .Some("local"),
+    }
+    let op = order.request_at(now)?
+    let body = std.json.Value.parse(op.body ?? "")?
+    assert alpaca.core.text(body, "event_outcome")? == "no"
+    assert alpaca.core.text(body, "limit_price")? == "0.9900"
+    assert alpaca.core.text(body, "expires_at")? == "2026-05-01T00:00:00.000000003Z"
+    assert alpaca.core.text(body, "time_in_force")? == "gtd"
+    provide { alpaca.auth.Keys("mock", "only") } {
+        assert alpaca.Client.paper().prepare(op)?.url == "https://paper-api.alpaca.markets/v2/orders"
+        let prod = alpaca.Client { environment: .Live }
+        assert (try prod.prepare(op)) is .Err(.WrongEnvironment)
+    }
+    order.duration = .Gtd("2026-05-01T00:00:00.000000002Z")
+    assert (try order.request_at(now)) is .Err(.Invalid)
+    order.duration = .Fok
+    for invalid in ["0.0099999999999999999999999", "0.9900000000000001", "1", "-1", "0"] {
+        order.limit = invalid.clone()
+        assert (try order.request_at(now)) is .Err(.Invalid)
+    }
+    order.limit = "0.01"
+    provide { alpaca.transport.Offline } {
+        assert !(order.request()?.body ?? "").contains("expires_at")
+    }
+}
+
+test "options support stop limits and Broker spread commission per contract" {
+    let opt = OptionOrder {
+        symbol: "SYN300101P00020000", contracts: 3, side: .Sell, opening: false,
+        kind: .StopLimit { stop: "1.05", limit: "1.01" }, duration: .Gtc,
+    }
+    let value = std.json.Value.parse(opt.request()?.body ?? "")?
+    assert alpaca.core.text(value, "type")? == "stop_limit"
+    assert alpaca.core.text(value, "position_intent")? == "sell_to_close"
+    assert alpaca.core.text(value, "time_in_force")? == "gtc"
+    assert alpaca.broker.option("example", opt)?.body == opt.request()?.body
+    opt.duration = .Ioc
+    assert (try opt.request()) is .Err(.Invalid)
+    let strategy = Spread { quantity: 3, limit: .Some("-0.02"), legs: [
+        Leg { symbol: "SYN300101P00010000", side: .Buy },
+        Leg { symbol: "SYN300101P00020000", side: .Sell },
+    ] }
+    let spread = std.json.Value.parse(alpaca.broker.spread("example", strategy, .Some("0.0500"))?.body ?? "")?
+    assert alpaca.core.text(spread, "commission_type")? == "qty"
+    assert alpaca.core.text(spread, "commission")? == "0.0500"
+    assert alpaca.core.text(spread, "limit_price")? == "-0.02"
+    assert (try alpaca.broker.spread("example", strategy, .Some("-1"))) is .Err(.Invalid)
+}
+
+test "IPO and fixed income requests use distinct quantities and replacement rules" {
+    let indication = std.json.Value.parse(alpaca.broker.ipo("user", "OFFERING", "800.00", "local")?.body ?? "")?
+    assert alpaca.core.field(indication, "qty") is .Absent
+    assert alpaca.core.text(indication, "notional")? == "800.00"
+    assert alpaca.core.text(indication, "time_in_force")? == "gtc"
+    assert alpaca.core.text(indication, "side")? == "buy"
+    let changes = alpaca.models.trading.PatchOrderRequest { notional: .Some("900.00") }
+    assert (try replace("oid", changes)) is .Err(.Invalid)
+    let patch = replace_ipo("oid", "900.00")?
+    assert patch.body == .Some(r#"{"notional":"900.00"}"#)
+    assert alpaca.broker.replace_ipo("user", "oid", "900.00")?.body == patch.body
+    let bond = alpaca.broker.fixed_income("user", "BOND", "1000", .Buy, .Some("99.125"), "mock")?
+    let body = std.json.Value.parse(bond.body ?? "")?
+    assert alpaca.core.text(body, "qty")? == "1000"
+    assert alpaca.core.text(body, "limit_price")? == "99.125"
+    assert alpaca.core.text(body, "time_in_force")? == "day"
+}

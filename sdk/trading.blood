@@ -108,12 +108,14 @@ pub struct Leg {
 pub struct Spread {
     pub quantity: u64,
     pub legs: Vec<Leg>,
+    pub duration: Duration = .Day,
     /// Signed. A negative limit indicates a net credit.
     pub limit: Option<str> = .None,
     pub client_order_id: Option<str> = .None,
 }
 
-pub fn Spread.request(order: Spread) -> alpaca.core.Request fails { alpaca.core.Error } {
+pub fn Spread.payload(order: Spread) -> alpaca.models.trading.CreateOrderRequest fails { alpaca.core.Error } {
+    if order.duration != .Day && order.duration != .Gtc { fail .Invalid }
     check_id(order.client_order_id)?
     if order.quantity == 0 || order.legs.len() < 2 || order.legs.len() > 4 { fail .Invalid }
     let legs: Vec<alpaca.models.trading.MLegOrderLeg> = []
@@ -131,24 +133,38 @@ pub fn Spread.request(order: Spread) -> alpaca.core.Request fails { alpaca.core.
         let _ = alpaca.models.Decimal.parse(s)?
         "limit"
     } else { "market" }
-    alpaca.trading.wire.PostOrder { body: alpaca.models.trading.CreateOrderRequest {
+    alpaca.models.trading.CreateOrderRequest {
         order_class: .Some("mleg"), legs: .Some(legs), qty: .Some("${order.quantity}"),
-        time_in_force: .Some("day"), field_type: .Some(kind), limit_price: order.limit.clone(),
+        time_in_force: .Some(order.duration.wire()), field_type: .Some(kind), limit_price: order.limit.clone(),
         client_order_id: order.client_order_id.clone(),
-    } }.request()?
+    }
+}
+
+pub fn Spread.request(order: Spread) -> alpaca.core.Request fails { alpaca.core.Error } {
+    alpaca.trading.wire.PostOrder { body: order.payload()? }.request()?
 }
 
 pub fn replace(order_id: str, changes: alpaca.models.trading.PatchOrderRequest) -> alpaca.core.Request fails { alpaca.core.Error } {
     check_id(changes.client_order_id)?
+    if changes.notional is .Some(_) { fail .Invalid }
     if changes.qty is .Some(q) {
-        if changes.notional is .Some(_) { fail .Invalid }
         let _ = positive(q)?
+        if q.contains(".") { fail .Invalid }
     }
-    if changes.notional is .Some(n) { let _ = positive(n)? }
+    if changes.limit_price is .Some(price) { let _ = alpaca.models.Decimal.parse(price)? }
+    if changes.stop_price is .Some(stop) { let _ = positive(stop)? }
+    if changes.trail is .Some(trail) { let _ = positive(trail)? }
     if std.json.encode(changes) == "{}" { fail .Invalid }
     alpaca.trading.wire.PatchOrderByOrderId { order_id: order_id.clone(), body: changes.clone() }.request()?
 }
 
 pub fn cancel(order_id: str) -> alpaca.core.Request fails { alpaca.core.Error } {
     alpaca.trading.wire.DeleteOrderByOrderId { order_id: order_id.clone() }.request()?
+}
+
+/// Notional replacement is confined to IPO indications of interest.
+pub fn replace_ipo(order_id: str, notional: str) -> alpaca.core.Request fails { alpaca.core.Error } {
+    alpaca.trading.wire.PatchOrderByOrderId {
+        order_id: order_id.clone(), body: alpaca.models.trading.PatchOrderRequest { notional: positive(notional)? },
+    }.request()?
 }

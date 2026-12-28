@@ -40,7 +40,8 @@ pub fn Timestamp.parse(raw: str) -> Timestamp fails { alpaca.core.Error } {
 pub fn Timestamp.text(t: Timestamp) -> str { t.original.clone() }
 
 pub enum AssetClass {
-    Equity, Option, Crypto, FixedIncome, EventContract, Unknown { wire: str },
+    Equity, Option, Crypto, CryptoPerp, Treasury, Corporate, GlobalEquity, Index,
+    EquityChain, Ipo, FixedIncome, EventContract, Unknown { wire: str },
 }
 
 pub fn AssetClass.parse(s: str) -> AssetClass {
@@ -48,6 +49,13 @@ pub fn AssetClass.parse(s: str) -> AssetClass {
         "us_equity" => .Equity,
         "us_option" => .Option,
         "crypto" => .Crypto,
+        "crypto_perp" => .CryptoPerp,
+        "treasury" => .Treasury,
+        "corporate" => .Corporate,
+        "global_equity" => .GlobalEquity,
+        "us_index" => .Index,
+        "us_equity_chain" => .EquityChain,
+        "ipo" => .Ipo,
         "fixed_income" => .FixedIncome,
         "event_contract" => .EventContract,
         _ => .Unknown(s.clone()),

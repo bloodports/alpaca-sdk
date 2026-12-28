@@ -97,15 +97,83 @@ pub fn Order.crypto(order: Order) -> alpaca.core.Request fails { alpaca.core.Err
     order.request()?
 }
 
-/// Day option order. Opening and closing intent are derived from the chosen side.
-pub fn option(symbol: str, contracts: u64, side: Side, opening: bool, kind: Kind, id: str) -> alpaca.core.Request fails { alpaca.core.Error } {
-    if contracts == 0 || !(kind is .Market || kind is .Limit(_)) { fail .Invalid }
+pub struct OptionOrder {
+    pub symbol: str,
+    pub contracts: u64,
+    pub side: Side,
+    pub opening: bool,
+    pub kind: Kind,
+    pub duration: Duration = .Day,
+    pub client_order_id: Option<str> = .None,
+}
+
+pub fn OptionOrder.payload(o: OptionOrder) -> alpaca.models.trading.CreateOrderRequest fails { alpaca.core.Error } {
+    if o.contracts == 0 || (o.duration != .Day && o.duration != .Gtc) ||
+        o.kind is .TrailPrice(_) || o.kind is .TrailPercent(_) { fail .Invalid }
     let order = Order {
-        symbol: symbol.clone(), side, amount: .Quantity("$contracts"), kind: kind.clone(),
-        client_order_id: .Some(id.clone()),
+        symbol: o.symbol.clone(), side: o.side, amount: .Quantity("${o.contracts}"), kind: o.kind.clone(),
+        duration: o.duration, client_order_id: o.client_order_id.clone(),
     }
     let body = order.payload()?
-    let action = if opening { "open" } else { "close" }
-    body.position_intent = .Some("${side.wire()}_to_$action")
+    let action = if o.opening { "open" } else { "close" }
+    body.position_intent = .Some("${o.side.wire()}_to_$action")
+    body
+}
+
+pub fn OptionOrder.request(o: OptionOrder) -> alpaca.core.Request fails { alpaca.core.Error } {
+    alpaca.trading.wire.PostOrder { body: o.payload()? }.request()?
+}
+
+/// Shorthand for a day option order with an explicit client ID.
+pub fn option(symbol: str, contracts: u64, side: Side, opening: bool, kind: Kind, id: str) -> alpaca.core.Request fails { alpaca.core.Error } {
+    OptionOrder {
+        symbol: symbol.clone(), contracts, side, opening, kind: kind.clone(), client_order_id: .Some(id.clone()),
+    }.request()?
+}
+
+@derive(Copy, Eq)
+pub enum Outcome { Yes, No }
+
+pub enum EventDuration { Day, Gtc, Ioc, Fok, Gtd { expires_at: str } }
+
+/// Paper-only limit order. A whole contract count and a distinct outcome are mandatory.
+pub struct EventOrder {
+    pub symbol: str,
+    pub contracts: u64,
+    pub side: Side,
+    pub outcome: Outcome,
+    pub limit: str,
+    pub duration: EventDuration = .Day,
+    pub client_order_id: Option<str> = .None,
+}
+
+pub fn EventOrder.request_at(o: EventOrder, now: std.time.Timestamp) -> alpaca.core.Request fails { alpaca.core.Error } {
+    if o.contracts == 0 { fail .Invalid }
+    let body = Order {
+        symbol: o.symbol.clone(), amount: .Quantity("${o.contracts}"), kind: .Limit(o.limit.clone()),
+        side: o.side, client_order_id: o.client_order_id.clone(),
+    }.payload()?
+    if higher("0.01", o.limit) || higher(o.limit, "0.99") { fail .Invalid }
+    body.event_outcome = .Some(if o.outcome == .Yes { "yes" } else { "no" })
+    let tif = match o.duration {
+        .Day => "day",
+        .Gtc => "gtc",
+        .Ioc => "ioc",
+        .Fok => "fok",
+        .Gtd(raw) => {
+            let expires = alpaca.models.Timestamp.parse(raw)?
+            if expires.instant.ns <= now.ns { fail .Invalid }
+            body.expires_at = .Some(expires.text())
+            "gtd"
+        },
+    }
+    body.time_in_force = .Some(tif)
     alpaca.trading.wire.PostOrder { body }.request()?
+}
+
+pub fn EventOrder.request(o: EventOrder) -> alpaca.core.Request
+    needs { alpaca.transport.Timing } fails { alpaca.core.Error } {
+    let seconds = alpaca.transport.Timing.epoch()
+    if seconds > 9223372036 { fail .Invalid }
+    o.request_at(std.time.Timestamp { ns: seconds.to_i64() * 1000000000 })?
 }

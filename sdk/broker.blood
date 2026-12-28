@@ -5,12 +5,51 @@ pub fn documents(account_id: str) -> alpaca.core.Request fails { alpaca.core.Err
 }
 
 pub fn order(account_id: str, trade: alpaca.trading.Order) -> alpaca.core.Request fails { alpaca.core.Error } {
-    let body = trade.payload()?
-    // Broker accepts the shared order fields, with additional commission and routing fields.
+    let body = shared(trade.payload()?)?
+    alpaca.broker.wire.CreateOrderForAccount { account_id: account_id.clone(), body }.request()?
+}
+
+priv fn shared(body: alpaca.models.trading.CreateOrderRequest) -> alpaca.models.broker.CreateOrderRequest fails { alpaca.core.Error } {
     let broker_body = std.json.decode<alpaca.models.broker.CreateOrderRequest>(std.json.encode(body)) catch {
         _ => fail .Invalid
     }
-    alpaca.broker.wire.CreateOrderForAccount { account_id: account_id.clone(), body: broker_body }.request()?
+    broker_body
+}
+
+/// Nonzero option strategy commissions are per contract.
+pub fn spread(account_id: str, strategy: alpaca.trading.Spread, commission: Option<str>) -> alpaca.core.Request fails { alpaca.core.Error } {
+    let body = shared(strategy.payload()?)?
+    if commission is .Some(rate) {
+        let value = alpaca.models.Decimal.parse(rate)?
+        if rate.starts_with("-") { fail .Invalid }
+        body.commission_type = .Some("qty")
+        body.commission = .Some(value.text())
+    }
+    alpaca.broker.wire.CreateOrderForAccount { account_id: account_id.clone(), body }.request()?
+}
+
+pub fn option(account_id: str, contract: alpaca.trading.OptionOrder) -> alpaca.core.Request fails { alpaca.core.Error } {
+    let body = shared(contract.payload()?)?
+    alpaca.broker.wire.CreateOrderForAccount { account_id: account_id.clone(), body }.request()?
+}
+
+pub fn fixed_income(account_id: str, security: str, par: str, side: alpaca.trading.Side, limit: Option<str>, client_id: str) -> alpaca.core.Request fails { alpaca.core.Error } {
+    let kind: alpaca.trading.Kind = if limit is .Some(price) { .Limit(price.clone()) } else { .Market }
+    order(account_id, alpaca.trading.Order {
+        symbol: security.clone(), amount: .Quantity(par.clone()), side, kind, client_order_id: .Some(client_id.clone()),
+    })?
+}
+
+pub fn ipo(account_id: str, offering: str, notional: str, client_id: str) -> alpaca.core.Request fails { alpaca.core.Error } {
+    order(account_id, alpaca.trading.Order {
+        symbol: offering.clone(), amount: .Notional(notional.clone()), side: .Buy,
+        kind: .Market, duration: .Gtc, client_order_id: .Some(client_id.clone()),
+    })?
+}
+
+pub fn replace_ipo(account_id: str, order_id: str, notional: str) -> alpaca.core.Request fails { alpaca.core.Error } {
+    let body = alpaca.models.broker.UpdateOrderRequest { notional: .Some(alpaca.models.Decimal.positive(notional)?.text()) }
+    alpaca.broker.wire.ReplaceOrderForAccount { account_id: account_id.clone(), order_id: order_id.clone(), body }.request()?
 }
 
 @derive(Copy, Eq)

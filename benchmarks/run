@@ -6,4 +6,4 @@ mkdir -p build
 "$ALPACA_REFS/venv/bin/python" benchmarks/fixtures.py
 blood build measure.main --release --frozen -o build/measure
 benchmarks/build-go
-python3 benchmarks/run.py
+python3 benchmarks/run.py "$@"

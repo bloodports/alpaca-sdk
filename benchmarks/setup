@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Explicit, online preparation. Never called by CI or the measurement loop.
+# Explicit, online preparation. Used by manual benchmarks only.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 : "${ALPACA_REFS:?set ALPACA_REFS to an absolute directory outside the checkout}"
@@ -21,7 +21,7 @@ python3 -m venv "$ALPACA_REFS/venv"
 if [[ ! -x "$ALPACA_REFS/go/bin/go" ]]; then
     [[ "$(uname -sm)" == "Linux x86_64" ]]
     (cd "$ALPACA_REFS"
-     curl -fsSL https://go.dev/dl/go1.26.10.linux-amd64.tar.gz -o go.tar.gz
+     curl --retry 3 -fsSL https://go.dev/dl/go1.26.10.linux-amd64.tar.gz -o go.tar.gz
      echo 'ccfe7ae822d2c2f41f4fe7c956199967a4dac22d0ee0d2b2bfdb440aab3b20c5  go.tar.gz' | sha256sum -c -
      tar -xzf go.tar.gz)
 fi

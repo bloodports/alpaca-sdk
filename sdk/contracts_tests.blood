@@ -1,0 +1,30 @@
+namespace alpaca.contracts
+
+priv fn verify(op: alpaca.core.Request, status: u16) fails { alpaca.core.Error } {
+    let env: alpaca.Environment = match op.family {
+        .Trading => .Paper,
+        .Broker => .BrokerSandbox,
+        .MarketData => .DataSandbox,
+    }
+    provide { alpaca.auth.Basic("mock", "only") } {
+        let c = alpaca.Client { environment: env }
+        let wire = c.prepare(op)?
+        assert wire.headers.get("Authorization") == .Some("Basic bW9jazpvbmx5")
+        assert wire.url.ends_with(op.target())
+        for h in op.headers { assert wire.headers.get(h.name) == .Some(h.value.clone()) }
+        if op.body is .Some(data) {
+            assert wire.headers.get("Content-Type") == .Some("application/json")
+            assert wire.body is .Json(s) && s == data
+        } else { assert wire.body is .Empty }
+        if op.format == .Events { assert wire.headers.get("Accept") == .Some("text/event-stream") }
+    }
+    let body = if op.format == .Json { std.bytes.of_str(r#"{"new_field":true}"#) } else { [] }
+    let resp = alpaca.transport.finish(http.ClientResponse { status, body }, op.format)?
+    assert resp.status == status
+    if op.format == .Json {
+        let v = resp.json()?
+        assert v.get_view("new_field") is .Some(x) && x.as_bool() == .Some(true)
+    }
+    let error = http.ClientResponse { status: 422, body: std.bytes.of_str(r#"{"code":42210000}"#) }
+    assert (try alpaca.transport.finish(move error, op.format)) is .Err(.Remote { status: 422, code: .Some(42210000), .. })
+}

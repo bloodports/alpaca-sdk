@@ -61,10 +61,10 @@ pub fn delay(resp: http.ClientResponse, now: u64, backoff: u64, maximum: u64) ->
     .Some(std.num.max(seconds * 1000, backoff))
 }
 
-pub fn finish(move resp: http.ClientResponse) -> alpaca.core.Response fails { alpaca.core.Error } {
+pub fn finish(move resp: http.ClientResponse, format: alpaca.core.Format) -> alpaca.core.Response fails { alpaca.core.Error } {
     let rate = limits(resp)
     let request_id = resp.headers.get("X-Request-ID")
-    if !resp.is_ok() {
+    if !resp.is_ok() && !(format == .Redirect && resp.status == 301) {
         let code: Option<u64> = .None
         if (try std.json.Value.parse_bytes(resp.body)) is .Ok(v) {
             if v.get_view("code") is .Some(value) { code = value.as_u64() }
@@ -82,7 +82,7 @@ priv fn once(req: http.ClientRequest) -> http.ClientResponse needs { http.Client
     }
 }
 
-pub fn execute(c: alpaca.Client, req: http.ClientRequest) -> alpaca.core.Response
+pub fn execute(c: alpaca.Client, req: http.ClientRequest, format: alpaca.core.Format) -> alpaca.core.Response
     needs { Timing, http.Client } fails { alpaca.core.Error } {
     let remaining: u64 = if req.method is .Get { c.retries } else { 0 }
     let backoff: u64 = 250
@@ -90,8 +90,8 @@ pub fn execute(c: alpaca.Client, req: http.ClientRequest) -> alpaca.core.Respons
         let later = backoff + Timing.jitter().to_u64()
         match try once(req) {
             .Ok(resp) => {
-                if remaining == 0 || !retryable(resp.status) { return finish(move resp)? }
-                let .Some(ms) = delay(resp, Timing.epoch(), later, c.max_wait_ms) else { return finish(move resp)? }
+                if remaining == 0 || !retryable(resp.status) { return finish(move resp, format)? }
+                let .Some(ms) = delay(resp, Timing.epoch(), later, c.max_wait_ms) else { return finish(move resp, format)? }
                 Timing.pause(ms)?
             },
             .Err(e) => {

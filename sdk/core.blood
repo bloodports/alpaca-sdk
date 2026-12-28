@@ -4,7 +4,7 @@ namespace alpaca.core
 pub enum Family { Trading, MarketData, Broker }
 
 @derive(Copy, Eq)
-pub enum Format { Json, Binary, Events, Empty }
+pub enum Format { Json, Binary, Events, Empty, Redirect }
 
 pub enum Error {
     Invalid,

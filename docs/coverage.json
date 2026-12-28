@@ -1,0 +1,4595 @@
+[
+  {
+    "api": "broker",
+    "operation": "getFundingWallet",
+    "method": "GET",
+    "path": "/v1beta/accounts/{account_id}/funding_wallet",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetFundingWallet",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "createFundingWallet",
+    "method": "POST",
+    "path": "/v1beta/accounts/{account_id}/funding_wallet",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.CreateFundingWallet",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "listFundingDetails",
+    "method": "GET",
+    "path": "/v1beta/accounts/{account_id}/funding_wallet/funding_details",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.ListFundingDetails",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "deleteFundingWalletRecipientBank",
+    "method": "DELETE",
+    "path": "/v1beta/accounts/{account_id}/funding_wallet/recipient_bank",
+    "format": "Empty",
+    "builder": "alpaca.broker.wire.DeleteFundingWalletRecipientBank",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "getFundingWalletRecipientBank",
+    "method": "GET",
+    "path": "/v1beta/accounts/{account_id}/funding_wallet/recipient_bank",
+    "format": "Empty",
+    "builder": "alpaca.broker.wire.GetFundingWalletRecipientBank",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "createFundingWalletRecipientBank",
+    "method": "POST",
+    "path": "/v1beta/accounts/{account_id}/funding_wallet/recipient_bank",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.CreateFundingWalletRecipientBank",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "getFundingWalletTransfers",
+    "method": "GET",
+    "path": "/v1beta/accounts/{account_id}/funding_wallet/transfers",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetFundingWalletTransfers",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "getFundingWalletTransferByID",
+    "method": "GET",
+    "path": "/v1beta/accounts/{account_id}/funding_wallet/transfers/{transfer_id}",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetFundingWalletTransferById",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "createFundingWalletWithdrawal",
+    "method": "POST",
+    "path": "/v1beta/accounts/{account_id}/funding_wallet/withdrawal",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.CreateFundingWalletWithdrawal",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "batchCreateFundingWallets",
+    "method": "POST",
+    "path": "/v1beta/accounts/funding_wallet",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.BatchCreateFundingWallets",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "demoDepositFunding",
+    "method": "POST",
+    "path": "/v1beta/demo/banking/funding",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.DemoDepositFunding",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "listACATSTransfers",
+    "method": "GET",
+    "path": "/v1beta1/acats",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.ListAcatsTransfers",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "since",
+      "page_token"
+    ],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "listACATSTransfersByAccount",
+    "method": "GET",
+    "path": "/v1beta1/acats/{account_id}",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.ListAcatsTransfersByAccount",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "page_token"
+    ],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "requestACATSTransfer",
+    "method": "POST",
+    "path": "/v1beta1/acats/{account_id}",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.RequestAcatsTransfer",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "getACATSTransfer",
+    "method": "GET",
+    "path": "/v1beta1/acats/{account_id}/{acats_id}",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetAcatsTransfer",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "listACATSAssets",
+    "method": "GET",
+    "path": "/v1beta1/acats/{account_id}/{acats_id}/assets",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.ListAcatsAssets",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "listACATSContraBrokers",
+    "method": "GET",
+    "path": "/v1beta1/acats/contrabrokers",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.ListAcatsContraBrokers",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "get-v1beta1-logos-symbol",
+    "method": "GET",
+    "path": "/v1beta1/logos/{symbol}",
+    "format": "Empty",
+    "builder": "alpaca.broker.wire.GetV1beta1LogosSymbol",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "getAllAccounts",
+    "method": "GET",
+    "path": "/v1/accounts",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetAllAccounts",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "createAccount",
+    "method": "POST",
+    "path": "/v1/accounts",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.CreateAccount",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "getAccount",
+    "method": "GET",
+    "path": "/v1/accounts/{account_id}",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetAccount",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "patchAccount",
+    "method": "PATCH",
+    "path": "/v1/accounts/{account_id}",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.PatchAccount",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "getAccountACHRelationships",
+    "method": "GET",
+    "path": "/v1/accounts/{account_id}/ach_relationships",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetAccountAchRelationships",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "createACHRelationshipForAccount",
+    "method": "POST",
+    "path": "/v1/accounts/{account_id}/ach_relationships",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.CreateAchRelationshipForAccount",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "deleteACHRelationshipFromAccount",
+    "method": "DELETE",
+    "path": "/v1/accounts/{account_id}/ach_relationships/{ach_relationship_id}",
+    "format": "Empty",
+    "builder": "alpaca.broker.wire.DeleteAchRelationshipFromAccount",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "post-v1-accounts-account_id-actions-close",
+    "method": "POST",
+    "path": "/v1/accounts/{account_id}/actions/close",
+    "format": "Empty",
+    "builder": "alpaca.broker.wire.PostV1AccountsAccountIdActionsClose",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "get-v1-accounts-account_id-cip",
+    "method": "GET",
+    "path": "/v1/accounts/{account_id}/cip",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetV1AccountsAccountIdCip",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "post-v1-accounts-account_id-cip",
+    "method": "POST",
+    "path": "/v1/accounts/{account_id}/cip",
+    "format": "Empty",
+    "builder": "alpaca.broker.wire.PostV1AccountsAccountIdCip",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "getDocsForAccount",
+    "method": "GET",
+    "path": "/v1/accounts/{account_id}/documents",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetDocsForAccount",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "downloadDocFromAccount",
+    "method": "GET",
+    "path": "/v1/accounts/{account_id}/documents/{document_id}/download",
+    "format": "Redirect",
+    "builder": "alpaca.broker.wire.DownloadDocFromAccount",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "partial",
+    "notes": [
+      "Returns Location only. Automatic cross-host retrieval unsupported."
+    ],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "uploadDocToAccount",
+    "method": "POST",
+    "path": "/v1/accounts/{account_id}/documents/upload",
+    "format": "Empty",
+    "builder": "alpaca.broker.wire.UploadDocToAccount",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "get-v1-accounts-account_id-documents-w8ben-document_id-download",
+    "method": "GET",
+    "path": "/v1/accounts/{account_id}/documents/w8ben/{document_id}/download",
+    "format": "Redirect",
+    "builder": "alpaca.broker.wire.GetV1AccountsAccountIdDocumentsW8benDocumentIdDownload",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "partial",
+    "notes": [
+      "Returns Location only. Automatic cross-host retrieval unsupported."
+    ],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "patch-v1-accounts-account_id-onfido-sdk",
+    "method": "PATCH",
+    "path": "/v1/accounts/{account_id}/onfido/sdk",
+    "format": "Empty",
+    "builder": "alpaca.broker.wire.PatchV1AccountsAccountIdOnfidoSdk",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "get-v1-accounts-account_id-onfido-sdk-tokens",
+    "method": "GET",
+    "path": "/v1/accounts/{account_id}/onfido/sdk/tokens",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetV1AccountsAccountIdOnfidoSdkTokens",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "requestOptionsForAccount",
+    "method": "POST",
+    "path": "/v1/accounts/{account_id}/options/approval",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.RequestOptionsForAccount",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "getRecipientBanks",
+    "method": "GET",
+    "path": "/v1/accounts/{account_id}/recipient_banks",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetRecipientBanks",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "createRecipientBank",
+    "method": "POST",
+    "path": "/v1/accounts/{account_id}/recipient_banks",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.CreateRecipientBank",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "deleteRecipientBank",
+    "method": "DELETE",
+    "path": "/v1/accounts/{account_id}/recipient_banks/{bank_id}",
+    "format": "Empty",
+    "builder": "alpaca.broker.wire.DeleteRecipientBank",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "postTokenizationCallbackMint",
+    "method": "POST",
+    "path": "/v1/accounts/{account_id}/tokenization/callback/mint",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.PostTokenizationCallbackMint",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "postTokenizationRedeem",
+    "method": "POST",
+    "path": "/v1/accounts/{account_id}/tokenization/callback/redeem",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.PostTokenizationRedeem",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "postTokenizationMintBroker",
+    "method": "POST",
+    "path": "/v1/accounts/{account_id}/tokenization/mint",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.PostTokenizationMintBroker",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "getTokenizationRequestsBroker",
+    "method": "GET",
+    "path": "/v1/accounts/{account_id}/tokenization/requests",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetTokenizationRequestsBroker",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "after",
+      "before"
+    ],
+    "limits": {
+      "limit": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 500
+      }
+    }
+  },
+  {
+    "api": "broker",
+    "operation": "getTokenizationRequestByIDBroker",
+    "method": "GET",
+    "path": "/v1/accounts/{account_id}/tokenization/requests/{tokenization_request_id}",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetTokenizationRequestByIdBroker",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "getTokenizationRequestByClientRequestIDBroker",
+    "method": "GET",
+    "path": "/v1/accounts/{account_id}/tokenization/requests:by_client_request_id",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetTokenizationRequestByClientRequestIdBroker",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "getTokenizationRequestByIssuerRequestIDBroker",
+    "method": "GET",
+    "path": "/v1/accounts/{account_id}/tokenization/requests:by_issuer_request_id",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetTokenizationRequestByIssuerRequestIdBroker",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "getTransfersForAccount",
+    "method": "GET",
+    "path": "/v1/accounts/{account_id}/transfers",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetTransfersForAccount",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "offset"
+    ],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "createTransferForAccount",
+    "method": "POST",
+    "path": "/v1/accounts/{account_id}/transfers",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.CreateTransferForAccount",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "deleteTransfer",
+    "method": "DELETE",
+    "path": "/v1/accounts/{account_id}/transfers/{transfer_id}",
+    "format": "Empty",
+    "builder": "alpaca.broker.wire.DeleteTransfer",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "listCryptoFundingWallets",
+    "method": "GET",
+    "path": "/v1/accounts/{account_id}/wallets",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.ListCryptoFundingWallets",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "listCryptoFundingTransfers",
+    "method": "GET",
+    "path": "/v1/accounts/{account_id}/wallets/transfers",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.ListCryptoFundingTransfers",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "createCryptoTransferForAccount",
+    "method": "POST",
+    "path": "/v1/accounts/{account_id}/wallets/transfers",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.CreateCryptoTransferForAccount",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "getCryptoFundingTransfer",
+    "method": "GET",
+    "path": "/v1/accounts/{account_id}/wallets/transfers/{transfer_id}",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetCryptoFundingTransfer",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "listWhitelistedAddress",
+    "method": "GET",
+    "path": "/v1/accounts/{account_id}/wallets/whitelists",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.ListWhitelistedAddress",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "createWhitelistedAddress",
+    "method": "POST",
+    "path": "/v1/accounts/{account_id}/wallets/whitelists",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.CreateWhitelistedAddress",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "deleteWhitelistedAddress",
+    "method": "DELETE",
+    "path": "/v1/accounts/{account_id}/wallets/whitelists/{whitelisted_address_id}",
+    "format": "Empty",
+    "builder": "alpaca.broker.wire.DeleteWhitelistedAddress",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "updateWhitelistedAddressTravelRuleInfo",
+    "method": "PATCH",
+    "path": "/v1/accounts/{account_id}/wallets/whitelists/{whitelisted_address_id}/travel-rule-info",
+    "format": "Empty",
+    "builder": "alpaca.broker.wire.UpdateWhitelistedAddressTravelRuleInfo",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "getAccountActivities",
+    "method": "GET",
+    "path": "/v1/accounts/activities",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetAccountActivities",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "after",
+      "page_token"
+    ],
+    "limits": {
+      "page_size": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100
+      }
+    }
+  },
+  {
+    "api": "broker",
+    "operation": "getAccountActivitiesByType",
+    "method": "GET",
+    "path": "/v1/accounts/activities/{activity_type}",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetAccountActivitiesByType",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "after",
+      "page_token"
+    ],
+    "limits": {
+      "page_size": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100
+      }
+    }
+  },
+  {
+    "api": "broker",
+    "operation": "listIRAExcessContributions",
+    "method": "GET",
+    "path": "/v1/accounts/ira_excess_contributions",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.ListIraExcessContributions",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "requestListOptionsApprovals",
+    "method": "GET",
+    "path": "/v1/accounts/options/approvals",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.RequestListOptionsApprovals",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "page_token"
+    ],
+    "limits": {
+      "page_size": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000
+      }
+    }
+  },
+  {
+    "api": "broker",
+    "operation": "get-v1-accounts-positions",
+    "method": "GET",
+    "path": "/v1/accounts/positions",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetV1AccountsPositions",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "createAgreement",
+    "method": "POST",
+    "path": "/v1/agreements",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.CreateAgreement",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "getAssets",
+    "method": "GET",
+    "path": "/v1/assets",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetAssets",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "getAssetBySymbolOrId",
+    "method": "GET",
+    "path": "/v1/assets/{symbol_or_asset_id}",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetAssetBySymbolOrId",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "get-asset-entry-requirements",
+    "method": "GET",
+    "path": "/v1/assets/entry-requirements",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetAssetEntryRequirements",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "UsCorporates",
+    "method": "GET",
+    "path": "/v1/assets/fixed_income/us_corporates",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.UsCorporates",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "UsTreasuries",
+    "method": "GET",
+    "path": "/v1/assets/fixed_income/us_treasuries",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.UsTreasuries",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "LegacyCalendar",
+    "method": "GET",
+    "path": "/v1/calendar",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.LegacyCalendar",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "get-v1-list-apr-tiers",
+    "method": "GET",
+    "path": "/v1/cash_interest/apr_tiers",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetV1ListAprTiers",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "LegacyClock",
+    "method": "GET",
+    "path": "/v1/clock",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.LegacyClock",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "getCorporateAnnouncements",
+    "method": "GET",
+    "path": "/v1/corporate_actions/announcements",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetCorporateAnnouncements",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "since"
+    ],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "get-GET-v1-corporate_actions-announcements-id",
+    "method": "GET",
+    "path": "/v1/corporate_actions/announcements/{id}",
+    "format": "Empty",
+    "builder": "alpaca.broker.wire.GetGetV1CorporateActionsAnnouncementsId",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "queryCountryInfos",
+    "method": "GET",
+    "path": "/v1/country-info",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.QueryCountryInfos",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "subscribeToAccountStatusSSE",
+    "method": "GET",
+    "path": "/v1/events/accounts/status",
+    "format": "Events",
+    "builder": "alpaca.broker.wire.SubscribeToAccountStatusSse",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "since"
+    ],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "subscribeToJournalStatusSSE",
+    "method": "GET",
+    "path": "/v1/events/journals/status",
+    "format": "Events",
+    "builder": "alpaca.broker.wire.SubscribeToJournalStatusSse",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "since"
+    ],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "get-v1-events-nta",
+    "method": "GET",
+    "path": "/v1/events/nta",
+    "format": "Events",
+    "builder": "alpaca.broker.wire.GetV1EventsNta",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "since"
+    ],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "subscribeToTransferStatusSSE",
+    "method": "GET",
+    "path": "/v1/events/transfers/status",
+    "format": "Events",
+    "builder": "alpaca.broker.wire.SubscribeToTransferStatusSse",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "since"
+    ],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "get-v1-fpsl-analytics-account-loans",
+    "method": "GET",
+    "path": "/v1/fpsl/analytics/{account_id}/loans",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetV1FpslAnalyticsAccountLoans",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "get-v1-list-fpsl-loans",
+    "method": "GET",
+    "path": "/v1/fpsl/loans",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetV1ListFpslLoans",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "page_token"
+    ],
+    "limits": {
+      "limit": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10000
+      }
+    }
+  },
+  {
+    "api": "broker",
+    "operation": "get-v1-list-fpsl-tiers",
+    "method": "GET",
+    "path": "/v1/fpsl/tiers",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetV1ListFpslTiers",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "get-v1-instant-funding-list",
+    "method": "GET",
+    "path": "/v1/instant_funding",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetV1InstantFundingList",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "offset",
+      "before"
+    ],
+    "limits": {
+      "limit": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100
+      },
+      "offset": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 1
+      }
+    }
+  },
+  {
+    "api": "broker",
+    "operation": "post-v1-instant-funding",
+    "method": "POST",
+    "path": "/v1/instant_funding",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.PostV1InstantFunding",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "delete-v1-instant-funding-single",
+    "method": "DELETE",
+    "path": "/v1/instant_funding/{instant_funding_id}",
+    "format": "Empty",
+    "builder": "alpaca.broker.wire.DeleteV1InstantFundingSingle",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "get-v1-instant-funding-single",
+    "method": "GET",
+    "path": "/v1/instant_funding/{instant_funding_id}",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetV1InstantFundingSingle",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "get-v1-instant-funding-correspondent-limits",
+    "method": "GET",
+    "path": "/v1/instant_funding/limits",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetV1InstantFundingCorrespondentLimits",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "get-v1-instant-funding-account-limits",
+    "method": "GET",
+    "path": "/v1/instant_funding/limits/accounts",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetV1InstantFundingAccountLimits",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "get-v1-instant-funding-reports",
+    "method": "GET",
+    "path": "/v1/instant_funding/reports",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetV1InstantFundingReports",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "get-v1-instant-funding-settlements",
+    "method": "GET",
+    "path": "/v1/instant_funding/settlements",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetV1InstantFundingSettlements",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "page_token"
+    ],
+    "limits": {
+      "limit": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000
+      }
+    }
+  },
+  {
+    "api": "broker",
+    "operation": "post-v1-instant-funding-settlements",
+    "method": "POST",
+    "path": "/v1/instant_funding/settlements",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.PostV1InstantFundingSettlements",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "get-v1-instant-funding-settlements-single",
+    "method": "GET",
+    "path": "/v1/instant_funding/settlements/{settlement_id}",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetV1InstantFundingSettlementsSingle",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "listIPOOfferings",
+    "method": "GET",
+    "path": "/v1/ipos",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.ListIpoOfferings",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "page_token"
+    ],
+    "limits": {
+      "limit": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 200
+      }
+    }
+  },
+  {
+    "api": "broker",
+    "operation": "getIPOOffering",
+    "method": "GET",
+    "path": "/v1/ipos/{offering_reference}",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetIpoOffering",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "get-v1-jit-settlements",
+    "method": "GET",
+    "path": "/v1/jit/settlements",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetV1JitSettlements",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "page_token"
+    ],
+    "limits": {
+      "limit": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000
+      }
+    }
+  },
+  {
+    "api": "broker",
+    "operation": "post-v1-jit-settlements",
+    "method": "POST",
+    "path": "/v1/jit/settlements",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.PostV1JitSettlements",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "get-v1-jit-settlements-single",
+    "method": "GET",
+    "path": "/v1/jit/settlements/{settlement_id}",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetV1JitSettlementsSingle",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "getAllJournals",
+    "method": "GET",
+    "path": "/v1/journals",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetAllJournals",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "after",
+      "before"
+    ],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "createJournal",
+    "method": "POST",
+    "path": "/v1/journals",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.CreateJournal",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "deleteJournalById",
+    "method": "DELETE",
+    "path": "/v1/journals/{journal_id}",
+    "format": "Empty",
+    "builder": "alpaca.broker.wire.DeleteJournalById",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "get-v1-journals-journal_id",
+    "method": "GET",
+    "path": "/v1/journals/{journal_id}",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetV1JournalsJournalId",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "createBatchJournal",
+    "method": "POST",
+    "path": "/v1/journals/batch",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.CreateBatchJournal",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "post-v1-journals-reverse_batch",
+    "method": "POST",
+    "path": "/v1/journals/reverse_batch",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.PostV1JournalsReverseBatch",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "authorizeOAuthToken",
+    "method": "POST",
+    "path": "/v1/oauth/authorize",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.AuthorizeOAuthToken",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "getOAuthClient",
+    "method": "GET",
+    "path": "/v1/oauth/clients/{client_id}",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetOAuthClient",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "issueOAuthToken",
+    "method": "POST",
+    "path": "/v1/oauth/token",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.IssueOAuthToken",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "get-options-contracts",
+    "method": "GET",
+    "path": "/v1/options/contracts",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetOptionsContracts",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "page_token"
+    ],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "get-option-contract-symbol_or_id",
+    "method": "GET",
+    "path": "/v1/options/contracts/{symbol_or_id}",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetOptionContractSymbolOrId",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "get-v1-rebalancing-portfolios",
+    "method": "GET",
+    "path": "/v1/rebalancing/portfolios",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetV1RebalancingPortfolios",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "post-v1-rebalancing-portfolios",
+    "method": "POST",
+    "path": "/v1/rebalancing/portfolios",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.PostV1RebalancingPortfolios",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "delete-v1-rebalancing-portfolios-portfolio_id",
+    "method": "DELETE",
+    "path": "/v1/rebalancing/portfolios/{portfolio_id}",
+    "format": "Empty",
+    "builder": "alpaca.broker.wire.DeleteV1RebalancingPortfoliosPortfolioId",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "get-v1-rebalancing-portfolios-portfolio_id",
+    "method": "GET",
+    "path": "/v1/rebalancing/portfolios/{portfolio_id}",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetV1RebalancingPortfoliosPortfolioId",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "patch-v1-rebalancing-portfolios-portfolio_id",
+    "method": "PATCH",
+    "path": "/v1/rebalancing/portfolios/{portfolio_id}",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.PatchV1RebalancingPortfoliosPortfolioId",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "get-v1-rebalancing-runs",
+    "method": "GET",
+    "path": "/v1/rebalancing/runs",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetV1RebalancingRuns",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "page_token"
+    ],
+    "limits": {
+      "page_token": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "format": "int32",
+        "minimum": 0,
+        "maximum": 1000000
+      },
+      "limit": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "format": "int32",
+        "minimum": 1
+      }
+    }
+  },
+  {
+    "api": "broker",
+    "operation": "post-v1-rebalancing-runs",
+    "method": "POST",
+    "path": "/v1/rebalancing/runs",
+    "format": "Empty",
+    "builder": "alpaca.broker.wire.PostV1RebalancingRuns",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "delete-v1-rebalancing-runs-run_id",
+    "method": "DELETE",
+    "path": "/v1/rebalancing/runs/{run_id}",
+    "format": "Empty",
+    "builder": "alpaca.broker.wire.DeleteV1RebalancingRunsRunId",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "get-v1-rebalancing-runs-run_id",
+    "method": "GET",
+    "path": "/v1/rebalancing/runs/{run_id}",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetV1RebalancingRunsRunId",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "get-v1-rebalancing-subscriptions",
+    "method": "GET",
+    "path": "/v1/rebalancing/subscriptions",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetV1RebalancingSubscriptions",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "page_token"
+    ],
+    "limits": {
+      "page_token": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "format": "int32",
+        "minimum": 0,
+        "maximum": 1000000
+      },
+      "limit": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "format": "int32",
+        "minimum": 1
+      }
+    }
+  },
+  {
+    "api": "broker",
+    "operation": "post-v1-rebalancing-subscriptions",
+    "method": "POST",
+    "path": "/v1/rebalancing/subscriptions",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.PostV1RebalancingSubscriptions",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "delete-v1-rebalancing-subscriptions-subscription_id",
+    "method": "DELETE",
+    "path": "/v1/rebalancing/subscriptions/{subscription_id}",
+    "format": "Empty",
+    "builder": "alpaca.broker.wire.DeleteV1RebalancingSubscriptionsSubscriptionId",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "get-v1-rebalancing-subscriptions-subscription_id",
+    "method": "GET",
+    "path": "/v1/rebalancing/subscriptions/{subscription_id}",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetV1RebalancingSubscriptionsSubscriptionId",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "get-v1-reporting-eod-aggregate_positions",
+    "method": "GET",
+    "path": "/v1/reporting/eod/aggregate_positions",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetV1ReportingEodAggregatePositions",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "get-v1-get-eod-cash-interest-report",
+    "method": "GET",
+    "path": "/v1/reporting/eod/cash_interest",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetV1GetEodCashInterestReport",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "after",
+      "before",
+      "page_token"
+    ],
+    "limits": {
+      "page_size": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10000
+      }
+    }
+  },
+  {
+    "api": "broker",
+    "operation": "get-v1-reporting-eod-positions",
+    "method": "GET",
+    "path": "/v1/reporting/eod/positions",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetV1ReportingEodPositions",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "page_token"
+    ],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "createIncomingWire",
+    "method": "POST",
+    "path": "/v1/testing/incoming_wires",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.CreateIncomingWire",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "getTradingAccount",
+    "method": "GET",
+    "path": "/v1/trading/accounts/{account_id}/account",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetTradingAccount",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "patch-PATCH-v1-trading-accounts-account_id-account-configurations",
+    "method": "PATCH",
+    "path": "/v1/trading/accounts/{account_id}/account/configurations",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.PatchPatchV1TradingAccountsAccountIdAccountConfigurations",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "get-v1-trading-accounts-account_id-account-portfolio-history",
+    "method": "GET",
+    "path": "/v1/trading/accounts/{account_id}/account/portfolio/history",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetV1TradingAccountsAccountIdAccountPortfolioHistory",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "get-v1-account-trading-limits",
+    "method": "GET",
+    "path": "/v1/trading/accounts/{account_id}/limits",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetV1AccountTradingLimits",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "deleteAllOrdersForAccount",
+    "method": "DELETE",
+    "path": "/v1/trading/accounts/{account_id}/orders",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.DeleteAllOrdersForAccount",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "getAllOrdersForAccount",
+    "method": "GET",
+    "path": "/v1/trading/accounts/{account_id}/orders",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetAllOrdersForAccount",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "after"
+    ],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "createOrderForAccount",
+    "method": "POST",
+    "path": "/v1/trading/accounts/{account_id}/orders",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.CreateOrderForAccount",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "deleteOrderForAccount",
+    "method": "DELETE",
+    "path": "/v1/trading/accounts/{account_id}/orders/{order_id}",
+    "format": "Empty",
+    "builder": "alpaca.broker.wire.DeleteOrderForAccount",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "getOrderForAccount",
+    "method": "GET",
+    "path": "/v1/trading/accounts/{account_id}/orders/{order_id}",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetOrderForAccount",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "replaceOrderForAccount",
+    "method": "PATCH",
+    "path": "/v1/trading/accounts/{account_id}/orders/{order_id}",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.ReplaceOrderForAccount",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "get-v1-trading-accounts-account_id-orders-estimation",
+    "method": "POST",
+    "path": "/v1/trading/accounts/{account_id}/orders/estimation",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetV1TradingAccountsAccountIdOrdersEstimation",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "getOrderByClientOrderIdForAccount",
+    "method": "GET",
+    "path": "/v1/trading/accounts/{account_id}/orders:by_client_order_id",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetOrderByClientOrderIdForAccount",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "closeAllPositionsForAccount",
+    "method": "DELETE",
+    "path": "/v1/trading/accounts/{account_id}/positions",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.CloseAllPositionsForAccount",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "getPositionsForAccount",
+    "method": "GET",
+    "path": "/v1/trading/accounts/{account_id}/positions",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetPositionsForAccount",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "closePositionForAccountBySymbol",
+    "method": "DELETE",
+    "path": "/v1/trading/accounts/{account_id}/positions/{symbol_or_asset_id}",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.ClosePositionForAccountBySymbol",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "getPositionsForAccountBySymbol",
+    "method": "GET",
+    "path": "/v1/trading/accounts/{account_id}/positions/{symbol_or_asset_id}",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetPositionsForAccountBySymbol",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "optionDoNotExercise",
+    "method": "POST",
+    "path": "/v1/trading/accounts/{account_id}/positions/{symbol_or_contract_id}/do-not-exercise",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.OptionDoNotExercise",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "optionExercise",
+    "method": "POST",
+    "path": "/v1/trading/accounts/{account_id}/positions/{symbol_or_contract_id}/exercise",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.OptionExercise",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "getAllWatchlistsForAccount",
+    "method": "GET",
+    "path": "/v1/trading/accounts/{account_id}/watchlists",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetAllWatchlistsForAccount",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "createWatchlistForAccount",
+    "method": "POST",
+    "path": "/v1/trading/accounts/{account_id}/watchlists",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.CreateWatchlistForAccount",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "deleteWatchlistFromAccountById",
+    "method": "DELETE",
+    "path": "/v1/trading/accounts/{account_id}/watchlists/{watchlist_id}",
+    "format": "Empty",
+    "builder": "alpaca.broker.wire.DeleteWatchlistFromAccountById",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "getWatchlistForAccountById",
+    "method": "GET",
+    "path": "/v1/trading/accounts/{account_id}/watchlists/{watchlist_id}",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetWatchlistForAccountById",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "post-v1-trading-accounts-account_id-watchlists-watchlist_id",
+    "method": "POST",
+    "path": "/v1/trading/accounts/{account_id}/watchlists/{watchlist_id}",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.PostV1TradingAccountsAccountIdWatchlistsWatchlistId",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "replaceWatchlistForAccountById",
+    "method": "PUT",
+    "path": "/v1/trading/accounts/{account_id}/watchlists/{watchlist_id}",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.ReplaceWatchlistForAccountById",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "delete-DELETE-v1-trading-accounts-account_id-watchlists-watchlist_id-symbol",
+    "method": "DELETE",
+    "path": "/v1/trading/accounts/{account_id}/watchlists/{watchlist_id}/{symbol}",
+    "format": "Empty",
+    "builder": "alpaca.broker.wire.DeleteDeleteV1TradingAccountsAccountIdWatchlistsWatchlistIdSymbol",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "get-v1-transfers-jit-ledger_id-balances",
+    "method": "GET",
+    "path": "/v1/transfers/jit/{ledger_id}/balances",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetV1TransfersJitLedgerIdBalances",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "get-v1-transfers-jit-ledgers",
+    "method": "GET",
+    "path": "/v1/transfers/jit/ledgers",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetV1TransfersJitLedgers",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "get-v1-transfers-jit-limits",
+    "method": "GET",
+    "path": "/v1/transfers/jit/limits",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetV1TransfersJitLimits",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "get-v1-transfers-jit-reports",
+    "method": "GET",
+    "path": "/v1/transfers/jit/reports",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetV1TransfersJitReports",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "getCryptoTransferEstimate",
+    "method": "GET",
+    "path": "/v1/wallets/fees/estimate",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetCryptoTransferEstimate",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "searchVASPs",
+    "method": "GET",
+    "path": "/v1/wallets/travel-rule/vasps",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.SearchVasPs",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {
+      "page": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 0
+      },
+      "per_page": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100
+      }
+    }
+  },
+  {
+    "api": "broker",
+    "operation": "getAccountActivityEvent",
+    "method": "GET",
+    "path": "/v2beta1/accounts/{account_id}/events/activities/{event_id}",
+    "format": "Events",
+    "builder": "alpaca.broker.wire.GetAccountActivityEvent",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "subscribeToActivitiesSSE",
+    "method": "GET",
+    "path": "/v2beta1/events/activities",
+    "format": "Events",
+    "builder": "alpaca.broker.wire.SubscribeToActivitiesSse",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "since"
+    ],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "Calendar",
+    "method": "GET",
+    "path": "/v2/calendar/{market}",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.Calendar",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "Clock",
+    "method": "GET",
+    "path": "/v2/clock",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.Clock",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "subscribeToAdminActionSSE",
+    "method": "GET",
+    "path": "/v2/events/admin-actions",
+    "format": "Events",
+    "builder": "alpaca.broker.wire.SubscribeToAdminActionSse",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "since"
+    ],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "subscribeToFundingStatusSSE",
+    "method": "GET",
+    "path": "/v2/events/funding/status",
+    "format": "Events",
+    "builder": "alpaca.broker.wire.SubscribeToFundingStatusSse",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "since"
+    ],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "subscribeToIPOEventsSSE",
+    "method": "GET",
+    "path": "/v2/events/ipos",
+    "format": "Events",
+    "builder": "alpaca.broker.wire.SubscribeToIpoEventsSse",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "since"
+    ],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "subscribeToJournalStatusV2SSE",
+    "method": "GET",
+    "path": "/v2/events/journals/status",
+    "format": "Events",
+    "builder": "alpaca.broker.wire.SubscribeToJournalStatusV2Sse",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "since"
+    ],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "subscribeToRebalancerEventsSSE",
+    "method": "GET",
+    "path": "/v2/events/rebalancer",
+    "format": "Events",
+    "builder": "alpaca.broker.wire.SubscribeToRebalancerEventsSse",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "since"
+    ],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "subscribeToSystemEventV2SSE",
+    "method": "GET",
+    "path": "/v2/events/system",
+    "format": "Events",
+    "builder": "alpaca.broker.wire.SubscribeToSystemEventV2Sse",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "since"
+    ],
+    "limits": {}
+  },
+  {
+    "api": "broker",
+    "operation": "subscribeToTradeV2SSE",
+    "method": "GET",
+    "path": "/v2/events/trades",
+    "format": "Events",
+    "builder": "alpaca.broker.wire.SubscribeToTradeV2Sse",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "since"
+    ],
+    "limits": {}
+  },
+  {
+    "api": "market_data",
+    "operation": "SubscribeToCorporateActionsEventsSSE",
+    "method": "GET",
+    "path": "/v1beta1/events/corporate-actions",
+    "format": "Events",
+    "builder": "alpaca.market_data.wire.SubscribeToCorporateActionsEventsSse",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [
+      "Uses stream.data host"
+    ],
+    "pagination": [
+      "since"
+    ],
+    "limits": {}
+  },
+  {
+    "api": "market_data",
+    "operation": "FixedIncomeLatestPrices",
+    "method": "GET",
+    "path": "/v1beta1/fixed_income/latest/prices",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.FixedIncomeLatestPrices",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "market_data",
+    "operation": "FixedIncomeLatestQuotes",
+    "method": "GET",
+    "path": "/v1beta1/fixed_income/latest/quotes",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.FixedIncomeLatestQuotes",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "market_data",
+    "operation": "IndexBars",
+    "method": "GET",
+    "path": "/v1beta1/indices/bars",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.IndexBars",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "page_token"
+    ],
+    "limits": {
+      "limit": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10000
+      }
+    }
+  },
+  {
+    "api": "market_data",
+    "operation": "IndexLatestBars",
+    "method": "GET",
+    "path": "/v1beta1/indices/latest/bars",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.IndexLatestBars",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "market_data",
+    "operation": "IndexLatestValues",
+    "method": "GET",
+    "path": "/v1beta1/indices/latest/values",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.IndexLatestValues",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "market_data",
+    "operation": "IndexValues",
+    "method": "GET",
+    "path": "/v1beta1/indices/values",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.IndexValues",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "page_token"
+    ],
+    "limits": {
+      "limit": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10000
+      }
+    }
+  },
+  {
+    "api": "market_data",
+    "operation": "Logos",
+    "method": "GET",
+    "path": "/v1beta1/logos/{symbol}",
+    "format": "Binary",
+    "builder": "alpaca.market_data.wire.Logos",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "market_data",
+    "operation": "News",
+    "method": "GET",
+    "path": "/v1beta1/news",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.News",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "page_token"
+    ],
+    "limits": {
+      "limit": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50
+      }
+    }
+  },
+  {
+    "api": "market_data",
+    "operation": "optionBars",
+    "method": "GET",
+    "path": "/v1beta1/options/bars",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.OptionBars",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "page_token"
+    ],
+    "limits": {
+      "limit": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10000
+      }
+    }
+  },
+  {
+    "api": "market_data",
+    "operation": "OptionMetaConditions",
+    "method": "GET",
+    "path": "/v1beta1/options/meta/conditions/{ticktype}",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.OptionMetaConditions",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "market_data",
+    "operation": "OptionMetaExchanges",
+    "method": "GET",
+    "path": "/v1beta1/options/meta/exchanges",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.OptionMetaExchanges",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "market_data",
+    "operation": "OptionLatestQuotes",
+    "method": "GET",
+    "path": "/v1beta1/options/quotes/latest",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.OptionLatestQuotes",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "market_data",
+    "operation": "OptionSnapshots",
+    "method": "GET",
+    "path": "/v1beta1/options/snapshots",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.OptionSnapshots",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "page_token"
+    ],
+    "limits": {
+      "limit": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000
+      }
+    }
+  },
+  {
+    "api": "market_data",
+    "operation": "OptionChain",
+    "method": "GET",
+    "path": "/v1beta1/options/snapshots/{underlying_symbol}",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.OptionChain",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "page_token"
+    ],
+    "limits": {
+      "limit": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000
+      }
+    }
+  },
+  {
+    "api": "market_data",
+    "operation": "OptionTrades",
+    "method": "GET",
+    "path": "/v1beta1/options/trades",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.OptionTrades",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "page_token"
+    ],
+    "limits": {
+      "limit": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10000
+      }
+    }
+  },
+  {
+    "api": "market_data",
+    "operation": "OptionLatestTrades",
+    "method": "GET",
+    "path": "/v1beta1/options/trades/latest",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.OptionLatestTrades",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "market_data",
+    "operation": "Movers",
+    "method": "GET",
+    "path": "/v1beta1/screener/{market_type}/movers",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.Movers",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {
+      "top": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "format": "int32",
+        "minimum": 1,
+        "maximum": 50
+      }
+    }
+  },
+  {
+    "api": "market_data",
+    "operation": "MostActives",
+    "method": "GET",
+    "path": "/v1beta1/screener/stocks/most-actives",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.MostActives",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {
+      "top": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "format": "int32",
+        "minimum": 1,
+        "maximum": 100
+      }
+    }
+  },
+  {
+    "api": "market_data",
+    "operation": "CryptoBars",
+    "method": "GET",
+    "path": "/v1beta3/crypto/{loc}/bars",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.CryptoBars",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "page_token"
+    ],
+    "limits": {
+      "limit": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10000
+      }
+    }
+  },
+  {
+    "api": "market_data",
+    "operation": "CryptoLatestBars",
+    "method": "GET",
+    "path": "/v1beta3/crypto/{loc}/latest/bars",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.CryptoLatestBars",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "market_data",
+    "operation": "CryptoLatestOrderbooks",
+    "method": "GET",
+    "path": "/v1beta3/crypto/{loc}/latest/orderbooks",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.CryptoLatestOrderbooks",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "market_data",
+    "operation": "CryptoLatestQuotes",
+    "method": "GET",
+    "path": "/v1beta3/crypto/{loc}/latest/quotes",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.CryptoLatestQuotes",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "market_data",
+    "operation": "CryptoLatestTrades",
+    "method": "GET",
+    "path": "/v1beta3/crypto/{loc}/latest/trades",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.CryptoLatestTrades",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "market_data",
+    "operation": "CryptoQuotes",
+    "method": "GET",
+    "path": "/v1beta3/crypto/{loc}/quotes",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.CryptoQuotes",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "page_token"
+    ],
+    "limits": {
+      "limit": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10000
+      }
+    }
+  },
+  {
+    "api": "market_data",
+    "operation": "CryptoSnapshots",
+    "method": "GET",
+    "path": "/v1beta3/crypto/{loc}/snapshots",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.CryptoSnapshots",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "market_data",
+    "operation": "CryptoTrades",
+    "method": "GET",
+    "path": "/v1beta3/crypto/{loc}/trades",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.CryptoTrades",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "page_token"
+    ],
+    "limits": {
+      "limit": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10000
+      }
+    }
+  },
+  {
+    "api": "market_data",
+    "operation": "CorporateActions",
+    "method": "GET",
+    "path": "/v1/corporate-actions",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.CorporateActions",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "page_token"
+    ],
+    "limits": {
+      "limit": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000
+      }
+    }
+  },
+  {
+    "api": "market_data",
+    "operation": "EventContractBars",
+    "method": "GET",
+    "path": "/v1/event_contracts/bars",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.EventContractBars",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "page_token"
+    ],
+    "limits": {
+      "limit": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10000
+      }
+    }
+  },
+  {
+    "api": "market_data",
+    "operation": "ListEventContractCategories",
+    "method": "GET",
+    "path": "/v1/event_contracts/categories",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.ListEventContractCategories",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "market_data",
+    "operation": "ListEventContractContracts",
+    "method": "GET",
+    "path": "/v1/event_contracts/contracts",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.ListEventContractContracts",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "page_token"
+    ],
+    "limits": {
+      "limit": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 5000
+      }
+    }
+  },
+  {
+    "api": "market_data",
+    "operation": "ListEventContractEvents",
+    "method": "GET",
+    "path": "/v1/event_contracts/events",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.ListEventContractEvents",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "page_token"
+    ],
+    "limits": {
+      "limit": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 5000
+      }
+    }
+  },
+  {
+    "api": "market_data",
+    "operation": "EventContractLatestBars",
+    "method": "GET",
+    "path": "/v1/event_contracts/latest/bars",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.EventContractLatestBars",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "market_data",
+    "operation": "EventContractLatestQuotes",
+    "method": "GET",
+    "path": "/v1/event_contracts/latest/quotes",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.EventContractLatestQuotes",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "market_data",
+    "operation": "EventContractLatestTrades",
+    "method": "GET",
+    "path": "/v1/event_contracts/latest/trades",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.EventContractLatestTrades",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "market_data",
+    "operation": "EventContractQuotes",
+    "method": "GET",
+    "path": "/v1/event_contracts/quotes",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.EventContractQuotes",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "page_token"
+    ],
+    "limits": {
+      "limit": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10000
+      }
+    }
+  },
+  {
+    "api": "market_data",
+    "operation": "ListEventContractSeries",
+    "method": "GET",
+    "path": "/v1/event_contracts/series",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.ListEventContractSeries",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "page_token"
+    ],
+    "limits": {
+      "limit": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 5000
+      }
+    }
+  },
+  {
+    "api": "market_data",
+    "operation": "EventContractSnapshots",
+    "method": "GET",
+    "path": "/v1/event_contracts/snapshots",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.EventContractSnapshots",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "market_data",
+    "operation": "EventContractTrades",
+    "method": "GET",
+    "path": "/v1/event_contracts/trades",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.EventContractTrades",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "page_token"
+    ],
+    "limits": {
+      "limit": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10000
+      }
+    }
+  },
+  {
+    "api": "market_data",
+    "operation": "StockAuctionSingle",
+    "method": "GET",
+    "path": "/v2/stocks/{symbol}/auctions",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.StockAuctionSingle",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "page_token"
+    ],
+    "limits": {
+      "limit": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10000
+      }
+    }
+  },
+  {
+    "api": "market_data",
+    "operation": "StockBarSingle",
+    "method": "GET",
+    "path": "/v2/stocks/{symbol}/bars",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.StockBarSingle",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "page_token"
+    ],
+    "limits": {
+      "limit": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10000
+      }
+    }
+  },
+  {
+    "api": "market_data",
+    "operation": "StockLatestBarSingle",
+    "method": "GET",
+    "path": "/v2/stocks/{symbol}/bars/latest",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.StockLatestBarSingle",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "market_data",
+    "operation": "StockQuoteSingle",
+    "method": "GET",
+    "path": "/v2/stocks/{symbol}/quotes",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.StockQuoteSingle",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "page_token"
+    ],
+    "limits": {
+      "limit": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10000
+      }
+    }
+  },
+  {
+    "api": "market_data",
+    "operation": "StockLatestQuoteSingle",
+    "method": "GET",
+    "path": "/v2/stocks/{symbol}/quotes/latest",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.StockLatestQuoteSingle",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "market_data",
+    "operation": "StockSnapshotSingle",
+    "method": "GET",
+    "path": "/v2/stocks/{symbol}/snapshot",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.StockSnapshotSingle",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "market_data",
+    "operation": "StockTradeSingle",
+    "method": "GET",
+    "path": "/v2/stocks/{symbol}/trades",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.StockTradeSingle",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "page_token"
+    ],
+    "limits": {
+      "limit": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10000
+      }
+    }
+  },
+  {
+    "api": "market_data",
+    "operation": "StockLatestTradeSingle",
+    "method": "GET",
+    "path": "/v2/stocks/{symbol}/trades/latest",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.StockLatestTradeSingle",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "market_data",
+    "operation": "StockAuctions",
+    "method": "GET",
+    "path": "/v2/stocks/auctions",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.StockAuctions",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "page_token"
+    ],
+    "limits": {
+      "limit": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10000
+      }
+    }
+  },
+  {
+    "api": "market_data",
+    "operation": "StockBars",
+    "method": "GET",
+    "path": "/v2/stocks/bars",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.StockBars",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "page_token"
+    ],
+    "limits": {
+      "limit": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10000
+      }
+    }
+  },
+  {
+    "api": "market_data",
+    "operation": "StockLatestBars",
+    "method": "GET",
+    "path": "/v2/stocks/bars/latest",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.StockLatestBars",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "market_data",
+    "operation": "StockMetaConditions",
+    "method": "GET",
+    "path": "/v2/stocks/meta/conditions/{ticktype}",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.StockMetaConditions",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "market_data",
+    "operation": "StockMetaExchanges",
+    "method": "GET",
+    "path": "/v2/stocks/meta/exchanges",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.StockMetaExchanges",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "market_data",
+    "operation": "StockQuotes",
+    "method": "GET",
+    "path": "/v2/stocks/quotes",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.StockQuotes",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "page_token"
+    ],
+    "limits": {
+      "limit": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10000
+      }
+    }
+  },
+  {
+    "api": "market_data",
+    "operation": "StockLatestQuotes",
+    "method": "GET",
+    "path": "/v2/stocks/quotes/latest",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.StockLatestQuotes",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "market_data",
+    "operation": "StockSnapshots",
+    "method": "GET",
+    "path": "/v2/stocks/snapshots",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.StockSnapshots",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "market_data",
+    "operation": "StockTrades",
+    "method": "GET",
+    "path": "/v2/stocks/trades",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.StockTrades",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "page_token"
+    ],
+    "limits": {
+      "limit": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10000
+      }
+    }
+  },
+  {
+    "api": "market_data",
+    "operation": "StockLatestTrades",
+    "method": "GET",
+    "path": "/v2/stocks/trades/latest",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.StockLatestTrades",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "market_data",
+    "operation": "StockV3Bars",
+    "method": "GET",
+    "path": "/v3/stocks/{feed}/bars",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.StockV3Bars",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "page_token"
+    ],
+    "limits": {
+      "page_size": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10000
+      }
+    }
+  },
+  {
+    "api": "market_data",
+    "operation": "StockV3LatestBars",
+    "method": "GET",
+    "path": "/v3/stocks/{feed}/latest/bars",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.StockV3LatestBars",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "market_data",
+    "operation": "StockV3LatestQuotes",
+    "method": "GET",
+    "path": "/v3/stocks/{feed}/latest/quotes",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.StockV3LatestQuotes",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "market_data",
+    "operation": "StockV3LatestTrades",
+    "method": "GET",
+    "path": "/v3/stocks/{feed}/latest/trades",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.StockV3LatestTrades",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "market_data",
+    "operation": "StockV3Quotes",
+    "method": "GET",
+    "path": "/v3/stocks/{feed}/quotes",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.StockV3Quotes",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "page_token"
+    ],
+    "limits": {
+      "page_size": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10000
+      }
+    }
+  },
+  {
+    "api": "market_data",
+    "operation": "StockV3Snapshots",
+    "method": "GET",
+    "path": "/v3/stocks/{feed}/snapshots",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.StockV3Snapshots",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "market_data",
+    "operation": "StockV3Trades",
+    "method": "GET",
+    "path": "/v3/stocks/{feed}/trades",
+    "format": "Json",
+    "builder": "alpaca.market_data.wire.StockV3Trades",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "page_token"
+    ],
+    "limits": {
+      "page_size": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10000
+      }
+    }
+  },
+  {
+    "api": "trading",
+    "operation": "listLocates",
+    "method": "GET",
+    "path": "/v1/locates",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.ListLocates",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "page_token"
+    ],
+    "limits": {
+      "limit": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10000
+      }
+    }
+  },
+  {
+    "api": "trading",
+    "operation": "createLocates",
+    "method": "POST",
+    "path": "/v1/locates",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.CreateLocates",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "getLocate",
+    "method": "GET",
+    "path": "/v1/locates/{locate_id}",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.GetLocate",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "listLocateQuotes",
+    "method": "GET",
+    "path": "/v1/locates/quotes",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.ListLocateQuotes",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "subscribeToActivitiesSSE",
+    "method": "GET",
+    "path": "/v2beta1/events/activities",
+    "format": "Events",
+    "builder": "alpaca.trading.wire.SubscribeToActivitiesSse",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "since"
+    ],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "getAccount",
+    "method": "GET",
+    "path": "/v2/account",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.GetAccount",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "getAccountActivities",
+    "method": "GET",
+    "path": "/v2/account/activities",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.GetAccountActivities",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "after",
+      "page_token"
+    ],
+    "limits": {
+      "page_size": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100
+      }
+    }
+  },
+  {
+    "api": "trading",
+    "operation": "getAccountActivitiesByActivityType",
+    "method": "GET",
+    "path": "/v2/account/activities/{activity_type}",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.GetAccountActivitiesByActivityType",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "after",
+      "page_token"
+    ],
+    "limits": {
+      "page_size": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100
+      }
+    }
+  },
+  {
+    "api": "trading",
+    "operation": "getAccountConfig",
+    "method": "GET",
+    "path": "/v2/account/configurations",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.GetAccountConfig",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "patchAccountConfig",
+    "method": "PATCH",
+    "path": "/v2/account/configurations",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.PatchAccountConfig",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "getAccountPortfolioHistory",
+    "method": "GET",
+    "path": "/v2/account/portfolio/history",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.GetAccountPortfolioHistory",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "get-v2-assets",
+    "method": "GET",
+    "path": "/v2/assets",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.GetV2Assets",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "get-v2-assets-symbol_or_asset_id",
+    "method": "GET",
+    "path": "/v2/assets/{symbol_or_asset_id}",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.GetV2AssetsSymbolOrAssetId",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "LegacyCalendar",
+    "method": "GET",
+    "path": "/v2/calendar",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.LegacyCalendar",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "LegacyClock",
+    "method": "GET",
+    "path": "/v2/clock",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.LegacyClock",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "get-v2-corporate_actions-announcements",
+    "method": "GET",
+    "path": "/v2/corporate_actions/announcements",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.GetV2CorporateActionsAnnouncements",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "since"
+    ],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "get-v2-corporate_actions-announcements-id",
+    "method": "GET",
+    "path": "/v2/corporate_actions/announcements/{id}",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.GetV2CorporateActionsAnnouncementsId",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "get-options-contracts",
+    "method": "GET",
+    "path": "/v2/options/contracts",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.GetOptionsContracts",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "page_token"
+    ],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "get-option-contract-symbol_or_id",
+    "method": "GET",
+    "path": "/v2/options/contracts/{symbol_or_id}",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.GetOptionContractSymbolOrId",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "deleteAllOrders",
+    "method": "DELETE",
+    "path": "/v2/orders",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.DeleteAllOrders",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "getAllOrders",
+    "method": "GET",
+    "path": "/v2/orders",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.GetAllOrders",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "after"
+    ],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "postOrder",
+    "method": "POST",
+    "path": "/v2/orders",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.PostOrder",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "deleteOrderByOrderID",
+    "method": "DELETE",
+    "path": "/v2/orders/{order_id}",
+    "format": "Empty",
+    "builder": "alpaca.trading.wire.DeleteOrderByOrderId",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "getOrderByOrderID",
+    "method": "GET",
+    "path": "/v2/orders/{order_id}",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.GetOrderByOrderId",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "patchOrderByOrderId",
+    "method": "PATCH",
+    "path": "/v2/orders/{order_id}",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.PatchOrderByOrderId",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "getOrderByClientOrderId",
+    "method": "GET",
+    "path": "/v2/orders:by_client_order_id",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.GetOrderByClientOrderId",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "deleteAllOpenPositions",
+    "method": "DELETE",
+    "path": "/v2/positions",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.DeleteAllOpenPositions",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "getAllOpenPositions",
+    "method": "GET",
+    "path": "/v2/positions",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.GetAllOpenPositions",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "deleteOpenPosition",
+    "method": "DELETE",
+    "path": "/v2/positions/{symbol_or_asset_id}",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.DeleteOpenPosition",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "getOpenPosition",
+    "method": "GET",
+    "path": "/v2/positions/{symbol_or_asset_id}",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.GetOpenPosition",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "optionDoNotExercise",
+    "method": "POST",
+    "path": "/v2/positions/{symbol_or_contract_id}/do-not-exercise",
+    "format": "Empty",
+    "builder": "alpaca.trading.wire.OptionDoNotExercise",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "optionExercise",
+    "method": "POST",
+    "path": "/v2/positions/{symbol_or_contract_id}/exercise",
+    "format": "Empty",
+    "builder": "alpaca.trading.wire.OptionExercise",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "postTokenizationMint",
+    "method": "POST",
+    "path": "/v2/tokenization/mint",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.PostTokenizationMint",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "getTokenizationRequests",
+    "method": "GET",
+    "path": "/v2/tokenization/requests",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.GetTokenizationRequests",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [
+      "after",
+      "before"
+    ],
+    "limits": {
+      "limit": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 500
+      }
+    }
+  },
+  {
+    "api": "trading",
+    "operation": "getTokenizationRequest",
+    "method": "GET",
+    "path": "/v2/tokenization/requests/{tokenization_request_id}",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.GetTokenizationRequest",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "getTokenizationRequestByClientRequestID",
+    "method": "GET",
+    "path": "/v2/tokenization/requests:by_client_request_id",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.GetTokenizationRequestByClientRequestId",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "listCryptoFundingWallets",
+    "method": "GET",
+    "path": "/v2/wallets",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.ListCryptoFundingWallets",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "getCryptoTransferEstimate",
+    "method": "GET",
+    "path": "/v2/wallets/fees/estimate",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.GetCryptoTransferEstimate",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "listCryptoFundingTransfers",
+    "method": "GET",
+    "path": "/v2/wallets/transfers",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.ListCryptoFundingTransfers",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "getCryptoFundingTransfer",
+    "method": "GET",
+    "path": "/v2/wallets/transfers/{transfer_id}",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.GetCryptoFundingTransfer",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "searchVASPs",
+    "method": "GET",
+    "path": "/v2/wallets/travel-rule/vasps",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.SearchVasPs",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {
+      "page": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 0
+      },
+      "per_page": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100
+      }
+    }
+  },
+  {
+    "api": "trading",
+    "operation": "listWhitelistedAddress",
+    "method": "GET",
+    "path": "/v2/wallets/whitelists",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.ListWhitelistedAddress",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "createWhitelistedAddress",
+    "method": "POST",
+    "path": "/v2/wallets/whitelists",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.CreateWhitelistedAddress",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "deleteWhitelistedAddress",
+    "method": "DELETE",
+    "path": "/v2/wallets/whitelists/{whitelisted_address_id}",
+    "format": "Empty",
+    "builder": "alpaca.trading.wire.DeleteWhitelistedAddress",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "updateWhitelistedAddressTravelRuleInfo",
+    "method": "PATCH",
+    "path": "/v2/wallets/whitelists/{whitelisted_address_id}/travel-rule-info",
+    "format": "Empty",
+    "builder": "alpaca.trading.wire.UpdateWhitelistedAddressTravelRuleInfo",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "getWatchlists",
+    "method": "GET",
+    "path": "/v2/watchlists",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.GetWatchlists",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "postWatchlist",
+    "method": "POST",
+    "path": "/v2/watchlists",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.PostWatchlist",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "deleteWatchlistById",
+    "method": "DELETE",
+    "path": "/v2/watchlists/{watchlist_id}",
+    "format": "Empty",
+    "builder": "alpaca.trading.wire.DeleteWatchlistById",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "getWatchlistById",
+    "method": "GET",
+    "path": "/v2/watchlists/{watchlist_id}",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.GetWatchlistById",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "addAssetToWatchlist",
+    "method": "POST",
+    "path": "/v2/watchlists/{watchlist_id}",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.AddAssetToWatchlist",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "updateWatchlistById",
+    "method": "PUT",
+    "path": "/v2/watchlists/{watchlist_id}",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.UpdateWatchlistById",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "removeAssetFromWatchlist",
+    "method": "DELETE",
+    "path": "/v2/watchlists/{watchlist_id}/{symbol}",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.RemoveAssetFromWatchlist",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "deleteWatchlistByName",
+    "method": "DELETE",
+    "path": "/v2/watchlists:by_name",
+    "format": "Empty",
+    "builder": "alpaca.trading.wire.DeleteWatchlistByName",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "getWatchlistByName",
+    "method": "GET",
+    "path": "/v2/watchlists:by_name",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.GetWatchlistByName",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "addAssetToWatchlistByName",
+    "method": "POST",
+    "path": "/v2/watchlists:by_name",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.AddAssetToWatchlistByName",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "updateWatchlistByName",
+    "method": "PUT",
+    "path": "/v2/watchlists:by_name",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.UpdateWatchlistByName",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "Calendar",
+    "method": "GET",
+    "path": "/v3/calendar/{market}",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.Calendar",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  },
+  {
+    "api": "trading",
+    "operation": "Clock",
+    "method": "GET",
+    "path": "/v3/clock",
+    "format": "Json",
+    "builder": "alpaca.trading.wire.Clock",
+    "implemented": true,
+    "tested": "synthetic wire contract",
+    "status": "implemented",
+    "notes": [],
+    "pagination": [],
+    "limits": {}
+  }
+]

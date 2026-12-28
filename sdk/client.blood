@@ -64,7 +64,7 @@ pub fn Client.send(c: Client, op: alpaca.core.Request) -> alpaca.core.Response
     needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
     if op.format == .Events { fail .Invalid }
     let req = c.prepare(op)?
-    alpaca.transport.execute(c, req)?
+    alpaca.transport.execute(c, req, op.format)?
 }
 
 pub fn Client.json(c: Client, op: alpaca.core.Request) -> std.json.Value

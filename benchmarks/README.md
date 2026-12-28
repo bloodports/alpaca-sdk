@@ -2,7 +2,21 @@
 
 [Measured results](RESULTS.md) · [All samples and host details](results.json) · [SDK commits](../docs/upstream.json)
 
-The four runners process identical synthetic inputs. They do no HTTP, connect to no market feeds and never submit a request. The checked-in measurements describe local processing on a shared Linux x86-64 Cloud machine. They cannot predict execution quality, fill time, connection latency or performance in another environment.
+The four runners process identical synthetic inputs. They do no HTTP, connect to no market feeds and never submit a request. The checked-in measurements describe local processing on a Blacksmith Linux x86-64 runner. They cannot predict execution quality, fill time, connection latency or performance in another environment.
+
+## Decoder improvements
+
+We compared [9ab48a9](https://github.com/bloodports/alpaca-sdk/actions/runs/52338636555) and [352aef8](https://github.com/bloodports/alpaca-sdk/actions/runs/52342746408) on separate Blacksmith runners with the same reported CPU, toolchains, benchmark code and fixture hashes. Each run used five processes per SDK. Rates are pooled medians.
+
+| Blood workload | Before | After | Change |
+|---|---:|---:|---:|
+| JSON bars/s | 2,847,700 | 4,521,570 | +58.8% |
+| Paginated bars/s | 2,795,965 | 4,527,667 | +61.9% |
+| MessagePack trades/s | 1,312,331 | 3,120,467 | +137.8% |
+
+The compact reader accepts numeric stock, crypto and option bars in any key order. It uses Blood’s string and number readers and falls back to derived decoding for other shapes. The benchmark measures stock bars only. MessagePack now goes directly from a bounded reader to the event payload. Go still led on streams at 4,262,564 trades/s. Its callback receives a typed trade, while Blood builds an owned event with a JSON payload and formats timestamp extensions as RFC 3339.
+
+The unchanged order builder also measured 7.5% faster across runs. The changes can include runner variation. Within the new run, the range of Blood process medians for both bar workloads was entirely above TypeScript’s, and the stream range was entirely below Go’s.
 
 ## Run on GitHub
 
@@ -20,7 +34,7 @@ Compare runs on the same runner class and check the CPU model. Each row reports 
 
 ## Reproduce
 
-Use Blood 0.0.25 with Clang 19, Python 3.12, Node 24 with npm, GNU time, Git and a writable scratch directory. Complete the SDK’s one-time `blood pkg fetch` first. Exact versions are in the result file. From the repository root run the following.
+Use Blood 0.0.25 with Clang 18.1.3 (Blacksmith) or Clang 19 (local), Python 3.12, Node 24 with npm, GNU time, Git and a writable scratch directory. Complete the SDK’s one-time `blood pkg fetch` first. Exact versions are in the result file. From the repository root run the following.
 
 ```sh
 export ALPACA_REFS="$(mktemp -d)"

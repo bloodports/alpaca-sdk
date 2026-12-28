@@ -87,19 +87,19 @@ blood test --release --frozen
 
 After the one-time dependency fetch, the gate runs offline. It checks generated output and whitespace, verifies the lock, runs Blood check and lint, builds the demo and benchmark, runs the demo and executes native tests. Blood 0.0.25 has no source formatter. [Blood CI](https://github.com/bloodports/alpaca-sdk/actions/workflows/ci.yml) runs on Blacksmith Linux x86-64 for pushes and PRs. Manual dispatch can add Linux arm64 and macOS arm64. The recorded local verification covers Linux x86-64.
 
-## Local performance
+## Offline performance
 
 To measure a branch, open [SDK benchmarks](https://github.com/bloodports/alpaca-sdk/actions/workflows/benchmark.yml) and select **Run workflow**. Choose 5 or 15 processes per SDK. The Blacksmith job reports latency, throughput, variation across processes, startup and peak memory. Download the raw JSON and Markdown report from the run. The checked-in comparison below stays unchanged.
 
-The [offline benchmark](benchmarks/README.md) compares Blood to pinned official Python, TypeScript and Go SDKs on identical synthetic inputs. Median throughput on one logical CPU of an AMD EPYC 9V74 Cloud host, with five processes and 125 measured batches per SDK per workload, was as follows.
+The [offline benchmark](benchmarks/README.md) compares Blood to pinned official Python, TypeScript and Go SDKs on identical synthetic inputs. The table reports median throughput from [Blacksmith run 52342746408](https://github.com/bloodports/alpaca-sdk/actions/runs/52342746408) on one logical AMD EPYC CPU. Each SDK ran in five fresh processes with 125 measured batches per workload.
 
 <!-- benchmark-table -->
 | Workload | Blood | alpaca-py | TypeScript | Go |
 |---|---:|---:|---:|---:|
-| JSON bars/s | 1,492,531 | 255,850 | 1,560,895 | 613,214 |
-| Orders serialized/s | 3,830,156 | 75,745 | 2,019,915 | 691,619 |
-| Paginated bars/s | 1,522,703 | 242,189 | 1,657,481 | 531,123 |
-| MessagePack trades/s | 772,423 | 208,833 | 535,146 | 2,137,667 |
+| JSON bars/s | 4,521,570 | 344,146 | 3,575,450 | 1,265,881 |
+| Orders serialized/s | 7,023,705 | 111,338 | 3,362,537 | 1,407,746 |
+| Paginated bars/s | 4,527,667 | 345,694 | 3,702,176 | 1,045,189 |
+| MessagePack trades/s | 3,120,467 | 317,957 | 1,277,327 | 4,262,564 |
 <!-- /benchmark-table -->
 
 These runners differ in validation, representations and allocation. Network conditions and order execution are outside the measurement. [Batch p50/p95, startup and memory](benchmarks/RESULTS.md) · [Raw samples](benchmarks/results.json)

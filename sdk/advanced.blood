@@ -1,0 +1,116 @@
+namespace alpaca.trading
+
+pub struct StopLoss {
+    pub stop: str,
+    pub limit: Option<str> = .None,
+}
+
+pub enum Exit {
+    TakeProfit { limit: str },
+    Stop { loss: StopLoss },
+    Both { limit: str, loss: StopLoss },
+}
+
+priv fn profit(price: str) -> std.json.Value fails { alpaca.core.Error } {
+    let leg = std.json.object()
+    leg.push("limit_price", .Str(alpaca.models.Decimal.positive(price)?.text()))
+    leg.finish()
+}
+
+priv fn protection(loss: StopLoss) -> std.json.Value fails { alpaca.core.Error } {
+    let leg = std.json.object()
+    leg.push("stop_price", .Str(alpaca.models.Decimal.positive(loss.stop)?.text()))
+    if loss.limit is .Some(x) {
+        leg.push("limit_price", .Str(alpaca.models.Decimal.positive(x)?.text()))
+    }
+    leg.finish()
+}
+
+/// Compare positive fixed-point strings at arbitrary scale, even above u64.
+priv fn higher(a: str, b: str) -> bool {
+    let ad = a.find(".") ?? a.len()
+    let bd = b.find(".") ?? b.len()
+    let i: u64 = 0
+    let j: u64 = 0
+    while i < ad && a.byte(i) == '0' { i += 1 }
+    while j < bd && b.byte(j) == '0' { j += 1 }
+    if ad - i != bd - j { return ad - i > bd - j }
+    while i < a.len() || j < b.len() {
+        let left: u8 = if i < a.len() { a.byte(i) } else { '0' }
+        let right: u8 = if j < b.len() { b.byte(j) } else { '0' }
+        if i != ad && left != right { return left > right }
+        i += 1
+        j += 1
+    }
+    false
+}
+
+priv fn exits(mut body: alpaca.models.trading.CreateOrderRequest, limit: str, loss: StopLoss, long: bool) fails { alpaca.core.Error } {
+    body.take_profit = .Some(profit(limit)?)
+    body.stop_loss = .Some(protection(loss)?)
+    if long && !higher(limit, loss.stop) { fail .Invalid }
+    if !long && !higher(loss.stop, limit) { fail .Invalid }
+}
+
+/// One child produces OTO. Both children produce a bracket.
+pub fn Order.with_exit(order: Order, exit: Exit) -> alpaca.core.Request fails { alpaca.core.Error } {
+    if order.extended_hours || (order.duration != .Day && order.duration != .Gtc) ||
+        order.amount is .Notional(_) || order.kind is .TrailPrice(_) || order.kind is .TrailPercent(_) {
+        fail .Invalid
+    }
+    let body = order.payload()?
+    body.order_class = .Some("oto")
+    match exit {
+        .TakeProfit(price) => { body.take_profit = .Some(profit(price)?) },
+        .Stop(loss) => { body.stop_loss = .Some(protection(loss)?) },
+        .Both { limit, loss } => {
+            body.order_class = .Some("bracket")
+            exits(mut body, limit, loss, order.side == .Buy)?
+        },
+    }
+    alpaca.trading.wire.PostOrder { body }.request()?
+}
+
+/// Exit an existing position. The limit belongs to the take-profit leg only.
+pub struct Oco {
+    pub symbol: str,
+    pub side: Side,
+    pub quantity: str,
+    pub take_profit: str,
+    pub stop_loss: StopLoss,
+    pub duration: Duration = .Day,
+    pub client_order_id: Option<str> = .None,
+}
+
+pub fn Oco.request(o: Oco) -> alpaca.core.Request fails { alpaca.core.Error } {
+    if o.symbol.trim().is_empty() || (o.duration != .Day && o.duration != .Gtc) { fail .Invalid }
+    check_id(o.client_order_id)?
+    let body = alpaca.models.trading.CreateOrderRequest {
+        symbol: .Some(o.symbol.clone()), side: .Some(o.side.wire()), order_class: .Some("oco"),
+        qty: positive(o.quantity)?, field_type: .Some("limit"), time_in_force: .Some(o.duration.wire()),
+        client_order_id: o.client_order_id.clone(),
+    }
+    exits(mut body, o.take_profit, o.stop_loss, o.side == .Sell)?
+    alpaca.trading.wire.PostOrder { body }.request()?
+}
+
+pub fn Order.crypto(order: Order) -> alpaca.core.Request fails { alpaca.core.Error } {
+    if order.duration != .Gtc && order.duration != .Ioc { fail .Invalid }
+    if order.extended_hours || !(order.kind is .Market || order.kind is .Limit(_) || order.kind is .StopLimit { .. }) {
+        fail .Invalid
+    }
+    order.request()?
+}
+
+/// Day option order. Opening and closing intent are derived from the chosen side.
+pub fn option(symbol: str, contracts: u64, side: Side, opening: bool, kind: Kind, id: str) -> alpaca.core.Request fails { alpaca.core.Error } {
+    if contracts == 0 || !(kind is .Market || kind is .Limit(_)) { fail .Invalid }
+    let order = Order {
+        symbol: symbol.clone(), side, amount: .Quantity("$contracts"), kind: kind.clone(),
+        client_order_id: .Some(id.clone()),
+    }
+    let body = order.payload()?
+    let action = if opening { "open" } else { "close" }
+    body.position_intent = .Some("${side.wire()}_to_$action")
+    alpaca.trading.wire.PostOrder { body }.request()?
+}

@@ -81,3 +81,30 @@ test "JIT inline reports preserve binary content and URL mode decodes JSON" {
         assert info.filename == .Some("mock.pdf")
     }
 }
+
+test "transport timeouts retry only safe requests and cancellation is terminal" {
+    provide { http.Client.Stub(.empty()), alpaca.auth.Bearer("mock"), alpaca.transport.Offline } {
+        let client = Client { retries: 1 }
+        let op = alpaca.trading.wire.GetAccount {}.request()?
+        http.ClientStubCtrl.set_default_reply(.Some(.Err(.Timeout(.Total))))
+        assert (try client.send(op)) is .Err(.Timeout)
+        assert http.ClientStubCtrl.request_count() == 2
+        op.method = .Patch
+        assert (try client.send(op)) is .Err(.Timeout)
+        assert http.ClientStubCtrl.request_count() == 3
+        op.method = .Get
+        http.ClientStubCtrl.set_default_reply(.Some(.Err(.Cancelled)))
+        assert (try client.send(op)) is .Err(.Cancelled)
+        assert http.ClientStubCtrl.request_count() == 4
+    }
+}
+
+test "generated requests reject out-of-range values, unsafe headers and missing required fields" {
+    let query = alpaca.market_data.wire.StockBars { symbols: "SYN", timeframe: "1Day", limit: .Some(10001) }
+    assert (try query.request()) is .Err(.Invalid)
+    query.limit = .Some(1)
+    query.end_user_id = .Some("bad\r\nContent-Length: 100")
+    assert (try query.request()) is .Err(.Invalid)
+    let order = alpaca.trading.wire.PostOrder { body: alpaca.models.trading.CreateOrderRequest {} }
+    assert (try order.request()) is .Err(.Invalid)
+}

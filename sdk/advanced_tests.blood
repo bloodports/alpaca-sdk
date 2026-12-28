@@ -1,0 +1,27 @@
+namespace alpaca.trading
+
+test "entry and exit prices retain scale and compare beyond floating-point precision" {
+    let order = Order { symbol: "SYN", side: .Buy, amount: .Quantity("1"), kind: .Market }
+    let loss = StopLoss { stop: "009.000000000000000001", limit: .Some("8.99") }
+    let bracket = order.with_exit(.Both { limit: "9.000000000000000002", loss: loss.clone() })?
+    let value = std.json.Value.parse(bracket.body ?? "")?
+    assert alpaca.core.text(value, "order_class")? == "bracket"
+    assert alpaca.core.text(value.get("stop_loss")?, "stop_price")? == loss.stop
+    assert (try order.with_exit(.Both { limit: "9.0000000000000000010", loss: loss.clone() })) is .Err(.Invalid)
+    let oto = order.with_exit(.TakeProfit("11.00"))?
+    assert (oto.body ?? "").contains(r#""order_class":"oto""#)
+    let oco = Oco { symbol: "SYN", side: .Sell, quantity: "2", take_profit: "10", stop_loss: loss }
+    let body = std.json.Value.parse(oco.request()?.body ?? "")?
+    assert alpaca.core.text(body, "type")? == "limit"
+    assert alpaca.core.field(body, "limit_price") is .Absent
+}
+
+test "asset-aware crypto and option order builders" {
+    let order = Order { symbol: "BTC/USD", side: .Buy, amount: .Notional("1.01"), kind: .Market }
+    assert (try order.crypto()) is .Err(.Invalid)
+    order.duration = .Ioc
+    assert (order.crypto()?.body ?? "").contains(r#""notional":"1.01""#)
+    let op = option("SYN300101P00020000", 3, .Sell, false, .Limit("1.05"), "local-1")?
+    assert (op.body ?? "").contains("sell_to_close")
+    assert (try option("SYN", 0, .Buy, true, .Market, "test")) is .Err(.Invalid)
+}

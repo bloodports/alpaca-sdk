@@ -4,6 +4,7 @@ namespace alpaca.streaming
 pub enum Feed {
     Iex, Sip, DelayedSip, Boats, Overnight, Test,
     CryptoUs, KrakenUs, KrakenEu, Opra, Indicative, News, TradeUpdates,
+    EuroCtp, Xetr, Xhkg, Xlon, Xsau, Indices, Kalshi,
 }
 
 pub fn Feed.url(feed: Feed, env: alpaca.Environment) -> str fails { alpaca.core.Error } {
@@ -14,6 +15,7 @@ pub fn Feed.url(feed: Feed, env: alpaca.Environment) -> str fails { alpaca.core.
             _ => fail .WrongEnvironment,
         }
     }
+    if feed == .Kalshi && env == .DataSandbox { fail .WrongEnvironment }
     let base = match env {
         .Data => "wss://stream.data.alpaca.markets",
         .DataSandbox => "wss://stream.data.sandbox.alpaca.markets",
@@ -25,6 +27,9 @@ pub fn Feed.url(feed: Feed, env: alpaca.Environment) -> str fails { alpaca.core.
         .CryptoUs => "v1beta3/crypto/us", .KrakenUs => "v1beta3/crypto/us-1",
         .KrakenEu => "v1beta3/crypto/eu-1", .Opra => "v1beta1/opra",
         .Indicative => "v1beta1/indicative", .News => "v1beta1/news",
+        .EuroCtp => "v3/stocks/euroctp", .Xetr => "v3/stocks/xetr", .Xhkg => "v3/stocks/xhkg",
+        .Xlon => "v3/stocks/xlon", .Xsau => "v3/stocks/xsau",
+        .Indices => "v1beta1/indices", .Kalshi => "v1/event_contracts/kalshi",
         .TradeUpdates => fail .WrongEnvironment,
     }
     "$base/$route"
@@ -33,23 +38,25 @@ pub fn Feed.url(feed: Feed, env: alpaca.Environment) -> str fails { alpaca.core.
 priv fn Feed.options(f: Feed) -> bool { f == .Opra || f == .Indicative }
 
 @derive(Copy, Eq)
-pub enum Channel { Trades, Quotes, Bars, DailyBars, UpdatedBars, Orderbooks, News, Statuses, Lulds, Imbalances }
+pub enum Channel { Trades, Quotes, Bars, DailyBars, UpdatedBars, Orderbooks, News, Statuses, Lulds, Imbalances, Values }
 
 pub fn Channel.name(c: Channel) -> str {
     match c {
         .Trades => "trades", .Quotes => "quotes", .Bars => "bars",
         .DailyBars => "dailyBars", .UpdatedBars => "updatedBars", .Orderbooks => "orderbooks",
-        .News => "news", .Statuses => "statuses", .Lulds => "lulds", .Imbalances => "imbalances",
+        .News => "news", .Statuses => "statuses", .Lulds => "lulds", .Imbalances => "imbalances", .Values => "values",
     }
 }
 
 priv fn Feed.supports(f: Feed, c: Channel) -> bool {
     if f == .TradeUpdates { return false }
     if f == .News { return c == .News }
+    if f == .Indices { return c == .Values || c == .Bars || c == .DailyBars || c == .UpdatedBars }
     if c == .Trades || c == .Quotes { return true }
-    if f.options() { return false }
+    if f.options() || f == .Kalshi { return false }
     if c == .Bars || c == .DailyBars || c == .UpdatedBars { return true }
     if f == .CryptoUs || f == .KrakenUs || f == .KrakenEu { return c == .Orderbooks }
+    if f == .EuroCtp || f == .Xetr || f == .Xhkg || f == .Xlon || f == .Xsau { return false }
     c == .Statuses || c == .Lulds || c == .Imbalances
 }
 
@@ -121,7 +128,7 @@ priv fn strings(symbols: Vec<str>) -> std.json.Value {
 priv fn subscription(encoding: Encoding, topics: Vec<Topic>, add: bool) -> Vec<u8> fails { alpaca.core.Error } {
     let obj = std.json.object()
     obj.push("action", .Str(if add { "subscribe" } else { "unsubscribe" }))
-    let channels: Vec<Channel> = [.Trades, .Quotes, .Bars, .DailyBars, .UpdatedBars, .Orderbooks, .News, .Statuses, .Lulds, .Imbalances]
+    let channels: Vec<Channel> = [.Trades, .Quotes, .Bars, .DailyBars, .UpdatedBars, .Orderbooks, .News, .Statuses, .Lulds, .Imbalances, .Values]
     for channel in channels {
         let list: Vec<str> = []
         for topic in topics {
@@ -190,7 +197,7 @@ priv fn duplicate(mut s: Session, item: Event) -> bool {
     } else if item.kind == "t" {
         let .Ok(trade) = try value.get("i") else { return false }
         let .Ok(stamp) = try alpaca.core.text(value, "t") else { return false }
-        let venue = alpaca.core.text(value, "x") ?? ""
+        let venue = alpaca.core.text(value, "x") ?? alpaca.core.text(value, "m") ?? ""
         let symbol = item.symbol ?? ""
         std.json.Value.Str("$symbol/$stamp/$venue/${trade.encode()}")
     } else { return false }

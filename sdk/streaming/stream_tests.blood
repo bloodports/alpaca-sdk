@@ -164,3 +164,25 @@ test "event stream host and Last-Event-Id, malformed record" {
         assert (try events.feed(std.bytes.of_str("data: bad\n\n"))) is .Err(.Malformed)
     }
 }
+
+test "v3 equity, index and event contract routes and channel restrictions" {
+    let feeds: Vec<Feed> = [.EuroCtp, .Xetr, .Xhkg, .Xlon, .Xsau]
+    for feed in feeds {
+        let session = Session.new(feed, .Json, 4)?
+        assert session.url(.Data)?.contains("/v3/stocks/")
+        assert (try session.change(.Lulds, ["*"], true)) is .Err(.Invalid)
+        let _ = session.change(.Bars, ["*"], true)?
+    }
+    let market = Session.new(.Kalshi, .Json, 4)?
+    assert market.url(.Data)?.ends_with("/v1/event_contracts/kalshi")
+    assert (try market.url(.DataSandbox)) is .Err(.WrongEnvironment)
+    assert (try market.change(.Bars, ["*"], true)) is .Err(.Invalid)
+    let index = Session.new(.Indices, .Json, 4)?
+    let _ = index.change(.Values, ["SPX"], true)?
+    assert (try index.change(.Trades, ["SPX"], true)) is .Err(.Invalid)
+    provide { Credentials("mock", "only") } {
+        let _ = index.begin()?
+        let reply = index.receive(auth_ok())?.reply ?? []
+        assert std.text.from_utf8(reply)? == r#"{"action":"subscribe","values":["SPX"]}"#
+    }
+}

@@ -1,0 +1,10 @@
+namespace demo
+
+pub fn main() fails { alpaca.core.Error, std.sys.IoError } {
+    provide { std.sys.Host } {
+        market_data()?
+        requests()?
+        stream()?
+        std.sys.Stdio.write_out("Verified synthetic market data, request builders and stream replay.\n")?
+    }
+}

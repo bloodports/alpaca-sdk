@@ -1,0 +1,13 @@
+namespace demo
+
+/// No HTTP provider. This function only constructs requests.
+pub fn requests() fails { alpaca.core.Error } {
+    let order = alpaca.trading.Order {
+        symbol: "SYN", amount: .Quantity("0.125"), side: .Buy,
+        kind: .Limit("10.25"), client_order_id: .Some("example-local"),
+    }
+    assert order.request()?.target() == "/v2/orders"
+    assert alpaca.broker.order("example", order)?.target() == "/v1/trading/accounts/example/orders"
+    let docs = alpaca.broker.documents("example")?
+    assert docs.target() == "/v1/accounts/example/documents"
+}

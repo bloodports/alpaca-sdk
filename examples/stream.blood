@@ -1,0 +1,24 @@
+namespace demo
+
+priv layer Once: alpaca.streaming.Sink {
+    fn stopped() -> bool { false }
+    fn accept(item: alpaca.streaming.Event) -> bool {
+        assert item.kind == "q" && item.symbol == .Some("SYN")
+        false
+    }
+}
+
+pub fn stream() fails { alpaca.core.Error } {
+    let replay: Vec<Vec<Vec<u8>>> = [[
+        std.bytes.of_str(r#"[{"T":"success","msg":"authenticated"}]"#),
+        std.bytes.of_str(r#"[{"T":"q","S":"SYN","bp":101.05,"ap":101.06}]"#),
+    ]]
+    provide {
+        alpaca.streaming.Credentials("mock", "only"), Once,
+        alpaca.streaming.Replay(move replay), alpaca.transport.Offline,
+    } {
+        let session = alpaca.streaming.Session.new(.Iex, .Json, 32)?
+        let _ = session.change(.Quotes, ["SYN"], true)?
+        session.run(alpaca.Client.data())?
+    }
+}

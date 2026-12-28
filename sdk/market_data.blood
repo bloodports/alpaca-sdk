@@ -1,6 +1,13 @@
 namespace alpaca.market_data
 
-pub enum Market { Stocks, Crypto { location: str }, Options }
+pub enum Market {
+    Stocks,
+    Crypto { location: str },
+    Options,
+    International { feed: str },
+    Indices,
+    Contracts { exchange: str },
+}
 
 @derive(Copy)
 pub enum Timeframe { Minute { count: u64 }, Hour { count: u64 }, Day, Week, Month { count: u64 } }
@@ -51,9 +58,74 @@ pub fn Bars.request(b: Bars) -> alpaca.core.Request fails { alpaca.core.Error } 
             symbols: list, timeframe: interval, start: b.start.clone(), end: b.end.clone(),
             limit: b.limit, page_token: b.token.clone(),
         }.request()?,
+        .International(feed) => {
+            let .Some(start) = b.start else { fail .Invalid }
+            alpaca.market_data.wire.StockV3Bars {
+                feed: feed.clone(), symbols: list, timeframe: interval, start: start.clone(),
+                end: b.end.clone(), page_size: b.limit, page_token: b.token.clone(),
+            }.request()?
+        },
+        .Indices => alpaca.market_data.wire.IndexBars {
+            symbols: list, timeframe: interval, start: b.start.clone(), end: b.end.clone(),
+            limit: b.limit, page_token: b.token.clone(),
+        }.request()?,
+        .Contracts(exchange) => {
+            let .Some(start) = b.start else { fail .Invalid }
+            alpaca.market_data.wire.EventContractBars {
+                exchange: exchange.clone(), symbols: list, timeframe: interval, start: start.clone(),
+                end: b.end.clone(), limit: b.limit, page_token: b.token.clone(),
+            }.request()?
+        },
     }
 }
 
 pub fn Bars.pages(b: Bars, maximum: u64) -> alpaca.Pages fails { alpaca.core.Error } {
     alpaca.Pages.new(b.request()?, maximum)?
+}
+
+/// A symbol map whose price and volume types follow the selected data service.
+pub enum BarPage {
+    Stocks(alpaca.models.market_data.StockBarsResp),
+    Crypto(alpaca.models.market_data.CryptoBarsResp),
+    Options(alpaca.models.market_data.OptionBarsResp),
+    International(alpaca.models.market_data.StockV3BarsResp),
+    Indices(alpaca.models.market_data.IndexBarsResp),
+    Contracts(alpaca.models.market_data.EventContractBarsResp),
+}
+
+pub fn BarPage.token(page: BarPage) -> Option<str> {
+    match page {
+        .Stocks(value) => value.next_page_token.clone(),
+        .Crypto(value) => value.next_page_token.clone(),
+        .Options(value) => value.next_page_token.clone(),
+        .International(value) => value.next_page_token.clone(),
+        .Indices(value) => value.next_page_token.clone(),
+        .Contracts(value) => value.next_page_token.clone(),
+    }
+}
+
+pub struct BarPages {
+    priv market: Market,
+    priv pages: alpaca.Pages,
+}
+
+pub fn Bars.typed_pages(b: Bars, maximum: u64) -> BarPages fails { alpaca.core.Error } {
+    BarPages { market: b.market.clone(), pages: b.pages(maximum)? }
+}
+
+/// Only advance the cursor after decoding the entire typed page successfully.
+pub fn BarPages.next(mut p: BarPages, c: alpaca.Client) -> Option<BarPage>
+    needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
+    if p.pages.finished() { return .None }
+    let response = c.send(p.pages.current()?)?
+    let page: BarPage = match p.market {
+        .Stocks => .Stocks(alpaca.market_data.wire.StockBars.decode(response)?),
+        .Crypto(_) => .Crypto(alpaca.market_data.wire.CryptoBars.decode(response)?),
+        .Options => .Options(alpaca.market_data.wire.OptionBars.decode(response)?),
+        .International(_) => .International(alpaca.market_data.wire.StockV3Bars.decode(response)?),
+        .Indices => .Indices(alpaca.market_data.wire.IndexBars.decode(response)?),
+        .Contracts(_) => .Contracts(alpaca.market_data.wire.EventContractBars.decode(response)?),
+    }
+    p.pages.advance(page.token())?
+    .Some(page)
 }

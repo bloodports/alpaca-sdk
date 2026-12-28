@@ -157,3 +157,6 @@ pub fn Pages.next(mut p: Pages, c: Client) -> Option<alpaca.core.Response>
     p.observe(reply)?
     .Some(reply)
 }
+
+/// True on a terminal page or a detected loop. A caller's page cap still raises PageLimit.
+pub fn Pages.finished(p: Pages) -> bool { p.done }

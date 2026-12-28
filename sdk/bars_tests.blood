@@ -1,0 +1,69 @@
+namespace alpaca.market_data
+
+test "historical bars keep product-specific models and query parameter names" {
+    provide { http.Client.Stub(.empty()), alpaca.auth.Keys("mock", "only"), alpaca.transport.Offline } {
+        let c = alpaca.Client.data()
+        http.ClientStubCtrl.set_default_reply(.Some(.Ok {
+            status: 200, body: std.bytes.of_str(r#"{"bars":{"SYN":[]},"next_page_token":null}"#),
+        }))
+        let query = Bars { tickers: ["SYN"], start: .Some("2026-01-01"), limit: .Some(23) }
+        let stocks = query.typed_pages(2)?
+        assert stocks.next(c)? is .Some(.Stocks(_))
+        assert stocks.next(c)? is .None
+        query.market = .Crypto("us")
+        let crypto = query.typed_pages(2)?
+        assert crypto.next(c)? is .Some(.Crypto(_))
+        query.market = .Options
+        let options = query.typed_pages(2)?
+        assert options.next(c)? is .Some(.Options(_))
+        query.market = .Indices
+        let indices = query.typed_pages(2)?
+        assert indices.next(c)? is .Some(.Indices(_))
+        query.market = .Contracts("kalshi")
+        let contracts = query.typed_pages(2)?
+        assert contracts.next(c)? is .Some(.Contracts(_))
+        query.market = .International("xetr")
+        let international = query.typed_pages(2)?
+        assert international.next(c)? is .Some(.International(_))
+        let requests = http.ClientStubCtrl.requests()
+        assert requests.len() == 6
+        assert requests[3].url.contains("/indices/bars?")
+        assert requests[4].url.contains("exchange=kalshi") && requests[4].url.contains("limit=23")
+        assert requests[5].url.contains("/v3/stocks/xetr/bars?") && requests[5].url.contains("page_size=23")
+    }
+}
+
+test "typed bar cursors commit only after successful decoding" {
+    provide { http.Client.Stub(.empty()), alpaca.auth.Keys("mock", "only"), alpaca.transport.Offline } {
+        let c = alpaca.Client.data()
+        let pages = Bars {
+            market: .International("xetr"), start: .Some("2026-01-01"), tickers: ["SYN"],
+        }.typed_pages(2)?
+        http.ClientStubCtrl.set_default_reply(.Some(.Ok {
+            status: 200, body: std.bytes.of_str(r#"{"bars":{"SYN":[{"c":0.1}]},"next_page_token":"skip"}"#),
+        }))
+        assert (try pages.next(c)) is .Err(.Malformed)
+        http.ClientStubCtrl.set_default_reply(.Some(.Ok {
+            status: 200, body: std.bytes.of_str(r#"{"bars":{"SYN":[{"c":"0.10000000000000001"}]},"next_page_token":"a+/="}"#),
+        }))
+        let .Some(.International(page)) = pages.next(c)? else { fail alpaca.core.Error.Malformed }
+        let .Some(bars) = page.bars else { fail alpaca.core.Error.Malformed }
+        let .Some(items) = bars.get_view("SYN") else { fail alpaca.core.Error.Malformed }
+        assert items[0].c == .Some("0.10000000000000001")
+        http.ClientStubCtrl.set_default_reply(.Some(.Ok {
+            status: 200, body: std.bytes.of_str(r#"{"bars":{},"next_page_token":null}"#),
+        }))
+        assert pages.next(c)? is .Some(.International(_))
+        assert pages.next(c)? is .None
+        let requests = http.ClientStubCtrl.requests()
+        assert requests[0].url == requests[1].url
+        assert requests[2].url.ends_with("page_token=a%2B%2F%3D")
+    }
+}
+
+test "international and event bars require explicit start dates" {
+    let query = Bars { market: .Contracts("kalshi"), tickers: ["SYN"] }
+    assert (try query.request()) is .Err(.Invalid)
+    query.market = .International("xetr")
+    assert (try query.typed_pages(1)) is .Err(.Invalid)
+}

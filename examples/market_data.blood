@@ -8,9 +8,9 @@ pub fn market_data() fails { alpaca.core.Error } {
         assert trade.p is .Some(price) && price.text == "123.4500"
         assert trade.i == .Some(9007199254740993)
         http.ClientStubCtrl.on_get("/v2/stocks/bars", 200, r#"{"bars":{"SYN":[{"c":123.45}]},"next_page_token":null}"#)
-        let pages = alpaca.market_data.Bars { tickers: ["SYN"], timeframe: .Minute(5) }.pages(4)?
-        while pages.next(alpaca.Client.data())? is .Some(response) {
-            let page = alpaca.market_data.wire.StockBars.decode(response)?
+        let pages = alpaca.market_data.Bars { tickers: ["SYN"], timeframe: .Minute(5) }.typed_pages(4)?
+        while pages.next(alpaca.Client.data())? is .Some(result) {
+            let .Stocks(page) = result else { fail .Malformed }
             assert page.bars is .Some(bars) && bars.contains("SYN")
         }
     }

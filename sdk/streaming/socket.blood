@@ -19,12 +19,13 @@ pub fn Session.run(mut session: Session, client: alpaca.Client)
     let wait: u64 = 250
     loop {
         if session.phase == .Cancelled { fail .Cancelled }
+        session.sink_failed = false
         let result = try Link.pump(mut session, client.environment, attempt)
         session.disconnected()
         match result {
             .Ok(_) => return,
             .Err(e) => {
-                if !(e is .Disconnected || e is .Timeout) || attempt >= client.retries { fail e }
+                if session.sink_failed || !(e is .Disconnected || e is .Timeout) || attempt >= client.retries { fail e }
                 let delay = wait + alpaca.transport.Timing.jitter().to_u64()
                 if delay > client.max_wait_ms { fail e }
                 alpaca.transport.Timing.pause(delay)?
@@ -40,7 +41,12 @@ priv fn deliver(mut s: Session, batch: Batch) -> bool needs { Sink } fails { alp
         if Sink.stopped() { fail .Cancelled }
         let key = identity(item)
         if key is .Some(id) && s.recent.contains(id) { continue }
-        let keep = Sink.accept(item)?
+        let keep = Sink.accept(item) catch {
+            e => {
+                s.sink_failed = true
+                fail e
+            },
+        }
         if key is .Some(id) { remember(mut s, id) }
         if !keep { return false }
     }

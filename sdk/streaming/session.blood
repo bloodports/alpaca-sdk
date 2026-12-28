@@ -116,6 +116,7 @@ pub struct Session {
     priv listening: bool = true,
     priv capacity: u64,
     priv recent: Vec<str> = [],
+    priv sink_failed: bool = false,
 }
 
 pub fn Session.new(feed: Feed, preferred: Encoding, capacity: u64) -> Session fails { alpaca.core.Error } {

@@ -1,0 +1,67 @@
+namespace alpaca.streaming
+
+priv layer HandshakeError(status: u16, retry_after: str): EventSource needs { alpaca.transport.Timing } {
+    fn read(mut events: Events, req: http.ClientRequest, attempt: u64) fails { alpaca.core.Error } {
+        if attempt == 1 { return }
+        let reply = http.ClientResponse { status }
+        reply.headers.set("Retry-After", retry_after) catch { _ => fail .Invalid }
+        reply.headers.set("X-RateLimit-Reset", "109") catch { _ => fail .Invalid }
+        reply.headers.set("X-Request-ID", "mock-request") catch { _ => fail .Invalid }
+        events.reject(move reply)?
+    }
+}
+
+priv layer ExpectPause(ms: u64): alpaca.transport.Timing {
+    fn epoch() -> u64 { 100 }
+    fn jitter() -> u8 { 7 }
+    fn pause(delay: u64) fails { alpaca.core.Error } {
+        if delay != ms { fail .Invalid }
+    }
+}
+
+test "SSE opening honors 429 resets, retry dates and wait ceilings" {
+    let events = alpaca.broker.wire.SubscribeToAccountStatusSse {}.events()?
+    let client = alpaca.Client.broker_sandbox()
+    provide { alpaca.auth.Basic("mock", "only"), ExpectPause(9000), HandshakeError(429, "2") } {
+        events.run(client)?
+        client.max_wait_ms = 8999
+        assert (try events.run(client)) is .Err(.Remote { status: 429, request_id: .Some("mock-request"), .. })
+    }
+    provide { alpaca.auth.Basic("mock", "only"), ExpectPause(4000), HandshakeError(503, "Thu, 01 Jan 1970 00:01:44 GMT") } {
+        events.run(client)?
+    }
+    provide { alpaca.auth.Basic("mock", "only"), ExpectPause(0), HandshakeError(429, "invalid") } {
+        assert (try events.run(client)) is .Err(.Remote { status: 429, .. })
+    }
+    provide { alpaca.auth.Basic("mock", "only"), ExpectPause(0), HandshakeError(403, "1") } {
+        assert (try events.run(client)) is .Err(.Remote { status: 403, .. })
+    }
+}
+
+test "SSE retry delay persists across a dropped connection without new metadata" {
+    let chunks: Vec<Vec<str>> = [["retry: 2700\n\n"], [], ["event: end\ndata: {}\n\n"]]
+    provide { StopAtEnd, Chunks(move chunks), alpaca.auth.Basic("mock", "only"), ExpectPause(2700) } {
+        let events = alpaca.broker.wire.SubscribeToAccountStatusSse {}.events()?
+        events.run(alpaca.Client.broker_sandbox())?
+    }
+}
+
+priv layer SlowConsumer: Sink {
+    fn stopped() -> bool { false }
+    fn accept(item: Event) -> bool fails { alpaca.core.Error } { fail .Timeout }
+}
+
+test "a timeout inside consumer code does not reconnect or checkpoint either stream" {
+    let chunks: Vec<Vec<str>> = [["data: {\"event_ulid\":\"unfinished\"}\n\n"]]
+    provide { SlowConsumer, Chunks(move chunks), alpaca.auth.Basic("mock", "only"), ExpectPause(0) } {
+        let events = alpaca.broker.wire.SubscribeToAccountStatusSse {}.events()?
+        assert (try events.run(alpaca.Client.broker_sandbox())) is .Err(.Timeout)
+        assert events.checkpoint() is .None
+    }
+    let script: Vec<Vec<Vec<u8>>> = [[auth_ok(), trade_frame()]]
+    provide { Credentials("mock", "only"), ExpectPause(0), SlowConsumer, Replay(move script) } {
+        let session = Session.new(.Sip, .Json, 4)?
+        assert (try session.run(alpaca.Client.data())) is .Err(.Timeout)
+        assert session.phase() == .Offline
+    }
+}

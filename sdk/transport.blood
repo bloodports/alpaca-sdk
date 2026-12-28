@@ -46,7 +46,7 @@ pub fn limits(resp: http.ClientResponse) -> alpaca.core.Rate {
     }
 }
 
-priv fn retryable(status: u16) -> bool {
+pub fn retryable(status: u16) -> bool {
     status == 408 || status == 425 || status == 429 || status == 500 ||
         status == 502 || status == 503 || status == 504
 }

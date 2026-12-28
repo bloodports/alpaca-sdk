@@ -41,6 +41,8 @@ pub struct Events {
     priv recent: Vec<str> = [],
     priv checkpoint: Option<alpaca.core.Pair> = .None,
     priv stopped: bool = false,
+    priv sink_failed: bool = false,
+    priv retry_hint: Option<u64> = .None,
 }
 
 pub fn Events.new(move op: alpaca.core.Request) -> Events fails { alpaca.core.Error } {
@@ -116,7 +118,12 @@ priv fn Events.dispatch(mut s: Events, raw: http.SseEvent) -> bool needs { Sink 
         }
     }
     if identity is .Some(id) && s.recent.contains(id) { return true }
-    let keep = Sink.accept(Event { kind: raw.event.clone(), symbol: .None, payload, cursor: cursor.clone() })?
+    let keep = Sink.accept(Event { kind: raw.event.clone(), symbol: .None, payload, cursor: cursor.clone() }) catch {
+        e => {
+            s.sink_failed = true
+            fail e
+        },
+    }
     if identity is .Some(id) {
         if s.recent.len() == 256 {
             let _ = s.recent.remove(0) catch { _ => fail .Invalid }
@@ -166,9 +173,22 @@ priv fn read_error(e: http.ClientError) -> alpaca.core.Error {
     }
 }
 
+/// Report an unsuccessful stream handshake from an EventSource. Only retain
+/// a delay for transient statuses, never the headers or body of the failure.
+pub fn Events.reject(mut s: Events, move reply: http.ClientResponse)
+    needs { alpaca.transport.Timing } fails { alpaca.core.Error } {
+    if reply.is_ok() { fail .Invalid }
+    s.retry_hint = .None
+    if alpaca.transport.retryable(reply.status) {
+        s.retry_hint = alpaca.transport.delay(reply, alpaca.transport.Timing.epoch(), 0, std.u64.MAX)
+    }
+    let _ = alpaca.transport.finish(move reply, .Events)?
+    fail .Transport
+}
+
 /// Run inside a task scope. Cancellation reaches both connect and body reads.
 pub layer NativeEvents: EventSource needs {
-    Sink, http.Tls, std.sys.Net, std.sys.Poll, std.sys.Clock, http.HostLookup, std.tasks.Tasks,
+    Sink, alpaca.transport.Timing, http.Tls, std.sys.Net, std.sys.Poll, std.sys.Clock, http.HostLookup, std.tasks.Tasks,
 } {
     fn read(mut events: Events, req: http.ClientRequest, attempt: u64) fails { alpaca.core.Error } {
         if Sink.stopped() { fail .Cancelled }
@@ -177,8 +197,7 @@ pub layer NativeEvents: EventSource needs {
             let stream = http.HttpStream.open_with_cancel(req, http.StreamConfig {}, token) catch { e => fail read_error(e) }
             defer http.HttpStream.close(move stream)
             if !stream.is_ok() {
-                let _ = alpaca.transport.finish(http.ClientResponse { status: stream.status(), headers: stream.headers() }, .Events)?
-                fail .Transport
+                return events.reject(http.ClientResponse { status: stream.status(), headers: stream.headers() })?
             }
             loop {
                 if Sink.stopped() { fail .Cancelled }
@@ -201,12 +220,19 @@ pub fn Events.run(mut events: Events, c: alpaca.Client)
         let req = c.prepare(events.resume()?)?
         req.timeout.total_ms = 0
         req.timeout.idle_ms = c.timeout_ms
+        // Keep a server's reconnection time across connections, discard partial records.
+        let retry_ms = events.parser.retry_ms
         events.parser = http.SseParser.new()
+        events.parser.retry_ms = retry_ms
+        events.sink_failed = false
+        events.retry_hint = .None
         match try EventSource.read(mut events, req, attempt) {
             .Ok(_) => return,
             .Err(e) => {
-                if !(e is .Disconnected || e is .Timeout) || attempt >= c.retries { fail e }
-                let delay = std.num.max(events.parser.retry_ms ?? 0, wait + alpaca.transport.Timing.jitter().to_u64())
+                if events.sink_failed || attempt >= c.retries { fail e }
+                if !(e is .Disconnected || e is .Timeout || (e is .Remote { .. } && events.retry_hint is .Some(_))) { fail e }
+                let hint = std.num.max(events.parser.retry_ms ?? 0, events.retry_hint ?? 0)
+                let delay = std.num.max(hint, wait + alpaca.transport.Timing.jitter().to_u64())
                 if delay > c.max_wait_ms { fail e }
                 alpaca.transport.Timing.pause(delay)?
                 attempt += 1

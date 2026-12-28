@@ -10,6 +10,10 @@ on:
         options:
           - '5'
           - '15'
+      builds:
+        description: Include three isolated build trials per native SDK
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -58,6 +62,13 @@ jobs:
           python3 benchmarks/run.py --check --output-dir build/benchmark
           git diff --exit-code -- README.md benchmarks package.lock
           cat build/benchmark/RESULTS.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Measure native builds with disposable caches
+        if: inputs.builds
+        run: |
+          python3 benchmarks/build_times.py
+          python3 benchmarks/build_times.py --check
+          git diff --exit-code -- sdk examples benchmarks package.lock
+          cat build/benchmark/BUILDS.md >> "$GITHUB_STEP_SUMMARY"
       - name: Save validated measurements
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -65,5 +76,7 @@ jobs:
           path: |
             build/benchmark/results.json
             build/benchmark/RESULTS.md
+            build/benchmark/BUILDS.md
+            build/benchmark/builds.json
           if-no-files-found: error
           retention-days: 30

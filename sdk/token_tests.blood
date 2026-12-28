@@ -1,0 +1,21 @@
+namespace alpaca.auth
+
+test "token exchange uses form body, fails closed on trading, supports pre-signed assertions" {
+    provide { http.Client.Stub(.empty()), alpaca.transport.Offline } {
+        http.ClientStubCtrl.on_post("/v1/oauth2/token", 200,
+            r#"{"token_type":"Bearer","expires_in":899,"access_token":"synthetic"}"#)
+        let proof = Proof.Secret(std.Redacted.new("x&y"))
+        assert (try exchange(.Paper, "a+b", proof)) is .Err(.WrongEnvironment)
+        let token = exchange(.BrokerSandbox, "a+b", proof)?
+        assert token.fresh(100, 60)
+        assert !token.fresh(840, 60)
+        assert token.access.expose() == "synthetic"
+        let _ = exchange(.DataSandbox, "id", .Assertion(std.Redacted.new("mock.only")) )?
+        let calls = http.ClientStubCtrl.requests()
+        assert calls.len() == 2
+        assert calls[0].url == "https://authx.sandbox.alpaca.markets/v1/oauth2/token"
+        assert calls[0].headers.get("Authorization") is .None
+        assert calls[0].body is .Text(s) && s == "grant_type=client_credentials&client_id=a%2Bb&client_secret=x%26y"
+        assert calls[1].body is .Text(form) && form.ends_with("&client_assertion=mock.only")
+    }
+}

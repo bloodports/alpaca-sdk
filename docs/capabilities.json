@@ -1,0 +1,71 @@
+{
+  "operations": "coverage.json",
+  "sources": "upstream.json",
+  "status_meanings": {
+    "implemented": "A callable Blood path exists and is exercised offline.",
+    "partial": "See the listed scope or limitation.",
+    "unsupported": "The capability is intentionally unavailable or absent.",
+    "blocked": "The stated external condition prevents verification or use."
+  },
+  "live_tested": false,
+  "authentication": [
+    {"name":"APCA key pair","status":"implemented","tested":true,"families":["trading","market_data"],"layer":"alpaca.auth.Keys"},
+    {"name":"HTTP Basic","status":"implemented","tested":true,"families":["broker","market_data","trading"],"layer":"alpaca.auth.Basic"},
+    {"name":"Bearer and OAuth access tokens","status":"implemented","tested":true,"families":["trading","market_data","broker"],"layer":"alpaca.auth.Bearer"},
+    {"name":"client_secret_post","status":"implemented","tested":true,"path":"/v1/oauth2/token","method":"POST","families":["broker","market_data"],"function":"alpaca.auth.exchange"},
+    {"name":"private_key_jwt","status":"partial","tested":true,"scope":"Caller supplies a signed assertion. Signing, key storage and automatic refresh are not provided."},
+    {"name":"WebSocket auth message","status":"implemented","tested":true,"layer":"alpaca.streaming.Credentials","keys":["key ID","oauth","access_token"]},
+    {"name":"WebSocket upgrade-header authentication","status":"unsupported","tested":false,"scope":"Uses an immediate post-upgrade auth frame."}
+  ],
+  "websocket": {
+    "implementation":"alpaca.streaming.Session",
+    "data_hosts":["stream.data.alpaca.markets","stream.data.sandbox.alpaca.markets"],
+    "auth_timeout_seconds":10,
+    "feed_tests":"sdk/streaming/stream_tests.blood",
+    "profiles":[
+      {"name":"US equities","status":"implemented","tested":true,"feeds":["Iex","Sip","DelayedSip","Boats","Overnight","Test"],"paths":["/v2/iex","/v2/sip","/v2/delayed_sip","/v1beta1/boats","/v1beta1/overnight","/v2/test"],"encodings":["json","msgpack"],"channels":["trades","quotes","bars","dailyBars","updatedBars","statuses","lulds","imbalances"],"automatic":["corrections","cancelErrors"]},
+      {"name":"International equities","status":"implemented","tested":true,"feeds":["EuroCtp","Xetr","Xhkg","Xlon","Xsau"],"paths":["/v3/stocks/euroctp","/v3/stocks/xetr","/v3/stocks/xhkg","/v3/stocks/xlon","/v3/stocks/xsau"],"encodings":["json","msgpack"],"channels":["trades","quotes","bars","dailyBars","updatedBars"]},
+      {"name":"Crypto","status":"implemented","tested":true,"feeds":["CryptoUs","KrakenUs","KrakenEu"],"paths":["/v1beta3/crypto/us","/v1beta3/crypto/us-1","/v1beta3/crypto/eu-1"],"encodings":["json","msgpack"],"channels":["trades","quotes","bars","dailyBars","updatedBars","orderbooks"]},
+      {"name":"Options","status":"implemented","tested":true,"feeds":["Opra","Indicative"],"paths":["/v1beta1/opra","/v1beta1/indicative"],"encodings":["msgpack"],"channels":["trades","quotes"],"restriction":"No wildcard for quotes."},
+      {"name":"News","status":"implemented","tested":true,"feeds":["News"],"paths":["/v1beta1/news"],"encodings":["json","msgpack"],"channels":["news"]},
+      {"name":"Index","status":"implemented","tested":true,"feeds":["Indices"],"paths":["/v1beta1/indices"],"encodings":["json","msgpack"],"channels":["values","bars","dailyBars","updatedBars"]},
+      {"name":"Event contracts","status":"implemented","tested":true,"feeds":["Kalshi"],"paths":["/v1/event_contracts/kalshi"],"encodings":["json","msgpack"],"channels":["trades","quotes"],"sandbox":false},
+      {"name":"Trading updates","status":"implemented","tested":true,"feeds":["TradeUpdates"],"hosts":["paper-api.alpaca.markets","api.alpaca.markets"],"paths":["/stream"],"encodings":["json","msgpack"],"channels":["trade_updates"]}
+    ]
+  },
+  "sse": {
+    "status":"implemented","tested":true,"routes_filter":{"format":"Events"},"route_count":15,
+    "implementation":"alpaca.streaming.Events","cursor_keys":["since_ulid","since_id","Last-Event-Id"],
+    "scope":"Every operation has a request test. The shared parser, cancellation, failure and resume code use representative streams. Native network sessions are unverified."
+  },
+  "limits": {
+    "source":"about-market-data-api",
+    "market_data":{"basic":{"equity_symbols":30,"option_quotes":200,"historical_rpm":200,"restricted_latest_minutes":15},"algo_trader_plus":{"equity_symbols":"unlimited","option_quotes":1000,"historical_rpm":10000}},
+    "broker_market_data":{"Standard":[1000,5],"StandardPlus3000":[3000,5],"StandardPlus5000":[5000,5],"StandardPlus10000":[10000,10],"units":["rpm","connections"]},
+    "broker_rest":"Correspondent-specific. Sandbox and production have different quotas. See broker-api-rate-limits.",
+    "rate_headers":["X-RateLimit-Limit","X-RateLimit-Remaining","X-RateLimit-Reset","Retry-After"],
+    "individual_operation_bounds":"coverage.json limits and spec/*.json",
+    "order_client_id_max_characters":128,
+    "multi_leg_options":[2,4],
+    "note":"Plan and venue restrictions can change. The client does not assume an entitlement or enforce plan quotas locally."
+  },
+  "gaps":[
+    {"name":"Verified remote compatibility","status":"blocked","reason":"Account use and network transactions are excluded from this review. No credentials were used."},
+    {"name":"Production assurance","status":"blocked","reason":"Blood 0.0.25 TLS and cryptography are pre-alpha and unaudited."},
+    {"name":"Automatic document download after 301","status":"unsupported","reason":"Signed cross-origin URLs require an independent retrieval policy. Location is available in the response headers."},
+    {"name":"Lossless semantic reconstruction of upstream binary float prices","status":"unsupported","reason":"MessagePack floating inputs have already been rounded by their producer. Raw frame bytes can be retained by the caller."},
+    {"name":"Durable or exactly-once event replay","status":"unsupported","reason":"Dedupe is bounded and in memory. Consumers must persist their own checkpoints."},
+    {"name":"Complete semantic order and schema validation","status":"partial","reason":"Required request members, path segments, numeric query bounds and selected economic constraints are checked. Wire records are permissive for optional or changing data."},
+    {"name":"Every response variant as a distinct Blood type","status":"partial","reason":"Some recursive, oneOf, inline, unstructured and heterogeneous properties use std.json.Value."},
+    {"name":"Linux arm64 and macOS arm64","status":"blocked","reason":"Manual CI targets only. The review environment is Linux x86-64."}
+  ],
+  "discrepancies":[
+    "Two Broker GET templates omit account_id in the parameter table. The builders infer it from the path.",
+    "Corporate-action SSE uses the stream.data host rather than the default market-data REST host.",
+    "Broker v1 event IDs are legacy. Prefer event_ulid for since_ulid when present.",
+    "Activity arrays page by the last activity ID. ACATS uses page_token_next. Most envelope APIs use next_page_token.",
+    "Broker JIT reports default to inline CSV/PDF. JSON contains an indirect URL only in download_url mode.",
+    "The documentation describes bearer tokens and client credentials in addition to the older OpenAPI security schemes.",
+    "Trade updates may be binary JSON on paper. OPRA and indicative options require MessagePack."
+  ]
+}

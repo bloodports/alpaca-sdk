@@ -24,5 +24,107 @@
       "sha256": "2df1fa22b39699a51b8d4b8b32603a19d26ca28618a152c5cdb966eb57f77140",
       "version": "2.0.1"
     }
+  },
+  "guides": {
+    "about-market-data-api": {
+      "url": "https://docs.alpaca.markets/us/docs/about-market-data-api.md",
+      "sha256": "c0e8772cd0b5c8b2f162f77ba69547dbe72b8955de3745b9a01f95207684387d",
+      "updated": "2026-11-24T17:47:54.000Z"
+    },
+    "activity-sse": {
+      "url": "https://docs.alpaca.markets/us/docs/activity-sse.md",
+      "sha256": "38820c968acf0be8459843ec8a36eb130321dbb6f8c3f997fe584667a43e953e",
+      "updated": "2026-12-14T17:27:41.000Z"
+    },
+    "alpaca-api-platform": {
+      "url": "https://docs.alpaca.markets/us/docs/alpaca-api-platform.md",
+      "sha256": "0870ba839d17fc2d36114cf0bd8e4b9a28ba6cfb4e8ebc195797b0523521e55c",
+      "updated": "2026-11-24T17:25:49.000Z"
+    },
+    "authentication": {
+      "url": "https://docs.alpaca.markets/us/docs/authentication.md",
+      "sha256": "0f9ea82fb020ac6041becdcd18c1cebb86f00709e27693871dca8c36eebb3901",
+      "updated": "2026-11-24T17:27:08.000Z"
+    },
+    "broker-api-rate-limits": {
+      "url": "https://docs.alpaca.markets/us/docs/broker-api-rate-limits.md",
+      "sha256": "3e7170cbfeaa568c1333f19395b3b8f976a9c71f25530afb1b343ddaa65c156b",
+      "updated": "2026-11-24T21:47:30.000Z"
+    },
+    "crypto-orders": {
+      "url": "https://docs.alpaca.markets/us/docs/crypto-orders.md",
+      "sha256": "cc7fd96044ce9b3863a17f58e9becf9cde1369d2724386da5deb1f9cea8e6f89",
+      "updated": "2026-11-24T17:34:10.000Z"
+    },
+    "market-data-faq": {
+      "url": "https://docs.alpaca.markets/us/docs/market-data-faq.md",
+      "sha256": "b6d9225409d2211b60cfeed72e8716fc1e05f2d7593ffed6dc120a0b5ebaef13",
+      "updated": "2026-09-21T05:18:36.000Z"
+    },
+    "options-orders": {
+      "url": "https://docs.alpaca.markets/us/docs/options-orders.md",
+      "sha256": "e619aa7667a3e67adfd200d9dfc09f283f8cb1e2e38649cf7454630a4227c0ab",
+      "updated": "2025-09-24T23:31:25.000Z"
+    },
+    "orders-at-alpaca": {
+      "url": "https://docs.alpaca.markets/us/docs/orders-at-alpaca.md",
+      "sha256": "de43eafae48e0130b509f9d12a5294d1aa70d977e1e1bac75970ae09872dbcfe",
+      "updated": "2026-11-24T17:15:49.000Z"
+    },
+    "real-time-crypto-pricing-data": {
+      "url": "https://docs.alpaca.markets/us/docs/real-time-crypto-pricing-data.md",
+      "sha256": "47ac49c3e9cd329ec090b6c52e283e9008b5e4b27410bf093184f84f5e3f7df4",
+      "updated": "2026-11-24T17:42:34.000Z"
+    },
+    "real-time-event-contract-data": {
+      "url": "https://docs.alpaca.markets/us/docs/real-time-event-contract-data.md",
+      "sha256": "5d0b9bb8fe6178f89367dad865d864719f6b7a249ac192763970d70b0fc86e63",
+      "updated": "2026-12-17T13:04:52.000Z"
+    },
+    "real-time-index-data": {
+      "url": "https://docs.alpaca.markets/us/docs/real-time-index-data.md",
+      "sha256": "b528c9802c8bb5826d183104a893c0efb269d8e26dd8f62178d02ecf8996a0d3",
+      "updated": "2026-12-17T09:08:52.000Z"
+    },
+    "real-time-option-data": {
+      "url": "https://docs.alpaca.markets/us/docs/real-time-option-data.md",
+      "sha256": "29ec5efd99247ba07b6b92f66c60bbedebc93a62c2264dd9a704bf0de5433f55",
+      "updated": "2026-11-24T17:44:08.000Z"
+    },
+    "real-time-stock-data-v3": {
+      "url": "https://docs.alpaca.markets/us/docs/real-time-stock-data-v3.md",
+      "sha256": "961d801e203c1a00ad2139d17646d87ebae6d586d34407d925be044ff395d709",
+      "updated": "2026-11-24T17:41:25.000Z"
+    },
+    "real-time-stock-pricing-data": {
+      "url": "https://docs.alpaca.markets/us/docs/real-time-stock-pricing-data.md",
+      "sha256": "486f43c54a87aaf26b5e57ef61b0805e12dd0a76d04eca36b842d35764d1f6dc",
+      "updated": "2026-11-24T17:40:46.000Z"
+    },
+    "sdks-and-tools": {
+      "url": "https://docs.alpaca.markets/us/docs/sdks-and-tools.md",
+      "sha256": "f39316145dee38a22d9f05797a161904d9581edbe3892b94259b50a7d772fbd2",
+      "updated": "2026-11-24T17:27:47.000Z"
+    },
+    "sse-events": {
+      "url": "https://docs.alpaca.markets/us/docs/sse-events.md",
+      "sha256": "c9fad7358cf822e87ee32a0e162a10d47d73fc7bbfb1e4704606a9bd5fc00d2e",
+      "updated": "2026-11-24T21:48:08.000Z"
+    },
+    "streaming-market-data": {
+      "url": "https://docs.alpaca.markets/us/docs/streaming-market-data.md",
+      "sha256": "a0d29acf6189bfc89d0d02625acc93f4063b17b79dc151d7b163ece4163a3d0f",
+      "updated": "2026-11-24T17:39:19.000Z"
+    },
+    "streaming-real-time-news": {
+      "url": "https://docs.alpaca.markets/us/docs/streaming-real-time-news.md",
+      "sha256": "9603c698e4b5a3bae547915cf7b333dd1491854fe6bf9bb0fe830e4395b3c007",
+      "updated": "2026-11-27T19:39:07.000Z"
+    },
+    "websocket-streaming": {
+      "url": "https://docs.alpaca.markets/us/docs/websocket-streaming.md",
+      "sha256": "1a3e43160b20e7137a98796dd9921659991e038390b1262d83decddc991da2eb",
+      "updated": "2025-09-24T23:23:44.000Z"
+    }
   }
 }

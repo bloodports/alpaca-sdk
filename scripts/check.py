@@ -12,11 +12,12 @@ with tempfile.TemporaryDirectory() as scratch:
     (out / "scripts").mkdir()
     (out / "sdk").mkdir()
     (out / "docs").mkdir()
+    shutil.copy(root / "docs/capabilities.json", out / "docs")
     shutil.copytree(root / "spec", out / "spec")
     shutil.copy(root / "scripts/generate.py", out / "scripts")
     subprocess.run([sys.executable, str(out / "scripts/generate.py")], check=True)
     for folder in (root, out):
-        for path in list((folder / "sdk/generated").glob("*.blood")) + [folder / "docs/coverage.json"]:
+        for path in list((folder / "sdk/generated").glob("*.blood")) + [folder / "docs/coverage.json", folder / "docs/operations.md"]:
             rel = path.relative_to(folder)
             if (root / rel).read_bytes() != (out / rel).read_bytes():
                 sys.exit(f"Stale generated file {rel}. Run python3 scripts/generate.py")

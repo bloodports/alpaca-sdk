@@ -296,3 +296,47 @@ if __name__ == "__main__":
         (OUT / f"{api}.blood").write_text("\n\n".join(code) + "\n")
         (OUT / f"{api}_tests.blood").write_text("\n\n".join(cases) + "\n")
     (ROOT / "docs/coverage.json").write_text(json.dumps(rows, indent=2) + "\n")
+
+    capabilities = json.loads((ROOT / "docs/capabilities.json").read_text())
+    checks = [HEADER + "namespace alpaca.contracts"]
+    for profile in capabilities["websocket"]["profiles"]:
+        for feed, route in zip(profile["feeds"], profile["paths"], strict=True):
+            checks.append(f'test "WebSocket {feed} route and subscription set" {{')
+            checks.append(f"    let feed = alpaca.streaming.Feed.{feed}")
+            if feed == "TradeUpdates":
+                checks.append('    assert feed.url(.Paper)? == "wss://paper-api.alpaca.markets/stream"')
+                checks.append('    assert feed.url(.Live)? == "wss://api.alpaca.markets/stream"')
+            else:
+                checks.append(f'    assert feed.url(.Data)? == "wss://stream.data.alpaca.markets{route}"')
+                if profile.get("sandbox", True):
+                    checks.append(f'    assert feed.url(.DataSandbox)? == "wss://stream.data.sandbox.alpaca.markets{route}"')
+                else:
+                    checks.append('    assert (try feed.url(.DataSandbox)) is .Err(.WrongEnvironment)')
+            for codec in profile["encodings"]:
+                encoding = "Json" if codec == "json" else "MessagePack"
+                var = "s_" + codec
+                checks.append(f"    let {var} = alpaca.streaming.Session.new(feed, .{encoding}, 8)?")
+                checks.append(f"    assert {var}.encoding() == .{encoding}")
+                for channel in profile["channels"]:
+                    if channel == "trade_updates":
+                        checks.append(f"    let _ = {var}.listen(true)?")
+                    else:
+                        checks.append(f'    let _ = {var}.change(.{title(channel)}, ["SYN"], true)?')
+            checks.append("}\n")
+    (OUT / "feeds_tests.blood").write_text("\n".join(checks))
+
+    index = ["# Operation index", "", "Generated from the [wire inventory](coverage.json). "
+             "Each name links to its Blood builder. Use the namespace above its table. "
+             "See [coverage notes](COVERAGE.md) for test scope, authentication and exceptions."]
+    for family in ("trading", "market_data", "broker"):
+        source = (OUT / f"{family}.blood").read_text().splitlines()
+        lines = {line.split()[2]: i for i, line in enumerate(source, 1) if line.startswith("pub struct ")}
+        index += ["", f"## `alpaca.{family}.wire`", "", "| Method | Route | Builder | Response | Pager |",
+                  "|---|---|---|---|---|"]
+        for row in rows:
+            if row["api"] != family:
+                continue
+            name = row["builder"].split(".")[-1]
+            link = f"[`{name}`](../sdk/generated/{family}.blood#L{lines[name]})"
+            index.append(f"| {row['method']} | `{row['path']}` | {link} | {row['format']} | {row['automatic_pagination']} |")
+    (ROOT / "docs/operations.md").write_text("\n".join(index) + "\n")

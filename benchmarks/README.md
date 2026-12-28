@@ -120,6 +120,23 @@ Rust uses [apca 0.31.0](https://docs.rs/apca/0.31.0/), a [community SDK](https:/
 
 SDKs do different amounts of validation, allocation, date conversion and numerical coercion. Python and JavaScript use their SDKs' normal numeric paths here. The fixtures intentionally use ordinary values for cross-language agreement. Separate Blood tests cover exact numbers and IDs above JavaScript's safe integer limit. These comparisons do not establish general SDK parity.
 
+## Rust CPU target check
+
+The Blacksmith graphics retain each toolchain’s defaults. [Blood 0.0.26 targets x86-64-v3](https://github.com/anomalyco/blood/blob/v0.0.26/docs/blood-defaults.md#cpu) on Linux x86-64, including AVX2. Rust 1.94.0 uses the x86-64 baseline with SSE2. Libraries can select faster instructions at runtime.
+
+In a **separate local experiment** on one logical AMD EPYC 9V74 CPU, we rebuilt the same Rust runner and its crates with `-C target-cpu=x86-64-v3`. Ten pairs of processes alternated which build ran first. Each process used five warm-up and 25 timed batches per workload. Each percentage compares throughput within a pair using the two median batch times. Positive values favor v3.
+
+| Rust workload | Median change | Pair range |
+|---|---:|---:|
+| JSON bars | −2.5% | −16.7% to +41.8% |
+| Order encoding | −11.2% | −61.3% to +38.7% |
+| Paginated bars | +2.7% | −2.2% to +25.7% |
+| MessagePack trades | −12.3% | −37.3% to +38.9% |
+
+Every workload showed both gains and losses. This noisy sample cannot establish a consistent benefit from changing the Rust target. The v3 profile also enables instructions beyond AVX2. These local samples stay separate from the hosted rankings.
+
+[Raw pairs](rust-cpu.json) · [Runner](rust_cpu.py). After running the setup and fixture generation above on an x86-64-v3 Linux host, run `python3 benchmarks/rust_cpu.py`. It writes `build/rust-cpu.json` and prints the median and range for each workload.
+
 ## Check the archived reports and regenerate the graphics
 
 Run these checks at the documentation revision that recorded the samples. They need no network access. The regular CI check covers the standard runtime report.
@@ -128,6 +145,7 @@ Run these checks at the documentation revision that recorded the samples. They n
 python3 benchmarks/run.py --check
 python3 benchmarks/run.py --check --output-dir benchmarks/extended
 python3 benchmarks/build_times.py --check --output-dir benchmarks
+python3 benchmarks/rust_cpu.py --check --output benchmarks/rust-cpu.json
 ```
 
 [The chart generator](cards.py) uses the extended runtime report and the three-trial build report. It reads raw samples and checks the displayed measures against the corresponding report rows. With Inkscape 1.4, Python fontTools 4.61.1 and IBM Plex Mono 2.3 installed, point it to the folder containing `IBMPlexMono-Regular.ttf` and `IBMPlexMono-SemiBold.ttf`.

@@ -87,10 +87,10 @@ The [offline benchmark](benchmarks/README.md) compares Blood to pinned official 
 <!-- benchmark-table -->
 | Workload | Blood | alpaca-py | TypeScript | Go |
 |---|---:|---:|---:|---:|
-| JSON bars/s | 1,370,223 | 236,697 | 1,451,779 | 465,194 |
-| Orders serialized/s | 3,779,156 | 72,293 | 2,036,498 | 611,507 |
-| Paginated bars/s | 1,287,145 | 226,893 | 1,405,676 | 484,188 |
-| MessagePack trades/s | 786,493 | 190,200 | 415,519 | 2,385,756 |
+| JSON bars/s | 1,433,091 | 199,475 | 1,662,784 | 525,554 |
+| Orders serialized/s | 3,736,081 | 66,617 | 2,054,839 | 669,292 |
+| Paginated bars/s | 1,255,199 | 194,509 | 1,526,351 | 485,688 |
+| MessagePack trades/s | 717,802 | 178,587 | 458,714 | 2,052,117 |
 <!-- /benchmark-table -->
 
 These runners differ in validation, representations and allocation. Network conditions and order execution are outside the measurement. [Batch p50/p95, startup and memory](benchmarks/RESULTS.md) · [Raw samples](benchmarks/results.json)

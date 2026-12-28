@@ -9,27 +9,69 @@
 
 A native [Blood](https://github.com/anomalyco/blood) SDK for Alpaca Trading, Market Data and Broker. Build requests locally, use typed wire records, page through historical data and consume WebSocket or SSE events. The SDK has no foreign-language runtime dependency.
 
-**Experimental · private · unreleased.** Blood 0.0.26 is pre-alpha. Its TLS and cryptography are unaudited. This package has been tested offline only. Do not use it in production or with real funds. This independent [bloodports](https://bloodports.org) project has no affiliation with or endorsement from Alpaca or the Blood language project.
+**Experimental · SDK 0.1.0 · Blood 0.0.26** · [Release notes](docs/releases/v0.1.0.md)
+
+Use the SDK for offline development and evaluation. Blood is pre-alpha and its TLS and cryptography are unaudited. Testing uses synthetic data only. **Do not use this SDK in production, with real funds or with sensitive customer data.**
+
+This independent [bloodports](https://bloodports.org) project has no affiliation with or endorsement from Alpaca or the Blood language project.
 
 [Operation index](docs/operations.md) · [Coverage and limitations](docs/COVERAGE.md) · [Examples](examples/) · [Benchmarks](benchmarks/README.md) · [Security](SECURITY.md) · [Artwork](assets/README.md)
 
 ## Install
 
-Use a local checkout while the project is private. The review branch is not published to a registry. You need Clang 16 or later, Git, curl and the pinned compiler. Python 3.11+ is used for maintenance and CI only.
+Use Blood **0.0.26**, Clang 16 or later, Git and curl. The installer verifies the official compiler archive on Linux x86-64 (AVX2), Linux arm64 and macOS arm64. Python 3.11+ is needed only for maintenance and CI.
+
+### Try the offline demo
+
+For the development branch, clone [bloodports/alpaca-sdk](https://github.com/bloodports/alpaca-sdk) and run the setup commands from the repository root. The [0.1.0 installation guide](docs/releases/v0.1.0.md#start-offline) covers the tagged version.
 
 ```sh
-# From this checkout, install the official checksum-pinned compiler and std-store.
+git clone https://github.com/bloodports/alpaca-sdk.git
+cd alpaca-sdk
 scripts/install-blood
 export PATH="$HOME/.local/blood-0.0.26:$PATH"
 blood pkg fetch
 blood run demo.main --frozen
 ```
 
-For a separate app, run `scripts/new-consumer "$HOME/my-alpaca-app"` from this checkout. It creates a **new** directory containing the SDK, the example app, the pinned workspace and lockfile, and notices. In that directory run `blood run demo.main --frozen`. Replace the files under `app/` with your own. For an existing workspace, copy `sdk/` as a member and merge the dependency and transitive grants shown in [the example manifest](examples/package.blood) and [workspace](workspace.blood). Keep the package at Blood 0.0.26 and lock dependencies before building.
+Installation downloads the compiler and the locked packages. The demo itself runs offline and prints `Verified synthetic market data, request builders and stream replay.`
+
+### Use the SDK in your application
+
+From a checkout, run `scripts/new-consumer "$HOME/my-alpaca-app"` to create a new directory with the SDK, example app, workspace, lockfile and notices. Run `blood run demo.main --frozen` there. Replace `app/main.blood` with the example below to try a single lookup.
+
+To pin the SDK once the `v0.1.0` tag is available, save this standalone `package.blood` in a new directory. Blood fetches the `alpaca` package from the repository’s `sdk` directory. The demo also declares `http` directly because it uses the HTTP stub.
+
+```blood
+Package {
+    name: "demo"
+    toolchain: "0.0.26"
+    deps: [
+        Dep {
+            name: "alpaca"
+            source: .Git {
+                url: "https://github.com/bloodports/alpaca-sdk.git"
+                tag: "v0.1.0"
+                path: "sdk"
+            }
+            caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler]
+        }
+        Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+    ]
+    grants: [
+        Grant { via: ["alpaca", "http.tls"], caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+        Grant { via: ["http", "schedule"], caps: [.Clock] }
+        Grant { via: ["http", "tls"], caps: [.Fs] }
+        Grant { via: ["http", "tls.io"], caps: [.Fs, .Net] }
+    ]
+}
+```
+
+In an existing workspace, put the toolchain pin and grants in `workspace.blood`. Merge grants by target. See the [Blood package guide](https://github.com/anomalyco/blood/blob/v0.0.26/docs/guide/packages.md).
 
 ### First trade lookup, entirely offline
 
-Use this as `app/main.blood`. The stub answers locally. No credentials, account or open market are needed.
+Save this as `main.blood` next to the standalone manifest. The stub supplies one synthetic trade with a 64-bit ID and a price with trailing zeros.
 
 ```blood
 namespace demo
@@ -43,6 +85,14 @@ pub fn main() fails { alpaca.core.Error } {
         assert trade.p is .Some(price) && price.text == "123.4500"
     }
 }
+```
+
+For the standalone Git dependency, run the following from the new directory. Commit the resulting `package.lock` to pin the resolved revisions. The program finishes silently when both assertions pass.
+
+```sh
+blood pkg lock
+blood pkg fetch
+blood run demo.main --frozen
 ```
 
 Blood resolves public definitions by namespace. The numeric price stays a JSON number with its original digits. Monetary strings, fractional quantities, 64-bit trade IDs, nanosecond timestamps and opaque tokens need no conversion to binary floating point.
@@ -83,6 +133,8 @@ With your own socket driver, call `Session.receive_stocks(bytes)?` and send any 
 Use `Credentials` for a WebSocket login frame. Market Data also accepts `UpgradeHeaders` with an HTTP credential provider. It sends authentication only in the opening handshake. Use `Replay` or `Chunks` for fixtures. The experimental `NativeSocket` and `NativeEvents` layers use Blood's WebSocket and HTTP streaming transports. For SSE, call the builder’s `events()?` and use its `decode_event(item)?` inside a sink. `Events.checkpoint()` reports the last cursor after successful delivery. Bounded time queries preserve both endpoints on reconnect. Reconnects cannot guarantee complete history or exactly-once delivery. See [protocol examples and tests](sdk/streaming/stream_tests.blood) and [native wiring](sdk/streaming/adapters_tests.blood).
 
 ## Verify
+
+Run these checks from the SDK checkout after fetching its dependencies.
 
 ```sh
 scripts/ci

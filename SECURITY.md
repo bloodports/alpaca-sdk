@@ -1,10 +1,10 @@
 # Security and trading safety
 
-This is an experimental, unreleased SDK. Blood 0.0.26's TLS and cryptography are **pre-alpha and unaudited**. Do not rely on this stack for production, real money, or sensitive customer documents. A passing mock test does not demonstrate server compatibility or transport security.
+The 0.1.x SDK is experimental. Blood 0.0.26's TLS and cryptography are **pre-alpha and unaudited**. Do not rely on this stack for production, real money, or sensitive customer documents. A passing mock test does not demonstrate server compatibility or transport security.
 
 ## Reporting
 
-Contact the repository owner privately through GitHub private vulnerability reporting if enabled, or a private channel agreed with the maintainer. Avoid public issues for suspected vulnerabilities. Include a minimal synthetic reproducer, compiler version and commit. Remove all credentials, account identifiers, customer data, signed URLs, raw headers and trading records.
+Use **Security → Report a vulnerability** on GitHub when available. Otherwise ask a maintainer for a confidential contact channel without posting details of the vulnerability. Keep technical details out of public issues, pull requests and workflow logs. Include a minimal synthetic reproducer, compiler version and commit. Remove all credentials, account identifiers, customer data, signed URLs, raw headers and trading records.
 
 ## Boundaries
 

@@ -1,6 +1,8 @@
 # Contributing
 
-This repository is private and unreleased. Keep work local unless the owner requests publication. Do not copy upstream source, snapshots of real account responses, credentials or proprietary datasets into the tree.
+Contributions are welcome through pull requests. For a protocol change, link the relevant Alpaca documentation and add a failing offline example or test. For a suspected vulnerability, follow the [security policy](SECURITY.md).
+
+Use synthetic data. Keep upstream checkouts, real account responses, credentials and proprietary datasets out of the repository. Use a GitHub noreply address for commits if you want to keep your email address out of Git history.
 
 ## Local workflow
 

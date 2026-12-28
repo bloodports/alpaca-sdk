@@ -52,7 +52,8 @@ def prepare(lang, refs, work, cache, env):
         overlay = work / "overlay.json"
         overlay.write_text(json.dumps({"Replace": {
             str(module / "marketdata/stream/bench_bridge.go"): str(ROOT / "benchmarks/go/bridge.go")}}))
-        env.update(GOCACHE=str(cache / "go"), GOTOOLCHAIN="local", GOPROXY="off")
+        env.update(GOCACHE=str(cache / "go"), GOTOOLCHAIN="local", GOPROXY="off",
+                   GOENV="off", GOCACHEPROG="", GOFLAGS="")
         cmd = [str(refs / "go/bin/go"), "build", "-mod=readonly", f"-overlay={overlay}", "-o", str(exe), str(main)]
         return cmd, module, main, exe
     shutil.copytree("benchmarks/rust", work, dirs_exist_ok=True, ignore=shutil.ignore_patterns("target"))
@@ -86,10 +87,24 @@ def trial(lang, refs, trial_id):
         for stage in ("clean", "unchanged", "edit"):
             if stage == "edit":
                 source.write_text(original.replace('"bench"', '"bench-edited"'))
+            # A hosted runner can inject a shared Go build cache. Force compilation
+            # on the clean step only, then use the same local cache for both rebuilds.
+            clean_go = lang == "Go" and stage == "clean"
+            command = [*cmd[:2], "-a", *cmd[2:]] if clean_go else cmd
             start = time.perf_counter_ns()
-            subprocess.run(cmd, cwd=cwd, env=env, check=True, stdout=subprocess.DEVNULL)
+            subprocess.run(command, cwd=cwd, env=env, check=True, stdout=subprocess.DEVNULL)
             result[stage + "_ns"] = time.perf_counter_ns() - start
             verify(exe, "bench-edited" if stage == "edit" else "bench")
+            if clean_go:
+                archives = 0
+                for path in (cache / "go").glob("*/*-d"):
+                    if not path.is_file():
+                        continue
+                    with path.open("rb") as f:
+                        archives += f.read(8) == b"!<arch>\n"
+                # The pinned Go runner compiles over 200 packages including the standard library.
+                assert archives >= 100, "Go dependencies missing from the isolated cache"
+                result["local_go_archives"] = archives
             result[stage + "_disk_bytes"] = int(call("du", "-s", "-B1", cache).split()[0])
         result["executable_bytes"] = exe.stat().st_size
         print(result, flush=True)
@@ -118,13 +133,15 @@ def report(data):
     assert trials in (1, 3) and len(data["runs"]) == trials * len(LANGS)
     host = data["host"]
     lines = ["# Native development builds", "",
-             f'{trials} isolated builds per SDK on {len(host["logical_cpus"])} logical CPUs ({host["cpu"]}). '
+             f'Each SDK ran {trials} time{"s" if trials != 1 else ""} on {len(host["logical_cpus"])} logical CPUs ({host["cpu"]}). '
              "Medians include compiler and linker startup. Dependencies were already downloaded.", "",
              "| SDK | Clean (s) | Unchanged (s) | Edit (s) | Cache + output (MiB) | Binary (MiB) |",
              "|---|---:|---:|---:|---:|---:|"]
     for lang in LANGS:
         rows = [r for r in data["runs"] if r["sdk"] == lang]
         assert sorted(r["trial"] for r in rows) == list(range(1, trials + 1))
+        if lang == "Go":
+            assert all(r["local_go_archives"] >= 100 for r in rows)
         values = []
         for field in ("clean_ns", "unchanged_ns", "edit_ns", "edit_disk_bytes", "executable_bytes"):
             nums = [r[field] for r in rows]
@@ -135,6 +152,7 @@ def report(data):
     lines += ["", "Each trial builds the SDK benchmark consumer from an empty compiler cache, "
               "rebuilds it unchanged, then changes a client order ID literal and rebuilds. "
               "All three outputs are executed and checked offline. Disk usage includes the final executable. "
+              "The clean Go step uses `-a` and verifies locally compiled package archives. "
               "Profiles differ across toolchains. Python and TypeScript use runtime scripts.", "",
               " · ".join(host[k] for k in ("blood", "clang", "go", "rustc")), ""]
     return "\n".join(lines)

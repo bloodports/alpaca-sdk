@@ -7,7 +7,7 @@ priv layer HandshakeError(status: u16, retry_after: str): EventSource needs { al
         reply.headers.set("Retry-After", retry_after) catch { _ => fail .Invalid }
         reply.headers.set("X-RateLimit-Reset", "109") catch { _ => fail .Invalid }
         reply.headers.set("X-Request-ID", "mock-request") catch { _ => fail .Invalid }
-        events.reject(move reply)?
+        let _ = events.opened(move reply)?
     }
 }
 
@@ -63,5 +63,19 @@ test "a timeout inside consumer code does not reconnect or checkpoint either str
         let session = Session.new(.Sip, .Json, 4)?
         assert (try session.run(alpaca.Client.data())) is .Err(.Timeout)
         assert session.phase() == .Offline
+    }
+}
+
+test "SSE opening requires the stream media type and accepts an intentional 204 stop" {
+    provide { alpaca.transport.Offline } {
+        let events = alpaca.broker.wire.SubscribeToAccountStatusSse {}.events()?
+        let reply = http.ClientResponse { status: 200 }
+        assert (try events.opened(reply.clone())) is .Err(.Malformed)
+        reply.headers.set("Content-Type", "text/html")?
+        assert (try events.opened(reply.clone())) is .Err(.Malformed)
+        reply.headers.set("Content-Type", "Text/Event-Stream; charset=utf-8")?
+        assert events.opened(move reply)?
+        assert !events.opened(http.ClientResponse { status: 204 })?
+        assert (try events.resume()) is .Err(.Cancelled)
     }
 }

@@ -167,12 +167,22 @@ priv fn read_error(e: http.ClientError) -> alpaca.core.Error {
     }
 }
 
-/// Report an unsuccessful stream handshake from an EventSource. Only retain
-/// a delay for transient statuses, never the headers or body of the failure.
-pub fn Events.reject(mut s: Events, move reply: http.ClientResponse)
+/// Check the HTTP handshake before reading any data. Return false for an
+/// intentional 204 stop. Retain only a delay when an opening request fails.
+pub fn Events.opened(mut s: Events, move reply: http.ClientResponse) -> bool
     needs { alpaca.transport.Timing } fails { alpaca.core.Error } {
-    if reply.is_ok() { fail .Invalid }
     s.retry_hint = .None
+    if reply.status == 204 {
+        s.stopped = true
+        return false
+    }
+    if reply.is_ok() {
+        let .Some(media) = reply.headers.get("Content-Type") else { fail .Malformed }
+        if media.is_empty() || !std.text.eq_ignore_ascii_case(media.split(";")[0].trim(), "text/event-stream") {
+            fail .Malformed
+        }
+        return true
+    }
     if alpaca.transport.retryable(reply.status) {
         s.retry_hint = alpaca.transport.delay(reply, alpaca.transport.Timing.epoch(), 0, std.u64.MAX)
     }
@@ -190,9 +200,7 @@ pub layer NativeEvents: EventSource needs {
             let token = std.tasks.scope_token()
             let stream = http.HttpStream.open_with_cancel(req, http.StreamConfig {}, token) catch { e => fail read_error(e) }
             defer http.HttpStream.close(move stream)
-            if !stream.is_ok() {
-                return events.reject(http.ClientResponse { status: stream.status(), headers: stream.headers() })?
-            }
+            if !events.opened(http.ClientResponse { status: stream.status(), headers: stream.headers() })? { return }
             loop {
                 if Sink.stopped() { fail .Cancelled }
                 let raw = stream.next_sse_with_cancel(mut events.parser, token) catch { e => fail read_error(e) }

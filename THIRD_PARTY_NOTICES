@@ -1,11 +1,23 @@
-This independent project is not affiliated with or endorsed by Alpaca.
+This independent project has no affiliation with or endorsement from Alpaca
+or the Blood language project.
 
 The Trading, Market Data and Broker service names, wire identifiers and schema
 facts come from Alpaca's published documentation and OpenAPI descriptions at
 https://docs.alpaca.markets/. The extracted spec/ files retain structured wire
 facts for interoperability. They omit documentation prose and payload examples.
-Alpaca names and marks remain the property of their respective owners. The
-original artwork in assets/ is independent.
+Alpaca names and marks remain the property of their respective owners.
+
+The warrior alpaca emblem and project lettering were drawn for this SDK.
+The original bloodports lockups in assets/ecosystem-dark.svg and
+assets/ecosystem-light.svg come from the supplied bloodports design kit.
+The campaign illustration was generated with OpenAI image generation
+using the finished emblem as the geometric reference.
+
+The secondary label and supporting type use outlines from IBM Plex Mono.
+Copyright © 2017 IBM Corp. with Reserved Font Name "Plex". IBM Plex Mono
+is licensed under the SIL Open Font License 1.1. No font files ship here.
+The license is in assets/credits/IBM-Plex-Mono-OFL.txt and at
+https://github.com/IBM/plex/blob/master/LICENSE.txt
 
 The following official projects were consulted for behavior, architecture or
 offline comparisons. Each repository's LICENSE was checked at the revision in
@@ -19,7 +31,7 @@ https://www.apache.org/licenses/LICENSE-2.0
   https://github.com/alpacahq/alpaca-trade-api-csharp
 
 Reference code and fixtures are not vendored. The comparison harness uses
-separate local installations. The tests, artwork and synthetic inputs in this
+separate local installations. The tests and synthetic inputs in this
 checkout were authored for this project. The MIT-licensed project
 https://github.com/tholu/polymarket-blood-sdk was consulted for package,
 service and CI conventions only. Copyright (c) 2026 polymarket-blood-sdk

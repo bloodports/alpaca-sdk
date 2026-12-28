@@ -1,12 +1,17 @@
-<p align="center"><img src="assets/alpaca.svg" width="144" height="144" alt="Ivory alpaca with a crimson drop in its fleece"></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/header-dark.svg">
+    <img src="./assets/header-light.svg" width="400" alt="alpaca sdk">
+  </picture>
+</p>
 
 # Alpaca for Blood
 
 A native [Blood](https://github.com/anomalyco/blood) SDK for Alpaca Trading, Market Data and Broker. Build requests locally, use typed wire records, page through historical data and consume WebSocket or SSE events. The SDK has no foreign-language runtime dependency.
 
-**Experimental · private · unreleased.** Blood 0.0.25 is pre-alpha. Its TLS and cryptography are unaudited. This package has been tested offline only. Do not use it in production or with real funds. This is an independent project, unaffiliated with and not endorsed by Alpaca.
+**Experimental · private · unreleased.** Blood 0.0.25 is pre-alpha. Its TLS and cryptography are unaudited. This package has been tested offline only. Do not use it in production or with real funds. This independent [bloodports](https://bloodports.org) project has no affiliation with or endorsement from Alpaca or the Blood language project.
 
-[Operation index](docs/operations.md) · [Coverage and limitations](docs/COVERAGE.md) · [Examples](examples/) · [Benchmarks](benchmarks/README.md) · [Security](SECURITY.md)
+[Operation index](docs/operations.md) · [Coverage and limitations](docs/COVERAGE.md) · [Examples](examples/) · [Benchmarks](benchmarks/README.md) · [Security](SECURITY.md) · [Artwork](assets/README.md)
 
 ## Install
 
@@ -101,4 +106,4 @@ These runners differ in validation, representations and allocation. Network cond
 
 [MIT](LICENSE) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Third-party notices](THIRD_PARTY_NOTICES)
 
-The official OpenAPI documents and current [Alpaca documentation](https://docs.alpaca.markets/) govern wire behavior. [alpaca-py](https://github.com/alpacahq/alpaca-py) was the primary behavioral reference. The official TypeScript, Go, Java and C# clients informed client design, transport, generated APIs and gap checks. Original [SVG artwork](assets/alpaca.svg) and [PNG](assets/alpaca.png) are included.
+The official OpenAPI documents and current [Alpaca documentation](https://docs.alpaca.markets/) govern wire behavior. [alpaca-py](https://github.com/alpacahq/alpaca-py) was the primary behavioral reference. The official TypeScript, Go, Java and C# clients informed client design, transport, generated APIs and gap checks. The [artwork guide](assets/README.md) includes the warrior emblem, logos for both themes, [social preview](assets/social-preview.png) and [square graphic](assets/campaign/alpaca-sdk-1080x1080.png).

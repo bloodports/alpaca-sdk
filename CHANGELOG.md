@@ -7,4 +7,5 @@
 * Add typed bar pagination across six market products, common Trading and Market Data lookups and account-scoped Broker operations.
 * Add local builders for order lifecycles, multi-leg options, bracket, OCO and OTO orders, crypto, paper event contracts, IPO indications, fixed income, Broker documents and transfers.
 * Support JSON and MessagePack WebSocket sessions, feed-aware event decoding and resumable SSE with mock and experimental native drivers.
-* Include offline examples, Linux CI, an optional platform matrix, an original logo and four-SDK local benchmarks.
+* Include offline examples, Linux CI, an optional platform matrix and four-SDK local benchmarks.
+* Adopt the [warrior alpaca](assets/README.md) as the project emblem with theme-aware README headers, icons and campaign artwork.

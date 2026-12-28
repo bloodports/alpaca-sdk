@@ -1,27 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title desc">
-  <title id="title">Alpaca for Blood</title>
-  <desc id="desc">A smiling ivory alpaca with a crimson droplet in its fleece and a pointed red neckerchief.</desc>
-  <defs>
-    <path id="outline" d="M55 99C35 80 26 40 35 17Q39 6 51 12C72 23 87 39 93 60Q103 52 113 55C127 43 147 48 155 58Q161 56 166 60C173 38 190 20 207 12Q219 7 222 20C230 48 219 81 201 99Q219 113 212 137C227 155 216 177 198 184Q192 202 171 207L136 241Q128 249 120 241L85 207Q64 202 58 184C40 177 29 155 44 137Q37 113 55 99Z"/>
-  </defs>
-  <g stroke-linejoin="round" stroke-linecap="round">
-    <use href="#outline" fill="#fff9ef" stroke="#fff9ef" stroke-width="19"/>
-    <use href="#outline" fill="#fff9ef" stroke="#321727" stroke-width="10"/>
-    <g fill="#e51a43">
-      <path d="M49 31Q78 52 76 79L65 89Q48 66 49 31Z"/>
-      <path d="M208 31Q179 52 181 79L192 89Q209 66 208 31Z"/>
-    </g>
-    <path d="M79 193Q128 170 177 193L133 235Q128 240 123 235Z" fill="#d70e39" stroke="#321727" stroke-width="8"/>
-    <path d="M55 100Q49 78 76 75Q78 56 100 62M201 100Q207 78 180 75Q178 56 156 62" fill="#fff9ef" stroke="#321727" stroke-width="9"/>
-    <path d="M72 117C91 111 91 97 108 107Q128 119 148 107C165 97 165 111 184 117L179 164Q174 199 128 206Q82 199 77 164Z" fill="#ffd9c7"/>
-    <path d="M128 63C123 74 111 81 111 92A17 17 0 0 0 145 92C145 81 133 74 128 63Z" fill="#e51a43"/>
-    <g fill="#321727">
-      <ellipse cx="90" cy="135" rx="8" ry="10"/>
-      <ellipse cx="166" cy="135" rx="8" ry="10"/>
-    </g>
-    <path d="M84 172C84 153 108 143 128 143S172 153 172 172C172 191 153 205 128 205S84 191 84 172Z" fill="#fff9ef"/>
-    <path d="M114 161C112 154 144 154 142 161Q141 168 128 173Q115 168 114 161Z" fill="#321727"/>
-    <path d="M128 170V178Q118 188 108 179M128 178Q138 188 148 179" fill="none" stroke="#321727" stroke-width="6"/>
-    <path d="M80 180Q89 207 128 207Q167 207 176 180" fill="none" stroke="#321727" stroke-width="8"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 16 16">
+<title>alpaca sdk</title>
+<path fill="#dc1f3a" fill-rule="evenodd" transform="translate(0 0) scale(1)" id="alpaca-head" d="M2.75 0Q5 .5 5.75 3.75Q7.25 2.5 8.5 3.25Q9.75 3 10.5 3.75Q12.25 1 15.25 0L14.5 3.5Q14 5.25 12 6.25L14.5 8.75H13L15.25 11.75L13.5 11.5L15 16H5V14.5L8 11.5L3.5 11.25Q1.25 11 .75 8.25L3.5 6.5Q3 5.5 4 4.75Q2.75 3.5 2.75 0Z M6 7.25L10 5.5V6.75L8.5 8.25H7Z"/>
 </svg>

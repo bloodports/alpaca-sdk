@@ -41,6 +41,16 @@ Use the emblem alone below 180 px of available width. The 16 px version has opti
 
 Each campaign SVG embeds the original square raster illustration. The logo, description and URL are independent vector layers. Keep the typography flat. The square PNG can be shared directly without granting repository access.
 
+## studio
+
+[Editable Blender scene](studio/alpaca-sdk.blend) · [3072 × 3072 text-free PNG](studio/alpaca-sdk-3072.png)
+
+The studio version uses a closed 3D mesh built from the same [16-unit outline](alpaca.svg) as the flat emblem. It has a separate lighting treatment from the campaign illustration. The 16-bit render is suitable for cropping and color work.
+
+Open the scene in Blender 5.2.6 LTS and render frame 1 with F12. The six collections separate the head, droplets, pool, lights, reflection cards and 85 mm camera. The luminous edge inside the eye uses the head material’s Emission Strength. The scene contains its geometry and materials and needs no external files or add-ons. The supplied render used Cycles on CPU with adaptive sampling, a maximum of 56 samples and denoising.
+
+The artwork lives outside the Blood package. The installation helper copies the SDK and examples without these design files.
+
 ## repository
 
 The root README uses this fragment. GitHub selects the logo for the reader’s color scheme. The light version is the fallback.

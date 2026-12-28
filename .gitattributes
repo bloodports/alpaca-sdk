@@ -2,3 +2,4 @@ assets/**/*.png binary
 assets/**/*.ico binary
 assets/campaign/*.svg -diff
 assets/illustration/*.svg -diff
+assets/studio/*.blend binary

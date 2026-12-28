@@ -10,6 +10,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -24,6 +25,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -38,6 +40,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -52,6 +55,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -66,6 +70,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -80,6 +85,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -94,6 +100,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -108,6 +115,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -122,6 +130,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -136,6 +145,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -150,6 +160,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -164,6 +175,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Acats",
     "pagination": [
       "since",
       "page_token"
@@ -181,6 +193,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Acats",
     "pagination": [
       "page_token"
     ],
@@ -197,6 +210,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -211,6 +225,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -225,6 +240,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -239,6 +255,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -253,6 +270,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -267,6 +285,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -281,6 +300,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -295,6 +315,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -309,6 +330,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -323,6 +345,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -337,6 +360,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -351,6 +375,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -365,6 +390,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -379,6 +405,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -393,6 +420,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -407,6 +435,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -423,6 +452,7 @@
     "notes": [
       "Returns Location only. Automatic cross-host retrieval unsupported."
     ],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -437,6 +467,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -453,6 +484,7 @@
     "notes": [
       "Returns Location only. Automatic cross-host retrieval unsupported."
     ],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -467,6 +499,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -481,6 +514,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -495,6 +529,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -509,6 +544,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -523,6 +559,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -537,6 +574,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -551,6 +589,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -565,6 +604,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -579,6 +619,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -593,6 +634,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [
       "after",
       "before"
@@ -618,6 +660,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -632,6 +675,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -646,6 +690,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -660,6 +705,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Offset",
     "pagination": [
       "offset"
     ],
@@ -676,6 +722,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -690,6 +737,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -704,6 +752,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -718,6 +767,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -732,6 +782,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -746,6 +797,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -760,6 +812,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -774,6 +827,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -788,6 +842,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -802,6 +857,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -816,6 +872,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Activities",
     "pagination": [
       "after",
       "page_token"
@@ -841,6 +898,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Activities",
     "pagination": [
       "after",
       "page_token"
@@ -866,6 +924,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -880,6 +939,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Token",
     "pagination": [
       "page_token"
     ],
@@ -904,6 +964,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -918,6 +979,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -932,6 +994,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -946,6 +1009,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -960,6 +1024,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -974,6 +1039,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -988,6 +1054,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -1002,6 +1069,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -1016,6 +1084,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -1030,6 +1099,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -1044,6 +1114,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [
       "since"
     ],
@@ -1060,6 +1131,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -1074,6 +1146,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -1088,6 +1161,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [
       "since"
     ],
@@ -1104,6 +1178,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [
       "since"
     ],
@@ -1120,6 +1195,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [
       "since"
     ],
@@ -1136,6 +1212,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [
       "since"
     ],
@@ -1152,6 +1229,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -1166,6 +1244,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Token",
     "pagination": [
       "page_token"
     ],
@@ -1190,6 +1269,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -1204,6 +1284,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Offset",
     "pagination": [
       "offset",
       "before"
@@ -1235,6 +1316,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -1249,6 +1331,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -1263,6 +1346,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -1277,6 +1361,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -1291,6 +1376,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -1305,6 +1391,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -1319,6 +1406,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Token",
     "pagination": [
       "page_token"
     ],
@@ -1343,6 +1431,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -1357,6 +1446,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -1371,6 +1461,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Token",
     "pagination": [
       "page_token"
     ],
@@ -1395,6 +1486,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -1409,6 +1501,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Token",
     "pagination": [
       "page_token"
     ],
@@ -1433,6 +1526,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -1447,6 +1541,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -1461,6 +1556,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [
       "after",
       "before"
@@ -1478,6 +1574,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -1492,6 +1589,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -1506,6 +1604,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -1520,6 +1619,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -1534,6 +1634,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -1548,6 +1649,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -1562,6 +1664,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -1576,6 +1679,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -1590,6 +1694,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Token",
     "pagination": [
       "page_token"
     ],
@@ -1606,6 +1711,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -1620,6 +1726,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -1634,6 +1741,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -1648,6 +1756,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -1662,6 +1771,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -1676,6 +1786,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -1690,6 +1801,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Token",
     "pagination": [
       "page_token"
     ],
@@ -1722,6 +1834,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -1736,6 +1849,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -1750,6 +1864,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -1764,6 +1879,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Token",
     "pagination": [
       "page_token"
     ],
@@ -1796,6 +1912,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -1810,6 +1927,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -1824,6 +1942,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -1838,6 +1957,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -1852,6 +1972,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Token",
     "pagination": [
       "after",
       "before",
@@ -1878,6 +1999,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Token",
     "pagination": [
       "page_token"
     ],
@@ -1894,6 +2016,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -1908,6 +2031,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -1922,6 +2046,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -1936,6 +2061,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -1950,6 +2076,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -1964,6 +2091,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -1978,6 +2106,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [
       "after"
     ],
@@ -1994,6 +2123,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -2008,6 +2138,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -2022,6 +2153,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -2036,6 +2168,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -2050,6 +2183,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -2064,6 +2198,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -2078,6 +2213,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -2092,6 +2228,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -2106,6 +2243,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -2120,6 +2258,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -2134,6 +2273,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -2148,6 +2288,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -2162,6 +2303,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -2176,6 +2318,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -2190,6 +2333,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -2204,6 +2348,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -2218,6 +2363,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -2232,6 +2378,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -2246,6 +2393,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -2260,6 +2408,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -2274,6 +2423,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -2288,6 +2438,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -2302,6 +2453,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -2316,6 +2468,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -2330,6 +2483,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {
       "page": {
@@ -2358,6 +2512,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -2372,6 +2527,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [
       "since"
     ],
@@ -2388,6 +2544,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -2402,6 +2559,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -2416,6 +2574,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [
       "since"
     ],
@@ -2432,6 +2591,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [
       "since"
     ],
@@ -2448,6 +2608,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [
       "since"
     ],
@@ -2464,6 +2625,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [
       "since"
     ],
@@ -2480,6 +2642,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [
       "since"
     ],
@@ -2496,6 +2659,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [
       "since"
     ],
@@ -2512,6 +2676,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [
       "since"
     ],
@@ -2530,6 +2695,7 @@
     "notes": [
       "Uses stream.data host"
     ],
+    "automatic_pagination": "None",
     "pagination": [
       "since"
     ],
@@ -2546,6 +2712,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -2560,6 +2727,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -2574,6 +2742,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Token",
     "pagination": [
       "page_token"
     ],
@@ -2598,6 +2767,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -2612,6 +2782,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -2626,6 +2797,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Token",
     "pagination": [
       "page_token"
     ],
@@ -2650,6 +2822,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -2664,6 +2837,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Token",
     "pagination": [
       "page_token"
     ],
@@ -2688,6 +2862,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Token",
     "pagination": [
       "page_token"
     ],
@@ -2712,6 +2887,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -2726,6 +2902,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -2740,6 +2917,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -2754,6 +2932,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Token",
     "pagination": [
       "page_token"
     ],
@@ -2778,6 +2957,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Token",
     "pagination": [
       "page_token"
     ],
@@ -2802,6 +2982,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Token",
     "pagination": [
       "page_token"
     ],
@@ -2826,6 +3007,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -2840,6 +3022,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {
       "top": {
@@ -2863,6 +3046,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {
       "top": {
@@ -2886,6 +3070,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Token",
     "pagination": [
       "page_token"
     ],
@@ -2910,6 +3095,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -2924,6 +3110,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -2938,6 +3125,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -2952,6 +3140,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -2966,6 +3155,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Token",
     "pagination": [
       "page_token"
     ],
@@ -2990,6 +3180,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -3004,6 +3195,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Token",
     "pagination": [
       "page_token"
     ],
@@ -3028,6 +3220,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Token",
     "pagination": [
       "page_token"
     ],
@@ -3052,6 +3245,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Token",
     "pagination": [
       "page_token"
     ],
@@ -3076,6 +3270,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -3090,6 +3285,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Token",
     "pagination": [
       "page_token"
     ],
@@ -3114,6 +3310,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Token",
     "pagination": [
       "page_token"
     ],
@@ -3138,6 +3335,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -3152,6 +3350,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -3166,6 +3365,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -3180,6 +3380,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Token",
     "pagination": [
       "page_token"
     ],
@@ -3204,6 +3405,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Token",
     "pagination": [
       "page_token"
     ],
@@ -3228,6 +3430,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -3242,6 +3445,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Token",
     "pagination": [
       "page_token"
     ],
@@ -3266,6 +3470,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Token",
     "pagination": [
       "page_token"
     ],
@@ -3290,6 +3495,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Token",
     "pagination": [
       "page_token"
     ],
@@ -3314,6 +3520,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -3328,6 +3535,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Token",
     "pagination": [
       "page_token"
     ],
@@ -3352,6 +3560,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -3366,6 +3575,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -3380,6 +3590,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Token",
     "pagination": [
       "page_token"
     ],
@@ -3404,6 +3615,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -3418,6 +3630,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Token",
     "pagination": [
       "page_token"
     ],
@@ -3442,6 +3655,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Token",
     "pagination": [
       "page_token"
     ],
@@ -3466,6 +3680,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -3480,6 +3695,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -3494,6 +3710,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -3508,6 +3725,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Token",
     "pagination": [
       "page_token"
     ],
@@ -3532,6 +3750,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -3546,6 +3765,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -3560,6 +3780,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Token",
     "pagination": [
       "page_token"
     ],
@@ -3584,6 +3805,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -3598,6 +3820,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Token",
     "pagination": [
       "page_token"
     ],
@@ -3622,6 +3845,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -3636,6 +3860,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -3650,6 +3875,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -3664,6 +3890,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Token",
     "pagination": [
       "page_token"
     ],
@@ -3688,6 +3915,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -3702,6 +3930,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Token",
     "pagination": [
       "page_token"
     ],
@@ -3726,6 +3955,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Token",
     "pagination": [
       "page_token"
     ],
@@ -3750,6 +3980,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -3764,6 +3995,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -3778,6 +4010,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -3792,6 +4025,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [
       "since"
     ],
@@ -3808,6 +4042,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -3822,6 +4057,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Activities",
     "pagination": [
       "after",
       "page_token"
@@ -3847,6 +4083,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Activities",
     "pagination": [
       "after",
       "page_token"
@@ -3872,6 +4109,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -3886,6 +4124,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -3900,6 +4139,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -3914,6 +4154,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -3928,6 +4169,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -3942,6 +4184,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -3956,6 +4199,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -3970,6 +4214,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [
       "since"
     ],
@@ -3986,6 +4231,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -4000,6 +4246,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "Token",
     "pagination": [
       "page_token"
     ],
@@ -4016,6 +4263,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -4030,6 +4278,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -4044,6 +4293,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [
       "after"
     ],
@@ -4060,6 +4310,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -4074,6 +4325,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -4088,6 +4340,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -4102,6 +4355,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -4116,6 +4370,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -4130,6 +4385,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -4144,6 +4400,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -4158,6 +4415,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -4172,6 +4430,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -4186,6 +4445,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -4200,6 +4460,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -4214,6 +4475,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -4228,6 +4490,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [
       "after",
       "before"
@@ -4253,6 +4516,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -4267,6 +4531,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -4281,6 +4546,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -4295,6 +4561,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -4309,6 +4576,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -4323,6 +4591,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -4337,6 +4606,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {
       "page": {
@@ -4365,6 +4635,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -4379,6 +4650,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -4393,6 +4665,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -4407,6 +4680,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -4421,6 +4695,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -4435,6 +4710,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -4449,6 +4725,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -4463,6 +4740,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -4477,6 +4755,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -4491,6 +4770,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -4505,6 +4785,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -4519,6 +4800,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -4533,6 +4815,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -4547,6 +4830,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -4561,6 +4845,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -4575,6 +4860,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   },
@@ -4589,6 +4875,7 @@
     "tested": "synthetic wire contract",
     "status": "implemented",
     "notes": [],
+    "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
   }

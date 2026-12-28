@@ -4,6 +4,9 @@ namespace alpaca.core
 pub enum Family { Trading, MarketData, Broker }
 
 @derive(Copy, Eq)
+pub enum Pagination { None, Token, Activities, Acats, Offset }
+
+@derive(Copy, Eq)
 pub enum Format { Json, Binary, Events, Empty, Redirect }
 
 pub enum Error {
@@ -41,6 +44,7 @@ pub struct Request {
     pub method: http.Method,
     pub path: str,
     pub format: Format = .Json,
+    pub pagination: Pagination = .None,
     pub query: Vec<Pair> = [],
     pub headers: Vec<Pair> = [],
     pub body: Option<str> = .None,

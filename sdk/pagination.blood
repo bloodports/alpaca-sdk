@@ -4,6 +4,8 @@ namespace alpaca
 pub struct Pages {
     priv op: alpaca.core.Request,
     priv remaining: u64,
+    priv offset: u64 = 0,
+    priv size: Option<u64> = .None,
     priv seen: Vec<str> = [],
     priv done: bool = false,
 }
@@ -11,10 +13,19 @@ pub struct Pages {
 pub fn Pages.new(move op: alpaca.core.Request, maximum: u64) -> Pages fails { alpaca.core.Error } {
     if !(op.method is .Get) || op.format != .Json || maximum == 0 { fail .Invalid }
     let seen: Vec<str> = []
+    if op.pagination == .None { fail .Invalid }
+    let offset: u64 = 0
+    let size: Option<u64> = .None
     for pair in op.query {
+        if pair.name == "offset" { offset = std.num.parse_u64(pair.value) catch { _ => fail .Invalid } }
+        if pair.name == "page_size" || pair.name == "limit" {
+            let n = std.num.parse_u64(pair.value) catch { _ => fail .Invalid }
+            if n == 0 { fail .Invalid }
+            size = .Some(n)
+        }
         if pair.name == "page_token" { seen.push(pair.value.clone()) }
     }
-    Pages { op, remaining: maximum, seen }
+    Pages { op, remaining: maximum, offset, size, seen }
 }
 
 pub fn Pages.current(p: Pages) -> alpaca.core.Request fails { alpaca.core.Error } {
@@ -37,25 +48,58 @@ pub fn Pages.advance(mut p: Pages, token: Option<str>) fails { alpaca.core.Error
         p.done = true
         fail .PageCycle
     }
+    let name = if p.op.pagination == .Offset { "offset" } else { "page_token" }
+    if p.op.pagination == .Offset {
+        let n = std.num.parse_u64(next) catch { _ => fail .Invalid }
+        if n <= p.offset { fail .PageCycle }
+        p.offset = n
+    }
     p.seen.push(next.clone())
     for pair in mut p.op.query {
-        if pair.name == "page_token" {
+        if pair.name == name {
             pair.value = next.clone()
             return
         }
     }
-    p.op.param("page_token", next)
+    p.op.param(name, next)
 }
 
 @derive(std.Json)
-priv struct Envelope { next_page_token: Option<str> }
+priv struct Envelope { next_page_token: Option<str>, page_token_next: Option<str> }
+
+priv fn Pages.cursor(p: Pages, reply: alpaca.core.Response) -> Option<str> fails { alpaca.core.Error } {
+    match p.op.pagination {
+        .Token => reply.decode<Envelope>()?.next_page_token,
+        .Acats => reply.decode<Envelope>()?.page_token_next,
+        .Activities | .Offset => {
+            let values = reply.json()?
+            if !values.is_array() { fail .Malformed }
+            let n = values.len()
+            if n == 0 { return .None }
+            if p.size is .Some(size) && n < size { return .None }
+            if p.op.pagination == .Activities {
+                if p.size is .None && n < 100 { return .None }
+                let .Some(last) = values.at_view(n - 1) else { fail .Malformed }
+                return .Some(alpaca.core.text(last, "id")?)
+            }
+            if p.offset > std.u64.MAX - n { fail .PageLimit }
+            .Some("${p.offset + n}")
+        },
+        .None => fail .Invalid,
+    }
+}
+
+/// Advance from an externally fetched or cached response using the endpoint's cursor type.
+pub fn Pages.observe(mut p: Pages, reply: alpaca.core.Response) fails { alpaca.core.Error } {
+    let next = p.cursor(reply)?
+    p.advance(next)?
+}
 
 pub fn Pages.next(mut p: Pages, c: Client) -> Option<alpaca.core.Response>
     needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
     if p.done { return .None }
     if p.remaining == 0 { fail .PageLimit }
     let reply = c.send(p.op)?
-    let envelope = reply.decode<Envelope>()?
-    p.advance(envelope.next_page_token)?
+    p.observe(reply)?
     .Some(reply)
 }

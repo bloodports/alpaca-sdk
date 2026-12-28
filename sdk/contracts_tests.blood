@@ -35,3 +35,18 @@ priv fn fixture(text: str) -> alpaca.core.Response {
         headers: http.ClientHeaders.new(), body: std.bytes.of_str(text),
     }
 }
+
+priv fn check_page(op: alpaca.core.Request) fails { alpaca.core.Error } {
+    let pages = alpaca.Pages.new(op.clone(), 2)?
+    let data = match op.pagination {
+        .Token => r#"{"next_page_token":"next+/"}"#,
+        .Acats => r#"{"page_token_next":"next+/"}"#,
+        .Activities => r#"[{},{},{},{},{},{},{"id":"next+/"}]"#,
+        .Offset => "[{},{},{},{},{},{},{}]",
+        .None => fail .Invalid,
+    }
+    pages.observe(fixture(data))?
+    let url = pages.current()?.target()
+    if op.pagination == .Offset { assert url.contains("offset=14") }
+    else { assert url.contains("page_token=next%2B%2F") }
+}

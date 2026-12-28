@@ -8,6 +8,8 @@ test "trading listLocates wire" {
     assert op.target() == "/v1/locates?page_token=a%2Fb%20%2B&limit=7&status=a%2Fb%20%2B&symbol=a%2Fb%20%2B&start=a%2Fb%20%2B&end=a%2Fb%20%2B"
     assert op.format == .Json
     assert op.body is .None
+    assert op.pagination == .Token
+    check_page(op)?
     verify(op, 200)?
     let _ = alpaca.trading.wire.ListLocates.decode(fixture(r#"{"locates":[{"all_or_none":true,"created_at":"synthetic","expires_at":"synthetic","id":"synthetic","limit_price":"synthetic","located_price":"synthetic","located_qty":42,"rejection_reason":"synthetic","requested_qty":42,"status":"synthetic","symbol":"synthetic"}],"next_page_token":"synthetic"}"#))?
     assert (try alpaca.trading.wire.ListLocates.decode(fixture("["))) is .Err(.Malformed)
@@ -21,6 +23,7 @@ test "trading createLocates wire" {
     assert op.format == .Json
     assert op.headers[0].name == "Idempotency-Key" && op.headers[0].value == "event-7"
     assert op.body == .Some(r#"{"all_or_none":true,"limit_price":"synthetic","qty":42,"symbol":"synthetic"}"#)
+    assert op.pagination == .None
     verify(op, 201)?
     let _ = alpaca.trading.wire.CreateLocates.decode(fixture(r#"{"all_or_none":true,"created_at":"synthetic","expires_at":"synthetic","id":"synthetic","limit_price":"synthetic","located_price":"synthetic","located_qty":42,"rejection_reason":"synthetic","requested_qty":42,"status":"synthetic","symbol":"synthetic"}"#))?
     assert (try alpaca.trading.wire.CreateLocates.decode(fixture("["))) is .Err(.Malformed)
@@ -33,6 +36,7 @@ test "trading getLocate wire" {
     assert op.target() == "/v1/locates/a%2Fb%20%2B"
     assert op.format == .Json
     assert op.body is .None
+    assert op.pagination == .None
     verify(op, 200)?
     let _ = alpaca.trading.wire.GetLocate.decode(fixture(r#"{"all_or_none":true,"created_at":"synthetic","expires_at":"synthetic","id":"synthetic","limit_price":"synthetic","located_price":"synthetic","located_qty":42,"rejection_reason":"synthetic","requested_qty":42,"status":"synthetic","symbol":"synthetic"}"#))?
     assert (try alpaca.trading.wire.GetLocate.decode(fixture("["))) is .Err(.Malformed)
@@ -45,6 +49,7 @@ test "trading listLocateQuotes wire" {
     assert op.target() == "/v1/locates/quotes?symbols=a%2Fb%20%2B"
     assert op.format == .Json
     assert op.body is .None
+    assert op.pagination == .None
     verify(op, 200)?
     let _ = alpaca.trading.wire.ListLocateQuotes.decode(fixture(r#"{"errors":[{"code":"synthetic","message":"synthetic","symbol":"synthetic"}],"quotes":[{"available_qty":42,"price":"synthetic","quoted_at":"synthetic","symbol":"synthetic"}]}"#))?
     assert (try alpaca.trading.wire.ListLocateQuotes.decode(fixture("["))) is .Err(.Malformed)
@@ -57,6 +62,7 @@ test "trading subscribeToActivitiesSSE wire" {
     assert op.target() == "/v2beta1/events/activities?since=a%2Fb%20%2B&until=a%2Fb%20%2B&since_id=a%2Fb%20%2B&until_id=a%2Fb%20%2B"
     assert op.format == .Events
     assert op.body is .None
+    assert op.pagination == .None
     verify(op, 200)?
 }
 
@@ -67,6 +73,7 @@ test "trading getAccount wire" {
     assert op.target() == "/v2/account"
     assert op.format == .Json
     assert op.body is .None
+    assert op.pagination == .None
     verify(op, 200)?
     let _ = alpaca.trading.wire.GetAccount.decode(fixture(r#"{"account_blocked":true,"account_number":"synthetic","accrued_fees":"synthetic","balance_asof":"synthetic","buying_power":"synthetic","cash":"synthetic","created_at":"synthetic","crypto_status":"synthetic","currency":"synthetic","equity":"synthetic","id":"synthetic","initial_margin":"synthetic","intraday_adjustments":"synthetic","last_equity":"synthetic","last_maintenance_margin":"synthetic","long_market_value":"synthetic","maintenance_margin":"synthetic","multiplier":"synthetic","non_marginable_buying_power":"synthetic","options_approved_level":42,"options_buying_power":"synthetic","options_trading_level":42,"pending_reg_taf_fees":"synthetic","pending_transfer_in":"synthetic","pending_transfer_out":"synthetic","portfolio_value":"synthetic","regt_buying_power":"synthetic","short_market_value":"synthetic","shorting_enabled":true,"sma":"synthetic","status":"synthetic"}"#))?
     assert (try alpaca.trading.wire.GetAccount.decode(fixture("["))) is .Err(.Malformed)
@@ -79,6 +86,8 @@ test "trading getAccountActivities wire" {
     assert op.target() == "/v2/account/activities?activity_types=a%2Cb&category=a%2Fb%20%2B&order_id=a%2Fb%20%2B&date=a%2Fb%20%2B&until=a%2Fb%20%2B&after=a%2Fb%20%2B&direction=a%2Fb%20%2B&page_size=7&page_token=a%2Fb%20%2B"
     assert op.format == .Json
     assert op.body is .None
+    assert op.pagination == .Activities
+    check_page(op)?
     verify(op, 200)?
     let _ = alpaca.trading.wire.GetAccountActivities.decode(fixture(r#"[{}]"#))?
     assert (try alpaca.trading.wire.GetAccountActivities.decode(fixture("["))) is .Err(.Malformed)
@@ -91,6 +100,8 @@ test "trading getAccountActivitiesByActivityType wire" {
     assert op.target() == "/v2/account/activities/a%2Fb%20%2B?order_id=a%2Fb%20%2B&date=a%2Fb%20%2B&until=a%2Fb%20%2B&after=a%2Fb%20%2B&direction=a%2Fb%20%2B&page_size=7&page_token=a%2Fb%20%2B"
     assert op.format == .Json
     assert op.body is .None
+    assert op.pagination == .Activities
+    check_page(op)?
     verify(op, 200)?
     let _ = alpaca.trading.wire.GetAccountActivitiesByActivityType.decode(fixture(r#"[{}]"#))?
     assert (try alpaca.trading.wire.GetAccountActivitiesByActivityType.decode(fixture("["))) is .Err(.Malformed)
@@ -103,6 +114,7 @@ test "trading getAccountConfig wire" {
     assert op.target() == "/v2/account/configurations"
     assert op.format == .Json
     assert op.body is .None
+    assert op.pagination == .None
     verify(op, 200)?
     let _ = alpaca.trading.wire.GetAccountConfig.decode(fixture(r#"{"disable_overnight_trading":true,"fractional_trading":true,"max_margin_multiplier":"synthetic","max_options_trading_level":42}"#))?
     assert (try alpaca.trading.wire.GetAccountConfig.decode(fixture("["))) is .Err(.Malformed)
@@ -115,6 +127,7 @@ test "trading patchAccountConfig wire" {
     assert op.target() == "/v2/account/configurations"
     assert op.format == .Json
     assert op.body == .Some(r#"{"disable_overnight_trading":true,"fractional_trading":true,"max_margin_multiplier":"synthetic","max_options_trading_level":42}"#)
+    assert op.pagination == .None
     verify(op, 200)?
     let _ = alpaca.trading.wire.PatchAccountConfig.decode(fixture(r#"{"disable_overnight_trading":true,"fractional_trading":true,"max_margin_multiplier":"synthetic","max_options_trading_level":42}"#))?
     assert (try alpaca.trading.wire.PatchAccountConfig.decode(fixture("["))) is .Err(.Malformed)
@@ -127,6 +140,7 @@ test "trading getAccountPortfolioHistory wire" {
     assert op.target() == "/v2/account/portfolio/history?period=a%2Fb%20%2B&timeframe=a%2Fb%20%2B&intraday_reporting=a%2Fb%20%2B&start=a%2Fb%20%2B&pnl_reset=a%2Fb%20%2B&end=a%2Fb%20%2B&extended_hours=a%2Fb%20%2B&cashflow_types=a%2Fb%20%2B&date_start=a%2Fb%20%2B&date_end=a%2Fb%20%2B"
     assert op.format == .Json
     assert op.body is .None
+    assert op.pagination == .None
     verify(op, 200)?
     let _ = alpaca.trading.wire.GetAccountPortfolioHistory.decode(fixture(r#"{"base_value":73,"base_value_asof":"synthetic","cashflow":{"SYN":[73]},"equity":[73],"profit_loss":[73],"profit_loss_pct":[73],"timeframe":"synthetic","timestamp":[42]}"#))?
     assert (try alpaca.trading.wire.GetAccountPortfolioHistory.decode(fixture("["))) is .Err(.Malformed)
@@ -139,6 +153,7 @@ test "trading get-v2-assets wire" {
     assert op.target() == "/v2/assets?status=a%2Fb%20%2B&asset_class=a%2Fb%20%2B&exchange=a%2Fb%20%2B&attributes=a%2Cb"
     assert op.format == .Json
     assert op.body is .None
+    assert op.pagination == .None
     verify(op, 200)?
     let _ = alpaca.trading.wire.GetV2Assets.decode(fixture(r#"[{"attributes":["synthetic"],"borrow_status":"synthetic","class":"synthetic","cusip":"synthetic","exchange":"synthetic","fractionable":true,"id":"synthetic","maintenance_margin_requirement":73,"margin_requirement_long":"synthetic","margin_requirement_short":"synthetic","marginable":true,"min_order_size":"synthetic","min_trade_increment":"synthetic","name":"synthetic","price_increment":"synthetic","shortable":true,"status":"synthetic","symbol":"synthetic","tradable":true}]"#))?
     assert (try alpaca.trading.wire.GetV2Assets.decode(fixture("["))) is .Err(.Malformed)
@@ -151,6 +166,7 @@ test "trading get-v2-assets-symbol_or_asset_id wire" {
     assert op.target() == "/v2/assets/a%2Fb%20%2B"
     assert op.format == .Json
     assert op.body is .None
+    assert op.pagination == .None
     verify(op, 200)?
     let _ = alpaca.trading.wire.GetV2AssetsSymbolOrAssetId.decode(fixture(r#"{"attributes":["synthetic"],"borrow_status":"synthetic","class":"synthetic","cusip":"synthetic","exchange":"synthetic","fractionable":true,"id":"synthetic","maintenance_margin_requirement":73,"margin_requirement_long":"synthetic","margin_requirement_short":"synthetic","marginable":true,"min_order_size":"synthetic","min_trade_increment":"synthetic","name":"synthetic","price_increment":"synthetic","shortable":true,"status":"synthetic","symbol":"synthetic","tradable":true}"#))?
     assert (try alpaca.trading.wire.GetV2AssetsSymbolOrAssetId.decode(fixture("["))) is .Err(.Malformed)
@@ -163,6 +179,7 @@ test "trading LegacyCalendar wire" {
     assert op.target() == "/v2/calendar?start=a%2Fb%20%2B&end=a%2Fb%20%2B&date_type=a%2Fb%20%2B"
     assert op.format == .Json
     assert op.body is .None
+    assert op.pagination == .None
     verify(op, 200)?
     let _ = alpaca.trading.wire.LegacyCalendar.decode(fixture(r#"[{"close":"synthetic","date":"synthetic","open":"synthetic","session_close":"synthetic","session_open":"synthetic","settlement_date":"synthetic"}]"#))?
     assert (try alpaca.trading.wire.LegacyCalendar.decode(fixture("["))) is .Err(.Malformed)
@@ -175,6 +192,7 @@ test "trading LegacyClock wire" {
     assert op.target() == "/v2/clock"
     assert op.format == .Json
     assert op.body is .None
+    assert op.pagination == .None
     verify(op, 200)?
     let _ = alpaca.trading.wire.LegacyClock.decode(fixture(r#"{"is_open":true,"next_close":"synthetic","next_open":"synthetic","timestamp":"synthetic"}"#))?
     assert (try alpaca.trading.wire.LegacyClock.decode(fixture("["))) is .Err(.Malformed)
@@ -187,6 +205,7 @@ test "trading get-v2-corporate_actions-announcements wire" {
     assert op.target() == "/v2/corporate_actions/announcements?ca_types=a%2Cb&since=a%2Fb%20%2B&until=a%2Fb%20%2B&symbol=a%2Fb%20%2B&cusip=a%2Fb%20%2B&date_type=a%2Fb%20%2B"
     assert op.format == .Json
     assert op.body is .None
+    assert op.pagination == .None
     verify(op, 200)?
     let _ = alpaca.trading.wire.GetV2CorporateActionsAnnouncements.decode(fixture(r#"[{"ca_sub_type":"synthetic","ca_type":"synthetic","cash":"synthetic","corporate_action_id":"synthetic"}]"#))?
     assert (try alpaca.trading.wire.GetV2CorporateActionsAnnouncements.decode(fixture("["))) is .Err(.Malformed)
@@ -199,6 +218,7 @@ test "trading get-v2-corporate_actions-announcements-id wire" {
     assert op.target() == "/v2/corporate_actions/announcements/a%2Fb%20%2B"
     assert op.format == .Json
     assert op.body is .None
+    assert op.pagination == .None
     verify(op, 200)?
     let _ = alpaca.trading.wire.GetV2CorporateActionsAnnouncementsId.decode(fixture(r#"{"ca_sub_type":"synthetic","ca_type":"synthetic","cash":"synthetic","corporate_action_id":"synthetic"}"#))?
     assert (try alpaca.trading.wire.GetV2CorporateActionsAnnouncementsId.decode(fixture("["))) is .Err(.Malformed)
@@ -211,6 +231,8 @@ test "trading get-options-contracts wire" {
     assert op.target() == "/v2/options/contracts?underlying_symbols=a%2Fb%20%2B&show_deliverables=true&status=a%2Fb%20%2B&expiration_date=a%2Fb%20%2B&expiration_date_gte=a%2Fb%20%2B&expiration_date_lte=a%2Fb%20%2B&root_symbol=a%2Fb%20%2B&type=a%2Fb%20%2B&style=a%2Fb%20%2B&strike_price_gte=1.25&strike_price_lte=1.25&page_token=a%2Fb%20%2B&limit=7&ppind=true"
     assert op.format == .Json
     assert op.body is .None
+    assert op.pagination == .Token
+    check_page(op)?
     verify(op, 200)?
     let _ = alpaca.trading.wire.GetOptionsContracts.decode(fixture(r#"{"next_page_token":"synthetic","option_contracts":[{"close_price":"synthetic","close_price_date":"synthetic","deliverables":[{}],"expiration_date":"synthetic","id":"synthetic","multiplier":"synthetic","name":"synthetic","open_interest":"synthetic","open_interest_date":"synthetic","ppind":true,"root_symbol":"synthetic","size":"synthetic","status":"synthetic","strike_price":"synthetic","style":"synthetic","symbol":"synthetic","tradable":true,"type":"synthetic","underlying_asset_id":"synthetic","underlying_symbol":"synthetic"}]}"#))?
     assert (try alpaca.trading.wire.GetOptionsContracts.decode(fixture("["))) is .Err(.Malformed)
@@ -223,6 +245,7 @@ test "trading get-option-contract-symbol_or_id wire" {
     assert op.target() == "/v2/options/contracts/a%2Fb%20%2B"
     assert op.format == .Json
     assert op.body is .None
+    assert op.pagination == .None
     verify(op, 200)?
     let _ = alpaca.trading.wire.GetOptionContractSymbolOrId.decode(fixture(r#"{"close_price":"synthetic","close_price_date":"synthetic","deliverables":[{"allocation_percentage":"synthetic","amount":"synthetic","asset_id":"synthetic","delayed_settlement":true,"settlement_method":"synthetic","settlement_type":"synthetic","symbol":"synthetic","type":"synthetic"}],"expiration_date":"synthetic","id":"synthetic","multiplier":"synthetic","name":"synthetic","open_interest":"synthetic","open_interest_date":"synthetic","ppind":true,"root_symbol":"synthetic","size":"synthetic","status":"synthetic","strike_price":"synthetic","style":"synthetic","symbol":"synthetic","tradable":true,"type":"synthetic","underlying_asset_id":"synthetic","underlying_symbol":"synthetic"}"#))?
     assert (try alpaca.trading.wire.GetOptionContractSymbolOrId.decode(fixture("["))) is .Err(.Malformed)
@@ -235,6 +258,7 @@ test "trading deleteAllOrders wire" {
     assert op.target() == "/v2/orders"
     assert op.format == .Json
     assert op.body is .None
+    assert op.pagination == .None
     verify(op, 207)?
     let _ = alpaca.trading.wire.DeleteAllOrders.decode(fixture(r#"[{"id":"synthetic","status":42}]"#))?
     assert (try alpaca.trading.wire.DeleteAllOrders.decode(fixture("["))) is .Err(.Malformed)
@@ -247,6 +271,7 @@ test "trading getAllOrders wire" {
     assert op.target() == "/v2/orders?status=a%2Fb%20%2B&limit=7&after=a%2Fb%20%2B&until=a%2Fb%20%2B&direction=a%2Fb%20%2B&nested=true&symbols=a%2Fb%20%2B&side=a%2Fb%20%2B&asset_class=a&asset_class=b&before_order_id=a%2Fb%20%2B&after_order_id=a%2Fb%20%2B"
     assert op.format == .Json
     assert op.body is .None
+    assert op.pagination == .None
     verify(op, 200)?
     let _ = alpaca.trading.wire.GetAllOrders.decode(fixture(r#"[{"asset_class":"synthetic","asset_id":"synthetic","broker_reason":{},"canceled_at":"synthetic","client_order_id":"synthetic","created_at":"synthetic","event_outcome":"synthetic","expired_at":"synthetic","expires_at":"synthetic","extended_hours":true,"failed_at":"synthetic","filled_at":"synthetic","filled_avg_price":"synthetic","filled_qty":"synthetic","group_id":"synthetic","group_role":"synthetic","hwm":"synthetic","id":"synthetic","legs":[{}],"limit_price":"synthetic","notional":"synthetic","order_class":"synthetic","order_type":"synthetic","origin":{},"position_intent":"synthetic","qty":"synthetic","ratio_qty":"synthetic","replaced_at":"synthetic","replaced_by":"synthetic","replaces":"synthetic","side":"synthetic","status":"synthetic","stop_price":"synthetic","submitted_at":"synthetic","symbol":"synthetic","time_in_force":"synthetic","trail_percent":"synthetic","trail_price":"synthetic","type":"synthetic"}]"#))?
     assert (try alpaca.trading.wire.GetAllOrders.decode(fixture("["))) is .Err(.Malformed)
@@ -259,6 +284,7 @@ test "trading postOrder wire" {
     assert op.target() == "/v2/orders"
     assert op.format == .Json
     assert op.body == .Some(r#"{"advanced_instructions":{"algorithm":"synthetic","destination":"synthetic","display_qty":"synthetic","end_time":"synthetic"},"client_order_id":"synthetic","event_outcome":"synthetic","expires_at":"synthetic","extended_hours":true,"legs":[{"position_intent":"synthetic","ratio_qty":"synthetic","side":"synthetic","symbol":"synthetic"}],"limit_price":"synthetic","notional":"synthetic","order_class":"synthetic","position_intent":"synthetic","qty":"synthetic","side":"synthetic","stop_loss":{"limit_price":"synthetic","stop_price":"synthetic"},"stop_price":"synthetic","symbol":"synthetic","take_profit":{"limit_price":"synthetic"},"time_in_force":"synthetic","trail_percent":"synthetic","trail_price":"synthetic","type":"synthetic"}"#)
+    assert op.pagination == .None
     verify(op, 200)?
     let _ = alpaca.trading.wire.PostOrder.decode(fixture(r#"{"asset_class":"synthetic","asset_id":"synthetic","broker_reason":{},"canceled_at":"synthetic","client_order_id":"synthetic","created_at":"synthetic","event_outcome":"synthetic","expired_at":"synthetic","expires_at":"synthetic","extended_hours":true,"failed_at":"synthetic","filled_at":"synthetic","filled_avg_price":"synthetic","filled_qty":"synthetic","group_id":"synthetic","group_role":"synthetic","hwm":"synthetic","id":"synthetic","legs":[{"asset_class":"synthetic","asset_id":"synthetic","broker_reason":{},"canceled_at":"synthetic","client_order_id":"synthetic","created_at":"synthetic","expired_at":"synthetic","extended_hours":true,"failed_at":"synthetic","filled_at":"synthetic","filled_avg_price":"synthetic","filled_qty":"synthetic","group_id":"synthetic","group_role":"synthetic","hwm":"synthetic","id":"synthetic","legs":[{}],"limit_price":"synthetic","notional":"synthetic","order_class":"synthetic","order_type":"synthetic","origin":{},"position_intent":"synthetic","qty":"synthetic","replaced_at":"synthetic","replaced_by":"synthetic","replaces":"synthetic","side":"synthetic","status":"synthetic","stop_price":"synthetic","submitted_at":"synthetic","symbol":"synthetic","time_in_force":"synthetic","trail_percent":"synthetic","trail_price":"synthetic","type":"synthetic"}],"limit_price":"synthetic","notional":"synthetic","order_class":"synthetic","order_type":"synthetic","origin":{},"position_intent":"synthetic","qty":"synthetic","ratio_qty":"synthetic","replaced_at":"synthetic","replaced_by":"synthetic","replaces":"synthetic","side":"synthetic","status":"synthetic","stop_price":"synthetic","submitted_at":"synthetic","symbol":"synthetic","time_in_force":"synthetic","trail_percent":"synthetic","trail_price":"synthetic","type":"synthetic"}"#))?
     assert (try alpaca.trading.wire.PostOrder.decode(fixture("["))) is .Err(.Malformed)
@@ -271,6 +297,7 @@ test "trading deleteOrderByOrderID wire" {
     assert op.target() == "/v2/orders/a%2Fb%20%2B"
     assert op.format == .Empty
     assert op.body is .None
+    assert op.pagination == .None
     verify(op, 204)?
 }
 
@@ -281,6 +308,7 @@ test "trading getOrderByOrderID wire" {
     assert op.target() == "/v2/orders/a%2Fb%20%2B?nested=true"
     assert op.format == .Json
     assert op.body is .None
+    assert op.pagination == .None
     verify(op, 200)?
     let _ = alpaca.trading.wire.GetOrderByOrderId.decode(fixture(r#"{"asset_class":"synthetic","asset_id":"synthetic","broker_reason":{},"canceled_at":"synthetic","client_order_id":"synthetic","created_at":"synthetic","event_outcome":"synthetic","expired_at":"synthetic","expires_at":"synthetic","extended_hours":true,"failed_at":"synthetic","filled_at":"synthetic","filled_avg_price":"synthetic","filled_qty":"synthetic","group_id":"synthetic","group_role":"synthetic","hwm":"synthetic","id":"synthetic","legs":[{"asset_class":"synthetic","asset_id":"synthetic","broker_reason":{},"canceled_at":"synthetic","client_order_id":"synthetic","created_at":"synthetic","expired_at":"synthetic","extended_hours":true,"failed_at":"synthetic","filled_at":"synthetic","filled_avg_price":"synthetic","filled_qty":"synthetic","group_id":"synthetic","group_role":"synthetic","hwm":"synthetic","id":"synthetic","legs":[{}],"limit_price":"synthetic","notional":"synthetic","order_class":"synthetic","order_type":"synthetic","origin":{},"position_intent":"synthetic","qty":"synthetic","replaced_at":"synthetic","replaced_by":"synthetic","replaces":"synthetic","side":"synthetic","status":"synthetic","stop_price":"synthetic","submitted_at":"synthetic","symbol":"synthetic","time_in_force":"synthetic","trail_percent":"synthetic","trail_price":"synthetic","type":"synthetic"}],"limit_price":"synthetic","notional":"synthetic","order_class":"synthetic","order_type":"synthetic","origin":{},"position_intent":"synthetic","qty":"synthetic","ratio_qty":"synthetic","replaced_at":"synthetic","replaced_by":"synthetic","replaces":"synthetic","side":"synthetic","status":"synthetic","stop_price":"synthetic","submitted_at":"synthetic","symbol":"synthetic","time_in_force":"synthetic","trail_percent":"synthetic","trail_price":"synthetic","type":"synthetic"}"#))?
     assert (try alpaca.trading.wire.GetOrderByOrderId.decode(fixture("["))) is .Err(.Malformed)
@@ -293,6 +321,7 @@ test "trading patchOrderByOrderId wire" {
     assert op.target() == "/v2/orders/a%2Fb%20%2B"
     assert op.format == .Json
     assert op.body == .Some(r#"{"advanced_instructions":{"algorithm":"synthetic","destination":"synthetic","display_qty":"synthetic","end_time":"synthetic"},"client_order_id":"synthetic","limit_price":"synthetic","notional":"synthetic"}"#)
+    assert op.pagination == .None
     verify(op, 200)?
     let _ = alpaca.trading.wire.PatchOrderByOrderId.decode(fixture(r#"{"asset_class":"synthetic","asset_id":"synthetic","broker_reason":{},"canceled_at":"synthetic","client_order_id":"synthetic","created_at":"synthetic","event_outcome":"synthetic","expired_at":"synthetic","expires_at":"synthetic","extended_hours":true,"failed_at":"synthetic","filled_at":"synthetic","filled_avg_price":"synthetic","filled_qty":"synthetic","group_id":"synthetic","group_role":"synthetic","hwm":"synthetic","id":"synthetic","legs":[{"asset_class":"synthetic","asset_id":"synthetic","broker_reason":{},"canceled_at":"synthetic","client_order_id":"synthetic","created_at":"synthetic","expired_at":"synthetic","extended_hours":true,"failed_at":"synthetic","filled_at":"synthetic","filled_avg_price":"synthetic","filled_qty":"synthetic","group_id":"synthetic","group_role":"synthetic","hwm":"synthetic","id":"synthetic","legs":[{}],"limit_price":"synthetic","notional":"synthetic","order_class":"synthetic","order_type":"synthetic","origin":{},"position_intent":"synthetic","qty":"synthetic","replaced_at":"synthetic","replaced_by":"synthetic","replaces":"synthetic","side":"synthetic","status":"synthetic","stop_price":"synthetic","submitted_at":"synthetic","symbol":"synthetic","time_in_force":"synthetic","trail_percent":"synthetic","trail_price":"synthetic","type":"synthetic"}],"limit_price":"synthetic","notional":"synthetic","order_class":"synthetic","order_type":"synthetic","origin":{},"position_intent":"synthetic","qty":"synthetic","ratio_qty":"synthetic","replaced_at":"synthetic","replaced_by":"synthetic","replaces":"synthetic","side":"synthetic","status":"synthetic","stop_price":"synthetic","submitted_at":"synthetic","symbol":"synthetic","time_in_force":"synthetic","trail_percent":"synthetic","trail_price":"synthetic","type":"synthetic"}"#))?
     assert (try alpaca.trading.wire.PatchOrderByOrderId.decode(fixture("["))) is .Err(.Malformed)
@@ -305,6 +334,7 @@ test "trading getOrderByClientOrderId wire" {
     assert op.target() == "/v2/orders:by_client_order_id?client_order_id=a%2Fb%20%2B"
     assert op.format == .Json
     assert op.body is .None
+    assert op.pagination == .None
     verify(op, 200)?
     let _ = alpaca.trading.wire.GetOrderByClientOrderId.decode(fixture(r#"{"asset_class":"synthetic","asset_id":"synthetic","broker_reason":{},"canceled_at":"synthetic","client_order_id":"synthetic","created_at":"synthetic","event_outcome":"synthetic","expired_at":"synthetic","expires_at":"synthetic","extended_hours":true,"failed_at":"synthetic","filled_at":"synthetic","filled_avg_price":"synthetic","filled_qty":"synthetic","group_id":"synthetic","group_role":"synthetic","hwm":"synthetic","id":"synthetic","legs":[{"asset_class":"synthetic","asset_id":"synthetic","broker_reason":{},"canceled_at":"synthetic","client_order_id":"synthetic","created_at":"synthetic","expired_at":"synthetic","extended_hours":true,"failed_at":"synthetic","filled_at":"synthetic","filled_avg_price":"synthetic","filled_qty":"synthetic","group_id":"synthetic","group_role":"synthetic","hwm":"synthetic","id":"synthetic","legs":[{}],"limit_price":"synthetic","notional":"synthetic","order_class":"synthetic","order_type":"synthetic","origin":{},"position_intent":"synthetic","qty":"synthetic","replaced_at":"synthetic","replaced_by":"synthetic","replaces":"synthetic","side":"synthetic","status":"synthetic","stop_price":"synthetic","submitted_at":"synthetic","symbol":"synthetic","time_in_force":"synthetic","trail_percent":"synthetic","trail_price":"synthetic","type":"synthetic"}],"limit_price":"synthetic","notional":"synthetic","order_class":"synthetic","order_type":"synthetic","origin":{},"position_intent":"synthetic","qty":"synthetic","ratio_qty":"synthetic","replaced_at":"synthetic","replaced_by":"synthetic","replaces":"synthetic","side":"synthetic","status":"synthetic","stop_price":"synthetic","submitted_at":"synthetic","symbol":"synthetic","time_in_force":"synthetic","trail_percent":"synthetic","trail_price":"synthetic","type":"synthetic"}"#))?
     assert (try alpaca.trading.wire.GetOrderByClientOrderId.decode(fixture("["))) is .Err(.Malformed)
@@ -317,6 +347,7 @@ test "trading deleteAllOpenPositions wire" {
     assert op.target() == "/v2/positions?cancel_orders=true"
     assert op.format == .Json
     assert op.body is .None
+    assert op.pagination == .None
     verify(op, 207)?
     let _ = alpaca.trading.wire.DeleteAllOpenPositions.decode(fixture(r#"[{"body":{},"status":42,"symbol":"synthetic"}]"#))?
     assert (try alpaca.trading.wire.DeleteAllOpenPositions.decode(fixture("["))) is .Err(.Malformed)
@@ -329,6 +360,7 @@ test "trading getAllOpenPositions wire" {
     assert op.target() == "/v2/positions"
     assert op.format == .Json
     assert op.body is .None
+    assert op.pagination == .None
     verify(op, 200)?
     let _ = alpaca.trading.wire.GetAllOpenPositions.decode(fixture(r#"[{"asset_class":"synthetic","asset_id":"synthetic","asset_marginable":true,"avg_entry_price":"synthetic","avg_entry_swap_rate":"synthetic","change_today":"synthetic","cost_basis":"synthetic","current_price":"synthetic","event_outcome":"synthetic","exchange":"synthetic","lastday_price":"synthetic","market_value":"synthetic","prev_swap_rate":"synthetic","qty":"synthetic","qty_available":"synthetic","side":"synthetic","swap_rate":"synthetic","symbol":"synthetic","unrealized_intraday_pl":"synthetic","unrealized_intraday_plpc":"synthetic","unrealized_pl":"synthetic","unrealized_plpc":"synthetic"}]"#))?
     assert (try alpaca.trading.wire.GetAllOpenPositions.decode(fixture("["))) is .Err(.Malformed)
@@ -341,6 +373,7 @@ test "trading deleteOpenPosition wire" {
     assert op.target() == "/v2/positions/a%2Fb%20%2B?qty=1.25&percentage=1.25"
     assert op.format == .Json
     assert op.body is .None
+    assert op.pagination == .None
     verify(op, 200)?
     let _ = alpaca.trading.wire.DeleteOpenPosition.decode(fixture(r#"{"asset_class":"synthetic","asset_id":"synthetic","broker_reason":{},"canceled_at":"synthetic","client_order_id":"synthetic","created_at":"synthetic","event_outcome":"synthetic","expired_at":"synthetic","expires_at":"synthetic","extended_hours":true,"failed_at":"synthetic","filled_at":"synthetic","filled_avg_price":"synthetic","filled_qty":"synthetic","group_id":"synthetic","group_role":"synthetic","hwm":"synthetic","id":"synthetic","legs":[{"asset_class":"synthetic","asset_id":"synthetic","broker_reason":{},"canceled_at":"synthetic","client_order_id":"synthetic","created_at":"synthetic","expired_at":"synthetic","extended_hours":true,"failed_at":"synthetic","filled_at":"synthetic","filled_avg_price":"synthetic","filled_qty":"synthetic","group_id":"synthetic","group_role":"synthetic","hwm":"synthetic","id":"synthetic","legs":[{}],"limit_price":"synthetic","notional":"synthetic","order_class":"synthetic","order_type":"synthetic","origin":{},"position_intent":"synthetic","qty":"synthetic","replaced_at":"synthetic","replaced_by":"synthetic","replaces":"synthetic","side":"synthetic","status":"synthetic","stop_price":"synthetic","submitted_at":"synthetic","symbol":"synthetic","time_in_force":"synthetic","trail_percent":"synthetic","trail_price":"synthetic","type":"synthetic"}],"limit_price":"synthetic","notional":"synthetic","order_class":"synthetic","order_type":"synthetic","origin":{},"position_intent":"synthetic","qty":"synthetic","ratio_qty":"synthetic","replaced_at":"synthetic","replaced_by":"synthetic","replaces":"synthetic","side":"synthetic","status":"synthetic","stop_price":"synthetic","submitted_at":"synthetic","symbol":"synthetic","time_in_force":"synthetic","trail_percent":"synthetic","trail_price":"synthetic","type":"synthetic"}"#))?
     assert (try alpaca.trading.wire.DeleteOpenPosition.decode(fixture("["))) is .Err(.Malformed)
@@ -353,6 +386,7 @@ test "trading getOpenPosition wire" {
     assert op.target() == "/v2/positions/a%2Fb%20%2B"
     assert op.format == .Json
     assert op.body is .None
+    assert op.pagination == .None
     verify(op, 200)?
     let _ = alpaca.trading.wire.GetOpenPosition.decode(fixture(r#"{"asset_class":"synthetic","asset_id":"synthetic","asset_marginable":true,"avg_entry_price":"synthetic","avg_entry_swap_rate":"synthetic","change_today":"synthetic","cost_basis":"synthetic","current_price":"synthetic","event_outcome":"synthetic","exchange":"synthetic","lastday_price":"synthetic","market_value":"synthetic","prev_swap_rate":"synthetic","qty":"synthetic","qty_available":"synthetic","side":"synthetic","swap_rate":"synthetic","symbol":"synthetic","unrealized_intraday_pl":"synthetic","unrealized_intraday_plpc":"synthetic","unrealized_pl":"synthetic","unrealized_plpc":"synthetic"}"#))?
     assert (try alpaca.trading.wire.GetOpenPosition.decode(fixture("["))) is .Err(.Malformed)
@@ -365,6 +399,7 @@ test "trading optionDoNotExercise wire" {
     assert op.target() == "/v2/positions/a%2Fb%20%2B/do-not-exercise"
     assert op.format == .Empty
     assert op.body is .None
+    assert op.pagination == .None
     verify(op, 200)?
 }
 
@@ -375,6 +410,7 @@ test "trading optionExercise wire" {
     assert op.target() == "/v2/positions/a%2Fb%20%2B/exercise"
     assert op.format == .Empty
     assert op.body is .None
+    assert op.pagination == .None
     verify(op, 200)?
 }
 
@@ -386,6 +422,7 @@ test "trading postTokenizationMint wire" {
     assert op.format == .Json
     assert op.headers[0].name == "Idempotency-Key" && op.headers[0].value == "event-7"
     assert op.body == .Some(r#"{"client_request_id":"synthetic","issuer":"synthetic","network":"synthetic","qty":"synthetic","underlying_symbol":"synthetic","wallet_address":"synthetic"}"#)
+    assert op.pagination == .None
     verify(op, 200)?
     let _ = alpaca.trading.wire.PostTokenizationMint.decode(fixture(r#"{"client_request_id":"synthetic","created_at":"synthetic","issuer":"synthetic","network":"synthetic","qty":"synthetic","status":"synthetic","token_symbol":"synthetic","tokenization_request_id":"synthetic","underlying_symbol":"synthetic"}"#))?
     assert (try alpaca.trading.wire.PostTokenizationMint.decode(fixture("["))) is .Err(.Malformed)
@@ -398,6 +435,7 @@ test "trading getTokenizationRequests wire" {
     assert op.target() == "/v2/tokenization/requests?type=a%2Fb%20%2B&status=a%2Fb%20%2B&underlying_symbol=a%2Fb%20%2B&issuer=a%2Fb%20%2B&network=a%2Fb%20%2B&after=a%2Fb%20%2B&before=a%2Fb%20%2B&limit=7"
     assert op.format == .Json
     assert op.body is .None
+    assert op.pagination == .None
     verify(op, 200)?
     let _ = alpaca.trading.wire.GetTokenizationRequests.decode(fixture(r#"[{"account":"synthetic","client_account_id":"synthetic","client_external_account_id":"synthetic","client_request_id":"synthetic","created_at":"synthetic","fees":"synthetic","issuer":"synthetic","issuer_account":"synthetic","issuer_request_id":"synthetic","network":"synthetic","qty":"synthetic","status":"synthetic","token_symbol":"synthetic","tokenization_request_id":"synthetic","transfer_status":"synthetic","tx_hash":"synthetic","type":"synthetic","underlying_symbol":"synthetic","updated_at":"synthetic","wallet_address":"synthetic"}]"#))?
     assert (try alpaca.trading.wire.GetTokenizationRequests.decode(fixture("["))) is .Err(.Malformed)
@@ -410,6 +448,7 @@ test "trading getTokenizationRequest wire" {
     assert op.target() == "/v2/tokenization/requests/a%2Fb%20%2B"
     assert op.format == .Json
     assert op.body is .None
+    assert op.pagination == .None
     verify(op, 200)?
     let _ = alpaca.trading.wire.GetTokenizationRequest.decode(fixture(r#"{"account":"synthetic","client_account_id":"synthetic","client_external_account_id":"synthetic","client_request_id":"synthetic","created_at":"synthetic","fees":"synthetic","issuer":"synthetic","issuer_account":"synthetic","issuer_request_id":"synthetic","network":"synthetic","qty":"synthetic","status":"synthetic","token_symbol":"synthetic","tokenization_request_id":"synthetic","transfer_status":"synthetic","tx_hash":"synthetic","type":"synthetic","underlying_symbol":"synthetic","updated_at":"synthetic","wallet_address":"synthetic"}"#))?
     assert (try alpaca.trading.wire.GetTokenizationRequest.decode(fixture("["))) is .Err(.Malformed)
@@ -422,6 +461,7 @@ test "trading getTokenizationRequestByClientRequestID wire" {
     assert op.target() == "/v2/tokenization/requests:by_client_request_id?client_request_id=a%2Fb%20%2B"
     assert op.format == .Json
     assert op.body is .None
+    assert op.pagination == .None
     verify(op, 200)?
     let _ = alpaca.trading.wire.GetTokenizationRequestByClientRequestId.decode(fixture(r#"{"account":"synthetic","client_account_id":"synthetic","client_external_account_id":"synthetic","client_request_id":"synthetic","created_at":"synthetic","fees":"synthetic","issuer":"synthetic","issuer_account":"synthetic","issuer_request_id":"synthetic","network":"synthetic","qty":"synthetic","status":"synthetic","token_symbol":"synthetic","tokenization_request_id":"synthetic","transfer_status":"synthetic","tx_hash":"synthetic","type":"synthetic","underlying_symbol":"synthetic","updated_at":"synthetic","wallet_address":"synthetic"}"#))?
     assert (try alpaca.trading.wire.GetTokenizationRequestByClientRequestId.decode(fixture("["))) is .Err(.Malformed)
@@ -434,6 +474,7 @@ test "trading listCryptoFundingWallets wire" {
     assert op.target() == "/v2/wallets?asset=a%2Fb%20%2B&chain=a%2Fb%20%2B&network=a%2Fb%20%2B"
     assert op.format == .Json
     assert op.body is .None
+    assert op.pagination == .None
     verify(op, 200)?
     let _ = alpaca.trading.wire.ListCryptoFundingWallets.decode(fixture(r#"{"address":"synthetic","chain":"synthetic","created_at":"synthetic"}"#))?
     assert (try alpaca.trading.wire.ListCryptoFundingWallets.decode(fixture("["))) is .Err(.Malformed)
@@ -446,6 +487,7 @@ test "trading getCryptoTransferEstimate wire" {
     assert op.target() == "/v2/wallets/fees/estimate?asset=a%2Fb%20%2B&from_address=a%2Fb%20%2B&to_address=a%2Fb%20%2B&amount=a%2Fb%20%2B"
     assert op.format == .Json
     assert op.body is .None
+    assert op.pagination == .None
     verify(op, 200)?
     let _ = alpaca.trading.wire.GetCryptoTransferEstimate.decode(fixture(r#"{"fee":"synthetic","network_fee":"synthetic"}"#))?
     assert (try alpaca.trading.wire.GetCryptoTransferEstimate.decode(fixture("["))) is .Err(.Malformed)
@@ -458,6 +500,7 @@ test "trading listCryptoFundingTransfers wire" {
     assert op.target() == "/v2/wallets/transfers"
     assert op.format == .Json
     assert op.body is .None
+    assert op.pagination == .None
     verify(op, 200)?
     let _ = alpaca.trading.wire.ListCryptoFundingTransfers.decode(fixture(r#"{"amount":"synthetic","asset":"synthetic","chain":"synthetic","created_at":"synthetic"}"#))?
     assert (try alpaca.trading.wire.ListCryptoFundingTransfers.decode(fixture("["))) is .Err(.Malformed)
@@ -470,6 +513,7 @@ test "trading getCryptoFundingTransfer wire" {
     assert op.target() == "/v2/wallets/transfers/a%2Fb%20%2B"
     assert op.format == .Json
     assert op.body is .None
+    assert op.pagination == .None
     verify(op, 200)?
     let _ = alpaca.trading.wire.GetCryptoFundingTransfer.decode(fixture(r#"{"amount":"synthetic","asset":"synthetic","chain":"synthetic","created_at":"synthetic"}"#))?
     assert (try alpaca.trading.wire.GetCryptoFundingTransfer.decode(fixture("["))) is .Err(.Malformed)
@@ -482,6 +526,7 @@ test "trading searchVASPs wire" {
     assert op.target() == "/v2/wallets/travel-rule/vasps?q=a%2Fb%20%2B&emailDomain=a%2Fb%20%2B&chainalysisName=a%2Fb%20%2B&fields=a%2Fb%20%2B&page=7&per_page=7&order=a%2Fb%20%2B&includeSubsidiaryVASPs=true"
     assert op.format == .Json
     assert op.body is .None
+    assert op.pagination == .None
     verify(op, 200)?
     let _ = alpaca.trading.wire.SearchVasPs.decode(fixture(r#"{"page":42,"pages":42,"total":42,"vasps":[{"address":"synthetic","city":"synthetic","country":"synthetic","did":"synthetic","emailDomain":"synthetic","id":"synthetic","name":"synthetic"}]}"#))?
     assert (try alpaca.trading.wire.SearchVasPs.decode(fixture("["))) is .Err(.Malformed)
@@ -494,6 +539,7 @@ test "trading listWhitelistedAddress wire" {
     assert op.target() == "/v2/wallets/whitelists"
     assert op.format == .Json
     assert op.body is .None
+    assert op.pagination == .None
     verify(op, 200)?
     let _ = alpaca.trading.wire.ListWhitelistedAddress.decode(fixture(r#"{"address":"synthetic","asset":"synthetic","chain":"synthetic","created_at":"synthetic"}"#))?
     assert (try alpaca.trading.wire.ListWhitelistedAddress.decode(fixture("["))) is .Err(.Malformed)
@@ -506,6 +552,7 @@ test "trading createWhitelistedAddress wire" {
     assert op.target() == "/v2/wallets/whitelists"
     assert op.format == .Json
     assert op.body == .Some(r#"{"address":"synthetic","asset":"synthetic","chain":"synthetic","travel_rule_info":{"beneficiary_country_of_residence":"synthetic","beneficiary_entity_name":"synthetic","beneficiary_family_name":"synthetic","beneficiary_geographic_address_building_number":"synthetic"}}"#)
+    assert op.pagination == .None
     verify(op, 200)?
     let _ = alpaca.trading.wire.CreateWhitelistedAddress.decode(fixture(r#"{"address":"synthetic","asset":"synthetic","chain":"synthetic","created_at":"synthetic"}"#))?
     assert (try alpaca.trading.wire.CreateWhitelistedAddress.decode(fixture("["))) is .Err(.Malformed)
@@ -518,6 +565,7 @@ test "trading deleteWhitelistedAddress wire" {
     assert op.target() == "/v2/wallets/whitelists/a%2Fb%20%2B"
     assert op.format == .Empty
     assert op.body is .None
+    assert op.pagination == .None
     verify(op, 200)?
 }
 
@@ -528,6 +576,7 @@ test "trading updateWhitelistedAddressTravelRuleInfo wire" {
     assert op.target() == "/v2/wallets/whitelists/a%2Fb%20%2B/travel-rule-info"
     assert op.format == .Empty
     assert op.body == .Some(r#"{"travel_rule_info":{"beneficiary_country_of_residence":"synthetic","beneficiary_entity_name":"synthetic","beneficiary_family_name":"synthetic","beneficiary_geographic_address_building_number":"synthetic"}}"#)
+    assert op.pagination == .None
     verify(op, 200)?
 }
 
@@ -538,6 +587,7 @@ test "trading getWatchlists wire" {
     assert op.target() == "/v2/watchlists"
     assert op.format == .Json
     assert op.body is .None
+    assert op.pagination == .None
     verify(op, 200)?
     let _ = alpaca.trading.wire.GetWatchlists.decode(fixture(r#"[{"account_id":"synthetic","created_at":"synthetic","id":"synthetic","name":"synthetic","updated_at":"synthetic"}]"#))?
     assert (try alpaca.trading.wire.GetWatchlists.decode(fixture("["))) is .Err(.Malformed)
@@ -550,6 +600,7 @@ test "trading postWatchlist wire" {
     assert op.target() == "/v2/watchlists"
     assert op.format == .Json
     assert op.body == .Some(r#"{"name":"synthetic","symbols":["synthetic"]}"#)
+    assert op.pagination == .None
     verify(op, 200)?
     let _ = alpaca.trading.wire.PostWatchlist.decode(fixture(r#"{"account_id":"synthetic","assets":[{"attributes":["synthetic"],"borrow_status":"synthetic","class":"synthetic","cusip":"synthetic","exchange":"synthetic","fractionable":true,"id":"synthetic","maintenance_margin_requirement":73,"margin_requirement_long":"synthetic","margin_requirement_short":"synthetic","marginable":true,"min_order_size":"synthetic","min_trade_increment":"synthetic","name":"synthetic","price_increment":"synthetic","shortable":true,"status":"synthetic","symbol":"synthetic","tradable":true}],"created_at":"synthetic","id":"synthetic","name":"synthetic","updated_at":"synthetic"}"#))?
     assert (try alpaca.trading.wire.PostWatchlist.decode(fixture("["))) is .Err(.Malformed)
@@ -562,6 +613,7 @@ test "trading deleteWatchlistById wire" {
     assert op.target() == "/v2/watchlists/a%2Fb%20%2B"
     assert op.format == .Empty
     assert op.body is .None
+    assert op.pagination == .None
     verify(op, 204)?
 }
 
@@ -572,6 +624,7 @@ test "trading getWatchlistById wire" {
     assert op.target() == "/v2/watchlists/a%2Fb%20%2B"
     assert op.format == .Json
     assert op.body is .None
+    assert op.pagination == .None
     verify(op, 200)?
     let _ = alpaca.trading.wire.GetWatchlistById.decode(fixture(r#"{"account_id":"synthetic","assets":[{"attributes":["synthetic"],"borrow_status":"synthetic","class":"synthetic","cusip":"synthetic","exchange":"synthetic","fractionable":true,"id":"synthetic","maintenance_margin_requirement":73,"margin_requirement_long":"synthetic","margin_requirement_short":"synthetic","marginable":true,"min_order_size":"synthetic","min_trade_increment":"synthetic","name":"synthetic","price_increment":"synthetic","shortable":true,"status":"synthetic","symbol":"synthetic","tradable":true}],"created_at":"synthetic","id":"synthetic","name":"synthetic","updated_at":"synthetic"}"#))?
     assert (try alpaca.trading.wire.GetWatchlistById.decode(fixture("["))) is .Err(.Malformed)
@@ -584,6 +637,7 @@ test "trading addAssetToWatchlist wire" {
     assert op.target() == "/v2/watchlists/a%2Fb%20%2B"
     assert op.format == .Json
     assert op.body == .Some(r#"{"symbol":"synthetic"}"#)
+    assert op.pagination == .None
     verify(op, 200)?
     let _ = alpaca.trading.wire.AddAssetToWatchlist.decode(fixture(r#"{"account_id":"synthetic","assets":[{"attributes":["synthetic"],"borrow_status":"synthetic","class":"synthetic","cusip":"synthetic","exchange":"synthetic","fractionable":true,"id":"synthetic","maintenance_margin_requirement":73,"margin_requirement_long":"synthetic","margin_requirement_short":"synthetic","marginable":true,"min_order_size":"synthetic","min_trade_increment":"synthetic","name":"synthetic","price_increment":"synthetic","shortable":true,"status":"synthetic","symbol":"synthetic","tradable":true}],"created_at":"synthetic","id":"synthetic","name":"synthetic","updated_at":"synthetic"}"#))?
     assert (try alpaca.trading.wire.AddAssetToWatchlist.decode(fixture("["))) is .Err(.Malformed)
@@ -596,6 +650,7 @@ test "trading updateWatchlistById wire" {
     assert op.target() == "/v2/watchlists/a%2Fb%20%2B"
     assert op.format == .Json
     assert op.body == .Some(r#"{"name":"synthetic","symbols":["synthetic"]}"#)
+    assert op.pagination == .None
     verify(op, 200)?
     let _ = alpaca.trading.wire.UpdateWatchlistById.decode(fixture(r#"{"account_id":"synthetic","assets":[{"attributes":["synthetic"],"borrow_status":"synthetic","class":"synthetic","cusip":"synthetic","exchange":"synthetic","fractionable":true,"id":"synthetic","maintenance_margin_requirement":73,"margin_requirement_long":"synthetic","margin_requirement_short":"synthetic","marginable":true,"min_order_size":"synthetic","min_trade_increment":"synthetic","name":"synthetic","price_increment":"synthetic","shortable":true,"status":"synthetic","symbol":"synthetic","tradable":true}],"created_at":"synthetic","id":"synthetic","name":"synthetic","updated_at":"synthetic"}"#))?
     assert (try alpaca.trading.wire.UpdateWatchlistById.decode(fixture("["))) is .Err(.Malformed)
@@ -608,6 +663,7 @@ test "trading removeAssetFromWatchlist wire" {
     assert op.target() == "/v2/watchlists/a%2Fb%20%2B/a%2Fb%20%2B"
     assert op.format == .Json
     assert op.body is .None
+    assert op.pagination == .None
     verify(op, 200)?
     let _ = alpaca.trading.wire.RemoveAssetFromWatchlist.decode(fixture(r#"{"account_id":"synthetic","assets":[{"attributes":["synthetic"],"borrow_status":"synthetic","class":"synthetic","cusip":"synthetic","exchange":"synthetic","fractionable":true,"id":"synthetic","maintenance_margin_requirement":73,"margin_requirement_long":"synthetic","margin_requirement_short":"synthetic","marginable":true,"min_order_size":"synthetic","min_trade_increment":"synthetic","name":"synthetic","price_increment":"synthetic","shortable":true,"status":"synthetic","symbol":"synthetic","tradable":true}],"created_at":"synthetic","id":"synthetic","name":"synthetic","updated_at":"synthetic"}"#))?
     assert (try alpaca.trading.wire.RemoveAssetFromWatchlist.decode(fixture("["))) is .Err(.Malformed)
@@ -620,6 +676,7 @@ test "trading deleteWatchlistByName wire" {
     assert op.target() == "/v2/watchlists:by_name?name=a%2Fb%20%2B"
     assert op.format == .Empty
     assert op.body is .None
+    assert op.pagination == .None
     verify(op, 204)?
 }
 
@@ -630,6 +687,7 @@ test "trading getWatchlistByName wire" {
     assert op.target() == "/v2/watchlists:by_name?name=a%2Fb%20%2B"
     assert op.format == .Json
     assert op.body is .None
+    assert op.pagination == .None
     verify(op, 200)?
     let _ = alpaca.trading.wire.GetWatchlistByName.decode(fixture(r#"{"account_id":"synthetic","assets":[{"attributes":["synthetic"],"borrow_status":"synthetic","class":"synthetic","cusip":"synthetic","exchange":"synthetic","fractionable":true,"id":"synthetic","maintenance_margin_requirement":73,"margin_requirement_long":"synthetic","margin_requirement_short":"synthetic","marginable":true,"min_order_size":"synthetic","min_trade_increment":"synthetic","name":"synthetic","price_increment":"synthetic","shortable":true,"status":"synthetic","symbol":"synthetic","tradable":true}],"created_at":"synthetic","id":"synthetic","name":"synthetic","updated_at":"synthetic"}"#))?
     assert (try alpaca.trading.wire.GetWatchlistByName.decode(fixture("["))) is .Err(.Malformed)
@@ -642,6 +700,7 @@ test "trading addAssetToWatchlistByName wire" {
     assert op.target() == "/v2/watchlists:by_name?name=a%2Fb%20%2B"
     assert op.format == .Json
     assert op.body == .Some(r#"{"symbol":"synthetic"}"#)
+    assert op.pagination == .None
     verify(op, 200)?
     let _ = alpaca.trading.wire.AddAssetToWatchlistByName.decode(fixture(r#"{"account_id":"synthetic","assets":[{"attributes":["synthetic"],"borrow_status":"synthetic","class":"synthetic","cusip":"synthetic","exchange":"synthetic","fractionable":true,"id":"synthetic","maintenance_margin_requirement":73,"margin_requirement_long":"synthetic","margin_requirement_short":"synthetic","marginable":true,"min_order_size":"synthetic","min_trade_increment":"synthetic","name":"synthetic","price_increment":"synthetic","shortable":true,"status":"synthetic","symbol":"synthetic","tradable":true}],"created_at":"synthetic","id":"synthetic","name":"synthetic","updated_at":"synthetic"}"#))?
     assert (try alpaca.trading.wire.AddAssetToWatchlistByName.decode(fixture("["))) is .Err(.Malformed)
@@ -654,6 +713,7 @@ test "trading updateWatchlistByName wire" {
     assert op.target() == "/v2/watchlists:by_name?name=a%2Fb%20%2B"
     assert op.format == .Json
     assert op.body == .Some(r#"{"name":"synthetic","symbols":["synthetic"]}"#)
+    assert op.pagination == .None
     verify(op, 200)?
     let _ = alpaca.trading.wire.UpdateWatchlistByName.decode(fixture(r#"{"account_id":"synthetic","assets":[{"attributes":["synthetic"],"borrow_status":"synthetic","class":"synthetic","cusip":"synthetic","exchange":"synthetic","fractionable":true,"id":"synthetic","maintenance_margin_requirement":73,"margin_requirement_long":"synthetic","margin_requirement_short":"synthetic","marginable":true,"min_order_size":"synthetic","min_trade_increment":"synthetic","name":"synthetic","price_increment":"synthetic","shortable":true,"status":"synthetic","symbol":"synthetic","tradable":true}],"created_at":"synthetic","id":"synthetic","name":"synthetic","updated_at":"synthetic"}"#))?
     assert (try alpaca.trading.wire.UpdateWatchlistByName.decode(fixture("["))) is .Err(.Malformed)
@@ -666,6 +726,7 @@ test "trading Calendar wire" {
     assert op.target() == "/v3/calendar/a%2Fb%20%2B?start=a%2Fb%20%2B&end=a%2Fb%20%2B&timezone=a%2Fb%20%2B"
     assert op.format == .Json
     assert op.body is .None
+    assert op.pagination == .None
     verify(op, 200)?
     let _ = alpaca.trading.wire.Calendar.decode(fixture(r#"{"calendar":[{"core_end":"synthetic","core_start":"synthetic","date":"synthetic","lunch_end":"synthetic"}],"market":{"acronym":"synthetic","bic":"synthetic","mic":"synthetic","name":"synthetic","timezone":"synthetic"}}"#))?
     assert (try alpaca.trading.wire.Calendar.decode(fixture("["))) is .Err(.Malformed)
@@ -678,6 +739,7 @@ test "trading Clock wire" {
     assert op.target() == "/v3/clock?markets=a%2Fb%20%2B&time=a%2Fb%20%2B"
     assert op.format == .Json
     assert op.body is .None
+    assert op.pagination == .None
     verify(op, 200)?
     let _ = alpaca.trading.wire.Clock.decode(fixture(r#"{"clocks":[{"is_market_day":true,"market":{},"next_market_close":"synthetic","next_market_open":"synthetic","phase":"synthetic","phase_until":"synthetic","timestamp":"synthetic"}]}"#))?
     assert (try alpaca.trading.wire.Clock.decode(fixture("["))) is .Err(.Malformed)

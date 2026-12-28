@@ -10,6 +10,7 @@ on:
         options:
           - '5'
           - '15'
+          - 'both'
       builds:
         description: Include three isolated build trials per native SDK
         type: boolean
@@ -58,10 +59,18 @@ jobs:
         env:
           ROUNDS: ${{ inputs.rounds }}
         run: |
-          benchmarks/run --rounds "$ROUNDS" --output-dir build/benchmark
+          # A full refresh shares one runner, dependency setup and release build.
+          rounds="$ROUNDS"
+          if [[ "$rounds" == both ]]; then rounds=5; fi
+          benchmarks/run --rounds "$rounds" --output-dir build/benchmark
           python3 benchmarks/run.py --check --output-dir build/benchmark
           git diff --exit-code -- README.md benchmarks package.lock
           cat build/benchmark/RESULTS.md >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$ROUNDS" == both ]]; then
+            python3 benchmarks/run.py --rounds 15 --output-dir build/benchmark/extended
+            python3 benchmarks/run.py --check --output-dir build/benchmark/extended
+            cat build/benchmark/extended/RESULTS.md >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Measure native builds with disposable caches
         if: inputs.builds
         run: |
@@ -78,5 +87,7 @@ jobs:
             build/benchmark/RESULTS.md
             build/benchmark/BUILDS.md
             build/benchmark/builds.json
+            build/benchmark/extended/*.json
+            build/benchmark/extended/*.md
           if-no-files-found: error
           retention-days: 30

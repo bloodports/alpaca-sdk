@@ -68,21 +68,21 @@ The unchanged order builder also measured 7.5% faster across runs. The changes c
 
 ## Run on GitHub
 
-Open [Actions → SDK benchmarks](https://github.com/bloodports/alpaca-sdk/actions/workflows/benchmark.yml), select **Run workflow**, pick a trusted branch and choose **5** (standard) or **15** (extended) fresh processes per SDK. Enable **Include three isolated build trials per native SDK** to measure development builds as well. The CLI equivalent with builds enabled is
+Open [Actions → SDK benchmarks](https://github.com/bloodports/alpaca-sdk/actions/workflows/benchmark.yml), select **Run workflow**, pick a trusted branch and choose **5** (standard) or **15** (extended) fresh processes per SDK. Choose **both** to run the two suites in sequence on one runner using the same binaries. Enable **Include three isolated build trials per native SDK** to measure development builds as well. The CLI equivalent with builds enabled is
 
 ```sh
-gh workflow run benchmark.yml --repo bloodports/alpaca-sdk --ref main -f rounds=5 -f builds=true
+gh workflow run benchmark.yml --repo bloodports/alpaca-sdk --ref main -f rounds=both -f builds=true
 ```
 
 The manual job uses one `blacksmith-2vcpu-ubuntu-2404` runner. The organization must enable the [Blacksmith GitHub app](https://docs.blacksmith.sh/introduction/quickstart) for this repository. The job fetches the pinned compiler, runtimes, SDKs and dependencies before measuring. The timed workloads use only synthetic data. No Alpaca credentials are needed.
 
-Read the **Summary** tab and download the `sdk-benchmarks-…` artifact within 30 days. It contains `RESULTS.md` and `results.json` with the commit, UTC timestamp, host, tool versions, checksums and all 2,625 or 7,875 timed batches. The optional build step adds `BUILDS.md` and `builds.json`. The workflow has read-only repository permissions and leaves the baseline alone. Push and PR checks validate the saved benchmark and compile the Blood harness. They never run the timing suite.
+Read the **Summary** tab and download the `sdk-benchmarks-…` artifact within 30 days. It contains `RESULTS.md` and `results.json` with the commit, UTC timestamp, host, tool versions, checksums and all 2,625 or 7,875 timed batches. With `both`, the longer run is stored under `extended/`. The optional build step adds `BUILDS.md` and `builds.json`. The workflow has read-only repository permissions and leaves the baseline alone. Push and PR checks validate the saved benchmark and compile the Blood harness. They never run the timing suite.
 
 Compare runs on the same runner class and check the CPU model. Each row reports the fastest and slowest process medians alongside the pooled rate. Wide ranges can make small differences inconclusive. Overall throughput includes every timed batch, so occasional stalls can lower it even when p50 stays flat. The runner can vary between jobs.
 
 ## Reproduce
 
-Use Blood 0.0.25 with Clang 18.1.3 (Blacksmith) or Clang 19 (local), Python 3.12, Node 24 with npm, rustup, pkg-config, OpenSSL development headers, GNU time and du, Git and a writable scratch directory. Complete the SDK’s one-time `blood pkg fetch` first. Exact versions are in the result file. From the repository root run the following.
+Use Blood 0.0.26 with Clang 18.1.3 (Blacksmith) or Clang 19 (local), Python 3.12, Node 24 with npm, rustup, pkg-config, OpenSSL development headers, GNU time and du, Git and a writable scratch directory. Complete the SDK’s one-time `blood pkg fetch` first. Exact versions are in the result file. From the repository root run the following.
 
 ```sh
 export ALPACA_REFS="$(mktemp -d)"

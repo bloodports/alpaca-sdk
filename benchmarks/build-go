@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+repo="$ALPACA_REFS/alpaca-trade-api-go"
+root=$PWD
+python3 - "$repo" <<'PY'
+import json, sys
+from pathlib import Path
+target = Path(sys.argv[1]) / "marketdata/stream/bench_bridge.go"
+Path("build/overlay.json").write_text(json.dumps({"Replace": {
+    str(target): str(Path("benchmarks/go/bridge.go").resolve())}}))
+PY
+cd "$repo"
+GOTOOLCHAIN=local GOPROXY=off "$ALPACA_REFS/go/bin/go" build -mod=readonly -overlay="$root/build/overlay.json" -o "$root/build/go-bench" "$root/benchmarks/go/main.go"

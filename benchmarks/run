@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+: "${ALPACA_REFS:?set ALPACA_REFS to the absolute scratch directory}"
+mkdir -p build
+"$ALPACA_REFS/venv/bin/python" benchmarks/fixtures.py
+blood build measure.main --frozen -o build/measure
+benchmarks/build-go
+python3 benchmarks/run.py

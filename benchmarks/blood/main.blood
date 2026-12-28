@@ -1,0 +1,64 @@
+namespace measure
+
+priv fn order() -> str fails { alpaca.core.Error } {
+    let o = alpaca.trading.Order {
+        symbol: "SYN", side: .Buy, amount: .Quantity("5"),
+        kind: .Limit("123.45"), client_order_id: .Some("bench"),
+    }
+    o.request()?.body ?? ""
+}
+
+priv fn page(raw: str, index: u64) -> u64 fails { alpaca.core.Error } {
+    let result = std.json.decode<alpaca.models.market_data.StockBarsResp>(raw) catch { _ => fail .Malformed }
+    if index == 63 { assert result.next_page_token is .None }
+    else { assert result.next_page_token == .Some("opaque+/${index+1}=") }
+    let .Some(bars) = result.bars else { fail .Malformed }
+    let count: u64 = 0
+    for symbol in bars.keys_view() {
+        let .Some(rows) = bars.get_view(symbol) else { fail .Malformed }
+        count += rows.len()
+    }
+    count
+}
+
+priv fn dispatch(bytes: [u8]) -> u64 fails { alpaca.core.Error } {
+    let batch = alpaca.streaming.decode_frame(.MessagePack, bytes, false, 128)?
+    let sum: u64 = 0
+    for item in batch {
+        if item.kind == "t" {
+            let .Some(id) = item.payload.get_view("i") else { fail .Malformed }
+            sum += id.as_u64() ?? 0
+        }
+    }
+    sum
+}
+
+priv fn work(kind: str, pages: Vec<str>, frame: [u8]) -> u64 fails { alpaca.core.Error } {
+    let sum: u64 = 0
+    match kind {
+        "json" => for _ in 0..8 { sum += page(pages[0], 0)? },
+        "pages" => for i in 0..64 { sum += page(pages[i], i)? },
+        "request" => for _ in 0..256 { sum += order()?.len() },
+        "stream" => for _ in 0..16 { sum += dispatch(frame)? },
+        _ => fail .Invalid,
+    }
+    sum
+}
+
+pub fn main() fails { std.sys.IoError, std.Malformed, alpaca.core.Error } {
+    provide { std.sys.Host } {
+        if std.os.args().len() > 0 { return }
+        let pages = std.sys.Fs.read_text("build/pages.ndjson")?.lines()
+        let frame = std.sys.Fs.read("benchmarks/fixtures/trades.msgpack")?
+        assert pages.len() == 64
+        std.sys.Stdio.write_out("${order()?}\n")?
+        for kind in ["json", "request", "pages", "stream"] {
+            for i in 0..30 {
+                let start = std.perf.now_ns()
+                let total = work(kind, pages, frame)?
+                let elapsed = std.perf.now_ns() - start
+                if i >= 5 { std.sys.Stdio.write_out("$kind $elapsed $total\n")? }
+            }
+        }
+    }
+}

@@ -1,0 +1,69 @@
+name: SDK benchmarks
+on:
+  workflow_dispatch:
+    inputs:
+      rounds:
+        description: Fresh processes per SDK
+        type: choice
+        required: true
+        default: '5'
+        options:
+          - '5'
+          - '15'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sdk-benchmarks-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  compare:
+    name: Blood, Python, TypeScript and Go
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12.14'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Prepare compilers, pinned SDKs and dependencies
+        run: |
+          if [[ ! -x /usr/bin/time ]]; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends time
+          fi
+          scripts/install-blood "$RUNNER_TEMP/blood"
+          echo "$RUNNER_TEMP/blood" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/blood/blood" pkg fetch
+          git diff --exit-code -- package.lock
+          export ALPACA_REFS="$RUNNER_TEMP/alpaca-refs"
+          echo "ALPACA_REFS=$ALPACA_REFS" >> "$GITHUB_ENV"
+          benchmarks/setup
+      - name: Measure all four SDKs on synthetic fixtures
+        env:
+          ROUNDS: ${{ inputs.rounds }}
+        run: |
+          benchmarks/run --rounds "$ROUNDS" --output-dir build/benchmark
+          python3 benchmarks/run.py --check --output-dir build/benchmark
+          git diff --exit-code -- README.md benchmarks package.lock
+          cat build/benchmark/RESULTS.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Save validated measurements
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sdk-benchmarks-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            build/benchmark/results.json
+            build/benchmark/RESULTS.md
+          if-no-files-found: error
+          retention-days: 30

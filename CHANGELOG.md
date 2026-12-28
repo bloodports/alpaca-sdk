@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+* Move CI to Blacksmith and add manual four-SDK benchmarks with downloadable samples, process ranges and overall throughput.
 * Establish one native Blood package for Trading, Market Data and Broker, with pinned wire facts, generated records, operation builders, contract tests and a searchable index.
 * Add explicit environment selection, credential layers, token exchange, bounded GET retries, exact decimal handling and seven paging strategies.
 * Add typed bar pagination across six market products, common Trading and Market Data lookups and account-scoped Broker operations.

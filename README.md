@@ -85,9 +85,11 @@ scripts/ci
 blood test --release --frozen
 ```
 
-After the one-time dependency fetch, the gate runs offline. It checks generated output and whitespace, verifies the lock, runs Blood check and lint, builds the demo and benchmark, runs the demo and executes native tests. Blood 0.0.25 has no source formatter. Pushes and PRs target Linux x86-64. Manual dispatch adds Linux arm64 and macOS arm64. Only Linux x86-64 was verified here.
+After the one-time dependency fetch, the gate runs offline. It checks generated output and whitespace, verifies the lock, runs Blood check and lint, builds the demo and benchmark, runs the demo and executes native tests. Blood 0.0.25 has no source formatter. [Blood CI](https://github.com/bloodports/alpaca-sdk/actions/workflows/ci.yml) runs on Blacksmith Linux x86-64 for pushes and PRs. Manual dispatch can add Linux arm64 and macOS arm64. The recorded local verification covers Linux x86-64.
 
 ## Local performance
+
+To measure a branch, open [SDK benchmarks](https://github.com/bloodports/alpaca-sdk/actions/workflows/benchmark.yml) and select **Run workflow**. Choose 5 or 15 processes per SDK. The Blacksmith job reports latency, throughput, variation across processes, startup and peak memory. Download the raw JSON and Markdown report from the run. The checked-in comparison below stays unchanged.
 
 The [offline benchmark](benchmarks/README.md) compares Blood to pinned official Python, TypeScript and Go SDKs on identical synthetic inputs. Median throughput on one logical CPU of an AMD EPYC 9V74 Cloud host, with five processes and 125 measured batches per SDK per workload, was as follows.
 

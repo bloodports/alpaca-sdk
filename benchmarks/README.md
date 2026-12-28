@@ -2,7 +2,21 @@
 
 [Measured results](RESULTS.md) · [All samples and host details](results.json) · [SDK commits](../docs/upstream.json)
 
-The four runners process identical synthetic inputs. They do no HTTP, connect to no market feeds and never submit a request. The measurements describe local processing on a shared Linux x86-64 Cloud machine. They cannot predict execution quality, fill time, connection latency or performance in another environment.
+The four runners process identical synthetic inputs. They do no HTTP, connect to no market feeds and never submit a request. The checked-in measurements describe local processing on a shared Linux x86-64 Cloud machine. They cannot predict execution quality, fill time, connection latency or performance in another environment.
+
+## Run on GitHub
+
+Open [Actions → SDK benchmarks](https://github.com/bloodports/alpaca-sdk/actions/workflows/benchmark.yml), select **Run workflow**, pick a trusted branch and choose **5** (standard) or **15** (extended) fresh processes per SDK. The CLI equivalent is
+
+```sh
+gh workflow run benchmark.yml --repo bloodports/alpaca-sdk --ref main -f rounds=5
+```
+
+The manual job uses one `blacksmith-2vcpu-ubuntu-2404` runner. The organization must enable the [Blacksmith GitHub app](https://docs.blacksmith.sh/introduction/quickstart) for this repository. The job fetches the pinned compiler, runtimes, SDKs and dependencies before measuring. The timed workloads use only synthetic data. No Alpaca credentials are needed.
+
+Read the **Summary** tab and download the `sdk-benchmarks-…` artifact within 30 days. It contains `RESULTS.md` and `results.json` with the commit, UTC timestamp, host, tool versions, checksums and all 2,000 or 6,000 timed batches. The workflow has read-only repository permissions and leaves the baseline alone. Push and PR checks validate the saved benchmark and compile the Blood harness. They never run the four-way timing suite.
+
+Compare runs on the same runner class and check the CPU model. Each row reports the fastest and slowest process medians alongside the pooled rate. Wide ranges can make small differences inconclusive. Overall throughput includes every timed batch, so occasional stalls can lower it even when p50 stays flat. The runner can vary between jobs.
 
 ## Reproduce
 
@@ -11,17 +25,19 @@ Use Blood 0.0.25 with Clang 19, Python 3.12, Node 24 with npm, GNU time, Git and
 ```sh
 export ALPACA_REFS="$(mktemp -d)"
 benchmarks/setup         # network required for tools and pinned references
-benchmarks/run           # local data only, rewrites results.json and RESULTS.md
-python3 benchmarks/run.py --summary-only
+benchmarks/run --rounds 5 --output-dir build/benchmark
+python3 benchmarks/run.py --check --output-dir build/benchmark
 ```
 
-The online step fetches the three commits into scratch. Python packages are pinned in `requirements.txt`, the TypeScript checkout supplies its npm lock, and the Go checkout supplies go.mod and go.sum. The source build of alpaca-py uses a dynamic version, so the commit is the identifier. The Go toolchain archive is checksum-verified. The offline build uses a Go overlay to expose the SDK's private message dispatcher to the harness without changing the reference checkout. Normal SDK users and CI do not need any comparison runners.
+Use `--rounds 15` for a longer run. To deliberately replace the checked-in baseline, run `benchmarks/run` without arguments. This updates the raw data, report and root README table. Use `python3 benchmarks/run.py --summary-only` to regenerate the tables from existing measurements.
+
+The online step fetches the three commits into scratch. Python packages are pinned in `requirements.txt`, the TypeScript checkout supplies its npm lock, and the Go checkout supplies go.mod and go.sum. The source build of alpaca-py uses a dynamic version, so the commit is the identifier. The Go toolchain archive is checksum-verified. The offline build uses a Go overlay to expose the SDK's private message dispatcher to the harness without changing the reference checkout. Only the comparison workflow needs all four runtimes.
 
 ## Method
 
-* Five fresh processes per SDK, rotating their order. Each workload discards five warm-up batches and measures 25 more. Each summary pools 125 samples. p50 is the median, p95 uses nearest rank. Items/s divides batch size by p50 seconds. All four runners use monotonic nanosecond clocks and the same workload order.
+* Five fresh processes per SDK by default, or 15 for extended runs, rotating their order. Each workload discards five warm-up batches and measures 25 more. Each summary pools 125 or 375 samples per SDK and workload. p50 is the median, p95 uses nearest rank. Median items/s divides batch size by p50 seconds. All four runners use monotonic nanosecond clocks and the same workload order.
 * One logical CPU via Linux affinity. Go and OpenBLAS each use one worker. Blood uses `blood build measure.main --release --frozen`, Go uses `go build`, TypeScript uses the official tsup build, and CPython runs the installed wheel. Fixture reads, result output and startup are outside the timed loops.
-* Startup measures spawning through exiting an otherwise empty runner with its imports. This includes interpreter and module initialization. No filesystem caches were flushed. GNU time reports peak resident memory for the entire workload process in KiB. The summary uses the median of the five process measurements, including runtime and fixtures. Memory is not allocated bytes per operation.
+* Startup measures spawning through exiting an otherwise empty runner with its imports. This includes interpreter and module initialization. No filesystem caches were flushed. GNU time reports peak resident memory for the entire workload process in KiB. The summary uses the median across the process measurements, including runtime and fixtures. Memory is not allocated bytes per operation.
 * Outside the timed loops each SDK also decodes the first SYN candle and trade. The controller checks their timestamps, opening price, high, low, close, volume, trade count, VWAP, price, size, symbol, ID, exchange, conditions and tape against the fixture values. It accepts different UTC and decimal spellings. It checks every measured count and ID sum. It compares the seven common limit-order fields, normalizing quantities and prices with decimal arithmetic. Raw outputs retain different key orders, omitted fields, numeric representations and Go's additional null/default fields.
 
 | Batch | Work in one sample |

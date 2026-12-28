@@ -1,23 +1,33 @@
-name: Blood
+name: Blood CI
 on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      full_matrix:
+        description: Include Linux arm64 and macOS arm64
+        required: true
+        type: boolean
+        default: true
 
 permissions:
   contents: read
 
 concurrency:
-  group: blood-${{ github.workflow }}-${{ github.ref }}
+  group: blood-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:
-  offline:
+  verify:
+    name: Verify on ${{ matrix.runner }}
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["ubuntu-24.04","ubuntu-24.04-arm","macos-15"]' || '["ubuntu-24.04"]') }}
-    runs-on: ${{ matrix.os }}
+        runner: >-
+          ${{ fromJSON(inputs.full_matrix &&
+            '["blacksmith-2vcpu-ubuntu-2404","blacksmith-2vcpu-ubuntu-2404-arm","blacksmith-6vcpu-macos-15"]' ||
+            '["blacksmith-2vcpu-ubuntu-2404"]') }}
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -31,5 +41,5 @@ jobs:
           "$RUNNER_TEMP/blood/blood" pkg fetch
           git diff --exit-code -- package.lock
           clang --version
-      - name: Verify offline
+      - name: Check, lint, build and test offline
         run: scripts/ci

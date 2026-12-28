@@ -1,0 +1,166 @@
+namespace alpaca.streaming
+
+priv fn auth_ok() -> Vec<u8> {
+    std.bytes.of_str(r#"[{"T":"success","msg":"authenticated"}]"#)
+}
+
+priv fn trade_frame() -> Vec<u8> {
+    std.bytes.of_str(r#"[{"T":"t","S":"SYN","t":"2026-01-01T00:00:00.123456789Z","i":18446744073709551615,"p":1.23456789123456789}]"#)
+}
+
+test "stock replay restores desired subscriptions and deduplicates stable trades" {
+    provide { Credentials("synthetic", "mock") } {
+        let session = Session.new(.Iex, .Json, 8)?
+        assert session.change(.Trades, ["SYN", "SYN"], true)? is .None
+        let _ = session.begin()?
+        let greeting = session.receive(std.bytes.of_str(r#"[{"T":"success","msg":"connected"}]"#))?
+        assert greeting.reply is .None
+        let ack = session.receive(auth_ok())?
+        assert std.text.from_utf8(ack.reply ?? [])? == r#"{"action":"subscribe","trades":["SYN"]}"#
+        assert session.phase() == .Ready
+        let first = session.receive(trade_frame())?
+        assert first.events.len() == 1
+        let trade = first.events[0].decode<alpaca.models.market_data.StockTrade>()?
+        assert trade.i == .Some(std.u64.MAX)
+        assert trade.p is .Some(p) && p.text == "1.23456789123456789"
+        session.disconnected()
+        let _ = session.begin()?
+        assert session.receive(auth_ok())?.reply == ack.reply
+        assert session.receive(trade_frame())?.events.is_empty()
+        let delta = session.change(.Trades, ["SYN"], false)?
+        assert std.text.from_utf8(delta ?? [])? == r#"{"action":"unsubscribe","trades":["SYN"]}"#
+        session.cancel()
+        assert (try session.begin()) is .Err(.Cancelled)
+        assert (try session.receive(trade_frame())) is .Err(.Cancelled)
+    }
+}
+
+test "options use MessagePack control and Timestamp extension frames" {
+    provide { Credentials("mock", "synthetic") } {
+        let s = Session.new(.Opra, .Json, 3)?
+        assert s.encoding() == .MessagePack
+        assert s.url(.DataSandbox)? == "wss://stream.data.sandbox.alpaca.markets/v1beta1/opra"
+        assert (try s.change(.Quotes, ["*"], true)) is .Err(.Invalid)
+        let _ = s.change(.Quotes, ["SYN"], true)?
+        let bytes = s.begin()?
+        let auth = s.encoding().decode(bytes)?
+        assert alpaca.core.text(auth, "action")? == "auth"
+        let ack = s.encoding().control(std.json.Value.parse_bytes(auth_ok())?)?
+        let reply = s.receive(ack)?.reply ?? []
+        let decoded = s.encoding().decode(reply)?
+        assert decoded.get("quotes")?.at(0)?.as_str() == .Some("SYN")
+        let w = msgpack.Writer.new()
+        w.write_array_len(1)
+        w.write_map_len(5)
+        w.write_str("T")?
+        w.write_str("q")?
+        w.write_str("S")?
+        w.write_str("SYN")?
+        w.write_str("t")?
+        w.write_timestamp(msgpack.Timestamp.new(0, 123456789)?)
+        w.write_str("ap")?
+        w.write_f64(1.25)
+        w.write_str("as")?
+        w.write_uint64(std.u64.MAX)
+        let batch = s.receive(w.view_of())?
+        let v = batch.events[0].payload
+        assert alpaca.core.text(v, "t")? == "1970-01-01T00:00:00.123456789Z"
+        assert v.get("ap")?.encode() == "1.25"
+        assert v.get("as")?.as_u64() == .Some(std.u64.MAX)
+    }
+}
+
+test "paper binary JSON trade updates require listen after authorization" {
+    provide { Credentials("mock", "synthetic") } {
+        let s = Session.new(.TradeUpdates, .Json, 1)?
+        assert s.url(.Paper)? == "wss://paper-api.alpaca.markets/stream"
+        assert (try s.url(.Data)) is .Err(.WrongEnvironment)
+        let _ = s.begin()?
+        let authorized = std.bytes.of_str(r#"{"stream":"authorization","data":{"status":"authorized"}}"#)
+        let listen = s.receive(authorized)?.reply ?? []
+        assert std.text.from_utf8(listen)? == r#"{"action":"listen","data":{"streams":["trade_updates"]}}"#
+        let frame = std.bytes.of_str(r#"{"stream":"trade_updates","data":{"event":"fill","event_id":"abc"}}"#)
+        assert s.receive(frame)?.events.len() == 1
+        assert s.receive(frame)?.events.is_empty()
+        assert std.text.from_utf8(s.listen(false)? ?? [])? == r#"{"action":"listen","data":{"streams":[]}}"#
+    }
+}
+
+test "malformed input, protocol errors and backpressure are explicit" {
+    assert (try decode_frame(.MessagePack, [193], false, 2)) is .Err(.Malformed)
+    assert (try decode_frame(.Json, std.bytes.of_str("[{}]"), false, 2)) is .Err(.Malformed)
+    assert (try decode_frame(.Json, std.bytes.of_str("[{},{}]"), false, 1)) is .Err(.Backpressure)
+    provide { Credentials("mock", "synthetic") } {
+        let s = Session.new(.News, .Json, 1)?
+        assert (try s.change(.Trades, ["SYN"], true)) is .Err(.Invalid)
+        let _ = s.begin()?
+        let error = std.bytes.of_str(r#"[{"T":"error","code":406,"msg":"connection limit exceeded"}]"#)
+        assert (try s.receive(error)) is .Err(.Stream { code: 406 })
+    }
+}
+
+priv layer StopAtEnd: Sink {
+    fn stopped() -> bool { false }
+    fn accept(item: Event) -> bool {
+        item.kind != "end"
+    }
+}
+
+test "injected WebSocket reconnect uses a bounded script" {
+    let script: Vec<Vec<Vec<u8>>> = [
+        [auth_ok(), trade_frame()],
+        [auth_ok(), trade_frame(), std.bytes.of_str(r#"[{"T":"end"}]"#)],
+    ]
+    provide { Credentials("mock", "synthetic"), alpaca.transport.Offline, StopAtEnd, Replay(move script) } {
+        let s = Session.new(.CryptoUs, .Json, 8)?
+        let _ = s.change(.Orderbooks, ["BTC/USD"], true)?
+        s.run(alpaca.Client.data())?
+        assert s.phase() == .Offline
+    }
+}
+
+priv layer Reject: Sink {
+    fn stopped() -> bool { false }
+    fn accept(item: Event) -> bool fails { alpaca.core.Error } { fail .Backpressure }
+}
+
+test "SSE comments, partial CRLF, multiline JSON, ULID resume and duplicate suppression" {
+    let op = alpaca.broker.wire.SubscribeToAccountStatusSse { since: .Some("old"), until: .Some("end") }.request()?
+    let stream = Events.new(move op)?
+    provide { StopAtEnd } {
+        assert stream.feed(std.bytes.of_str(":heartbeat\r\ndata: {\"event_ulid\":\r"))?
+        assert stream.feed(std.bytes.of_str("\ndata: \"first\"}\r\n\r\n"))?
+        assert stream.resume()?.target() == "/v1/events/accounts/status?until=end&since_ulid=first"
+    }
+    provide { Reject } {
+        assert stream.feed(std.bytes.of_str("data: {\"event_ulid\":\"first\"}\n\n"))?
+        assert (try stream.feed(std.bytes.of_str("data: {\"event_ulid\":\"next\"}\n\n"))) is .Err(.Backpressure)
+        assert stream.resume()?.target().ends_with("since_ulid=first")
+    }
+    stream.cancel()
+    assert (try stream.resume()) is .Err(.Cancelled)
+}
+
+test "SSE reconnect discards partial frames and handles terminal events" {
+    let chunks: Vec<Vec<str>> = [
+        ["retry: 100\ndata: {\"event_id\":18446744073709551615}\n\ndata: interrupted"],
+        ["event: end\ndata: {}\n\n"],
+    ]
+    provide { StopAtEnd, Chunks(move chunks), alpaca.auth.Basic("mock", "only"), alpaca.transport.Offline } {
+        let events = Events.new(alpaca.broker.wire.SubscribeToAccountStatusSse {}.request()?)?
+        events.run(alpaca.Client.broker_sandbox())?
+        assert (try events.resume()) is .Err(.Cancelled)
+    }
+}
+
+test "event stream host and Last-Event-Id, malformed record" {
+    let op = alpaca.market_data.wire.SubscribeToCorporateActionsEventsSse {}.request()?
+    let events = Events.new(move op)?
+    provide { StopAtEnd, alpaca.auth.Bearer("mock") } {
+        assert events.feed(std.bytes.of_str("id: opaque\ndata: {}\n\n"))?
+        let req = alpaca.Client.data().prepare(events.resume()?)?
+        assert req.url == "https://stream.data.alpaca.markets/v1beta1/events/corporate-actions"
+        assert req.headers.get("Last-Event-Id") == .Some("opaque")
+        assert (try events.feed(std.bytes.of_str("data: bad\n\n"))) is .Err(.Malformed)
+    }
+}

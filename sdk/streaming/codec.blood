@@ -1,0 +1,114 @@
+namespace alpaca.streaming
+
+@derive(Copy, Eq)
+pub enum Encoding { Json, MessagePack }
+
+pub fn Encoding.media(e: Encoding) -> str {
+    if e == .MessagePack { "application/msgpack" } else { "application/json" }
+}
+
+/// Only convert IEEE values when that is the supplied MessagePack representation.
+/// Integer IDs and JSON decimal tokens never take this path.
+priv fn unpack(value: msgpack.Value) -> std.json.Value fails { alpaca.core.Error } {
+    match value {
+        .Nil => .Null,
+        .Bool(b) => .Bool(b),
+        .Int(i) => std.json.Value.from_i64(i),
+        .Uint(i) => std.json.Value.from_u64(i),
+        .F64(x) => {
+            if !std.f64.is_finite(x) { fail .Malformed }
+            std.json.Value.from_f64(x)
+        },
+        .F32(x) => {
+            if !std.f32.is_finite(x) { fail .Malformed }
+            .Number(std.json.Number { text: std.json.encode(x) })
+        },
+        .Str(s) => .Str(s.clone()),
+        .Timestamp(ts) => {
+            let sec = ts.seconds()
+            if sec < -9223372036 || sec > 9223372035 { fail .Malformed }
+            let ns = sec * 1000000000 + ts.nanoseconds().to_i64()
+            .Str(std.time.format_rfc3339(std.time.Timestamp { ns }))
+        },
+        .Map(entries) => {
+            let result = std.json.object()
+            for item in entries {
+                let .Str(key) = item.key else { fail .Malformed }
+                result.push(key, unpack(item.value)?)
+            }
+            result.finish()
+        },
+        .Array(values) => {
+            let items = std.buf.new<std.json.Value>()
+            for item in values { items.push(unpack(item)?) }
+            .List { items: move items }
+        },
+        .Ext(_) | .Bin(_) => fail .Malformed,
+    }
+}
+
+/// Control messages consist solely of maps, strings and lists of strings.
+priv fn write_control(mut w: msgpack.Writer, value: std.json.Value) fails { alpaca.core.Error } {
+    match value {
+        .Str(s) => { w.write_str(s) catch { _ => fail .Invalid } },
+        .Object { keys, values } => {
+            w.write_map_len(keys.len().to_u32())
+            for i in 0..keys.len() {
+                w.write_str(keys[i]) catch { _ => fail .Invalid }
+                write_control(mut w, values[i])?
+            }
+        },
+        .List { items } => {
+            w.write_array_len(items.len().to_u32())
+            for i in 0..items.len() { write_control(mut w, items[i])? }
+        },
+        _ => fail .Invalid,
+    }
+}
+
+pub fn Encoding.control(e: Encoding, value: std.json.Value) -> Vec<u8> fails { alpaca.core.Error } {
+    if e == .Json { return std.bytes.of_str(value.encode()) }
+    let w = msgpack.Writer.new()
+    write_control(mut w, value)?
+    w.finish()
+}
+
+pub fn Encoding.decode(e: Encoding, bytes: [u8]) -> std.json.Value fails { alpaca.core.Error } {
+    if bytes.len > 4194304 { fail .Backpressure }
+    if e == .Json { return std.json.Value.parse_bytes(bytes) catch { _ => fail .Malformed } }
+    let opts = msgpack.Options { max_bytes: 4194304, max_elements: 262144, max_depth: 32 }
+    let value = msgpack.decode_value_with(bytes, opts) catch { _ => fail .Malformed }
+    unpack(value)?
+}
+
+pub struct Event {
+    pub kind: str,
+    pub symbol: Option<str>,
+    pub payload: std.json.Value,
+}
+
+pub fn Event.decode<T: std.Json>(event: Event) -> T fails { alpaca.core.Error } {
+    std.json.decode<T>(event.payload.encode()) catch { _ => fail .Malformed }
+}
+
+priv fn event(v: std.json.Value, trading: bool) -> Event fails { alpaca.core.Error } {
+    let kind = alpaca.core.text(v, if trading { "stream" } else { "T" })?
+    if kind.is_empty() { fail .Malformed }
+    let data = if trading { v.get("data") catch { _ => fail .Malformed } } else { v.clone() }
+    let symbol: Option<str> = if data.get_view("S") is .Some(s) { s.as_str() } else { .None }
+    Event { kind, symbol, payload: data }
+}
+
+pub fn decode_frame(encoding: Encoding, bytes: [u8], trading: bool, capacity: u64) -> Vec<Event> fails { alpaca.core.Error } {
+    let root = encoding.decode(bytes)?
+    if capacity == 0 { fail .Backpressure }
+    if trading { return [event(root, true)?] }
+    if !root.is_array() { fail .Malformed }
+    if root.len() > capacity { fail .Backpressure }
+    let events: Vec<Event> = []
+    for i in 0..root.len() {
+        let .Some(v) = root.at_view(i) else { fail .Malformed }
+        events.push(event(v, false)?)
+    }
+    events
+}

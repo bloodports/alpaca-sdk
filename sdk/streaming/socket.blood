@@ -1,0 +1,126 @@
+namespace alpaca.streaming
+
+/// Delivery is synchronous. Returning false stops the session before another read.
+pub service Sink {
+    fn stopped() -> bool
+    fn accept(item: Event) -> bool fails { alpaca.core.Error }
+}
+
+/// One connection, including upgrade, auth and subscription replay.
+/// Return normally on consumer stop. Fail Disconnected or Timeout for a retryable loss.
+pub service Link {
+    fn pump(mut session: Session, env: alpaca.Environment, attempt: u64) fails { alpaca.core.Error }
+}
+
+pub fn Session.run(mut session: Session, client: alpaca.Client)
+    needs { Link, alpaca.transport.Timing } fails { alpaca.core.Error } {
+    let _ = session.url(client.environment)?
+    let attempt: u64 = 0
+    let wait: u64 = 250
+    loop {
+        if session.phase == .Cancelled { fail .Cancelled }
+        let result = try Link.pump(mut session, client.environment, attempt)
+        session.disconnected()
+        match result {
+            .Ok(_) => return,
+            .Err(e) => {
+                if !(e is .Disconnected || e is .Timeout) || attempt >= client.retries { fail e }
+                let delay = wait + alpaca.transport.Timing.jitter().to_u64()
+                if delay > client.max_wait_ms { fail e }
+                alpaca.transport.Timing.pause(delay)?
+                wait *= 2
+                attempt += 1
+            },
+        }
+    }
+}
+
+priv fn deliver(batch: Batch) -> bool needs { Sink } fails { alpaca.core.Error } {
+    for item in batch.events {
+        if Sink.stopped() { fail .Cancelled }
+        if !Sink.accept(item)? { return false }
+    }
+    true
+}
+
+/// Scripted binary or text payloads. Each outer list entry is one connection.
+/// A drained script simulates disconnection. The real codecs and state machine run.
+pub layer Replay(move scripts: Vec<Vec<Vec<u8>>>): Link needs { Login, Sink } {
+    fn pump(mut session: Session, env: alpaca.Environment, attempt: u64) fails { alpaca.core.Error } {
+        if Sink.stopped() { fail .Cancelled }
+        if attempt >= scripts.len() { fail .Disconnected }
+        let _ = session.begin()?
+        for bytes in scripts[attempt] {
+            if Sink.stopped() { fail .Cancelled }
+            if !deliver(session.receive(bytes)?)? { return }
+        }
+        fail .Disconnected
+    }
+}
+
+priv fn socket_error(err: http.WsConnError) -> alpaca.core.Error {
+    match err {
+        .Transport(.Timeout {}) => .Timeout,
+        .Transport(.Cancelled {}) => .Cancelled,
+        .Transport(.Network { .. }) | .Transport(.Short {}) => .Disconnected,
+        .Protocol(_) => .Malformed,
+        _ => .Transport,
+    }
+}
+
+priv fn send(mut conn: http.WsConn, encoding: Encoding, bytes: [u8], deadline: u64)
+    needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Random } fails { alpaca.core.Error } {
+    if encoding == .MessagePack {
+        conn.send_binary(bytes, deadline) catch { e => fail socket_error(e) }
+    } else {
+        let text = std.text.from_utf8_slice(bytes) catch { _ => fail .Malformed }
+        conn.send_text(text, deadline) catch { e => fail socket_error(e) }
+    }
+}
+
+/// Experimental TLS. WsConn verifies the server and automatically answers control pings.
+/// Timeouts send one active probe before reconnecting. Authentication has its own deadline.
+pub layer NativeSocket: Link needs {
+    Login, Sink, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Random, std.sys.TlsRoots, http.HostLookup,
+} {
+    fn pump(mut session: Session, env: alpaca.Environment, attempt: u64) fails { alpaca.core.Error } {
+        if Sink.stopped() { fail .Cancelled }
+        let url = session.url(env)?
+        let encoding = session.encoding()
+        let headers: Vec<(str, str)> = [("Content-Type", encoding.media())]
+        let conn = http.WsConn.connect(url, headers, .None, http.WsDialConfig {}) catch { e => fail socket_error(e) }
+        defer http.WsConn.abort(move conn)
+        let auth_deadline = http.read_deadline(std.sys.Clock.now(), 10000)
+        let login = session.begin()?
+        send(mut conn, encoding, login, auth_deadline)?
+        let probing = false
+        loop {
+            if Sink.stopped() { fail .Cancelled }
+            let deadline = if session.phase == .Authenticating { auth_deadline } else {
+                http.read_deadline(std.sys.Clock.now(), if probing { 5000 } else { 20000 })
+            }
+            let incoming = conn.next_event(deadline) catch {
+                http.WsConnError.Transport(.Timeout {}) => {
+                    if probing || session.phase == .Authenticating { fail .Timeout }
+                    conn.send_ping([], http.read_deadline(std.sys.Clock.now(), 5000)) catch { e => fail socket_error(e) }
+                    probing = true
+                    continue
+                },
+                e => fail socket_error(e),
+            }
+            probing = false
+            let .Some(frame) = incoming else { fail .Disconnected }
+            let bytes = match frame {
+                .Message(.Text(text)) => std.bytes.of_str(text),
+                .Message(.Binary(data)) => data,
+                .Closed(_) => fail .Disconnected,
+                .Opened { .. } | .Ping(_) | .Pong(_) => continue,
+            }
+            let batch = session.receive(bytes)?
+            if batch.reply is .Some(command) {
+                send(mut conn, encoding, command, http.read_deadline(std.sys.Clock.now(), 5000))?
+            }
+            if !deliver(batch)? { return }
+        }
+    }
+}

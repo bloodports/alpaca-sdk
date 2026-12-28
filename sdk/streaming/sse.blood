@@ -1,0 +1,152 @@
+namespace alpaca.streaming
+
+/// Tracks the last delivered event, never a partially processed frame.
+pub struct Events {
+    priv operation: alpaca.core.Request,
+    priv parser: http.SseParser = http.SseParser.new(),
+    priv recent: Vec<str> = [],
+    priv checkpoint: Option<alpaca.core.Pair> = .None,
+    priv stopped: bool = false,
+}
+
+pub fn Events.new(move op: alpaca.core.Request) -> Events fails { alpaca.core.Error } {
+    if op.format != .Events || !(op.method is .Get) { fail .Invalid }
+    Events { operation: op }
+}
+
+pub fn Events.cancel(mut s: Events) { s.stopped = true }
+
+pub fn Events.resume(s: Events) -> alpaca.core.Request fails { alpaca.core.Error } {
+    if s.stopped { fail .Cancelled }
+    let op = s.operation.clone()
+    if s.checkpoint is .Some(cursor) {
+        let query: Vec<alpaca.core.Pair> = []
+        for pair in op.query {
+            if pair.name != "since" && pair.name != "since_id" && pair.name != "since_ulid" {
+                query.push(pair.clone())
+            }
+        }
+        op.query = query
+        op.headers.clear()
+        if cursor.name == "Last-Event-Id" { op.header(cursor.name, cursor.value) }
+        else { op.param(cursor.name, cursor.value) }
+    }
+    op
+}
+
+priv fn cursor_for(op: alpaca.core.Request, event: http.SseEvent, payload: std.json.Value) -> Option<alpaca.core.Pair> {
+    if op.path.contains("/events/activities/") { return .None }
+    if !event.id.is_empty() && (op.family == .MarketData || op.path == "/v2/events/rebalancer") {
+        return .Some(alpaca.core.Pair { name: "Last-Event-Id", value: event.id.clone() })
+    }
+    if op.path.starts_with("/v1/events/") {
+        if (try alpaca.core.text(payload, "event_ulid")) is .Ok(ulid) && !ulid.is_empty() {
+            return .Some(alpaca.core.Pair { name: "since_ulid", value: ulid })
+        }
+    }
+    let .Some(id) = payload.get_view("event_id") else { return .None }
+    let value = if id.is_number() { id.encode() } else { id.as_str() ?? "" }
+    if value.is_empty() { return .None }
+    .Some(alpaca.core.Pair { name: "since_id", value })
+}
+
+priv fn Events.dispatch(mut s: Events, raw: http.SseEvent) -> bool needs { Sink } fails { alpaca.core.Error } {
+    if s.stopped || Sink.stopped() { fail .Cancelled }
+    let payload = std.json.Value.parse(raw.data) catch { _ => fail .Malformed }
+    let cursor = cursor_for(s.operation, raw, payload)
+    if cursor is .Some(key) {
+        if key.value.len() > 512 { fail .Malformed }
+        if s.recent.contains(key.value) { return true }
+    }
+    let keep = Sink.accept(Event { kind: raw.event.clone(), symbol: .None, payload })?
+    if cursor is .Some(key) {
+        if s.recent.len() == 256 {
+            let _ = s.recent.remove(0) catch { _ => fail .Invalid }
+        }
+        s.recent.push(key.value.clone())
+        s.checkpoint = .Some(key.clone())
+    }
+    if !keep { s.stopped = true }
+    keep
+}
+
+/// Supply arbitrary UTF-8 byte chunks, including partial CRLF, comments and multiline records.
+pub fn Events.feed(mut s: Events, bytes: [u8]) -> bool needs { Sink } fails { alpaca.core.Error } {
+    if s.stopped || Sink.stopped() { fail .Cancelled }
+    let offset: u64 = 0
+    while offset < bytes.len() {
+        let raw = s.parser.step(bytes, mut offset) catch { _ => fail .Malformed }
+        if raw is .Some(item) && !s.dispatch(item)? { return false }
+    }
+    true
+}
+
+pub service EventSource {
+    fn read(mut events: Events, req: http.ClientRequest, attempt: u64) fails { alpaca.core.Error }
+}
+
+pub layer Chunks(move scripts: Vec<Vec<str>>): EventSource needs { Sink } {
+    fn read(mut events: Events, req: http.ClientRequest, attempt: u64) fails { alpaca.core.Error } {
+        if attempt >= scripts.len() { fail .Disconnected }
+        for chunk in scripts[attempt] {
+            if !events.feed(std.bytes.of_str(chunk))? { return }
+        }
+        fail .Disconnected
+    }
+}
+
+priv fn read_error(e: http.ClientError) -> alpaca.core.Error {
+    match e {
+        .Request { kind: .Cancelled, .. } => .Cancelled,
+        .Request { kind: .Timeout(_), .. } => .Timeout,
+        .Request { kind: .Transport { .. }, .. } | .Request { kind: .BodyRead { .. }, .. } => .Disconnected,
+        _ => .Transport,
+    }
+}
+
+/// Run inside a task scope. Cancellation reaches both connect and body reads.
+pub layer NativeEvents: EventSource needs {
+    Sink, http.Tls, std.sys.Net, std.sys.Poll, std.sys.Clock, http.HostLookup, std.tasks.Tasks,
+} {
+    fn read(mut events: Events, req: http.ClientRequest, attempt: u64) fails { alpaca.core.Error } {
+        if Sink.stopped() { fail .Cancelled }
+        scope {
+            let token = std.tasks.scope_token()
+            let stream = http.HttpStream.open_with_cancel(req, http.StreamConfig {}, token) catch { e => fail read_error(e) }
+            defer http.HttpStream.close(move stream)
+            if !stream.is_ok() {
+                let _ = alpaca.transport.finish(http.ClientResponse { status: stream.status(), headers: stream.headers() }, .Events)?
+                fail .Transport
+            }
+            loop {
+                if Sink.stopped() { fail .Cancelled }
+                let raw = stream.next_sse_with_cancel(mut events.parser, token) catch { e => fail read_error(e) }
+                let .Some(item) = raw else { fail .Disconnected }
+                if !events.dispatch(item)? { return }
+            }
+        }
+    }
+}
+
+pub fn Events.run(mut events: Events, c: alpaca.Client)
+    needs { EventSource, alpaca.auth.Provider, alpaca.transport.Timing } fails { alpaca.core.Error } {
+    let attempt: u64 = 0
+    let wait: u64 = 250
+    loop {
+        let req = c.prepare(events.resume()?)?
+        req.timeout.total_ms = 0
+        req.timeout.idle_ms = c.timeout_ms
+        events.parser = http.SseParser.new()
+        match try EventSource.read(mut events, req, attempt) {
+            .Ok(_) => return,
+            .Err(e) => {
+                if !(e is .Disconnected || e is .Timeout) || attempt >= c.retries { fail e }
+                let delay = std.num.max(events.parser.retry_ms ?? 0, wait + alpaca.transport.Timing.jitter().to_u64())
+                if delay > c.max_wait_ms { fail e }
+                alpaca.transport.Timing.pause(delay)?
+                attempt += 1
+                wait *= 2
+            },
+        }
+    }
+}

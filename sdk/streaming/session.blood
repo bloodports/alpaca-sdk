@@ -1,0 +1,240 @@
+namespace alpaca.streaming
+
+@derive(Copy, Eq)
+pub enum Feed {
+    Iex, Sip, DelayedSip, Boats, Overnight, Test,
+    CryptoUs, KrakenUs, KrakenEu, Opra, Indicative, News, TradeUpdates,
+}
+
+pub fn Feed.url(feed: Feed, env: alpaca.Environment) -> str fails { alpaca.core.Error } {
+    if feed == .TradeUpdates {
+        return match env {
+            .Paper => "wss://paper-api.alpaca.markets/stream",
+            .Live => "wss://api.alpaca.markets/stream",
+            _ => fail .WrongEnvironment,
+        }
+    }
+    let base = match env {
+        .Data => "wss://stream.data.alpaca.markets",
+        .DataSandbox => "wss://stream.data.sandbox.alpaca.markets",
+        _ => fail .WrongEnvironment,
+    }
+    let route = match feed {
+        .Iex => "v2/iex", .Sip => "v2/sip", .DelayedSip => "v2/delayed_sip",
+        .Test => "v2/test", .Boats => "v1beta1/boats", .Overnight => "v1beta1/overnight",
+        .CryptoUs => "v1beta3/crypto/us", .KrakenUs => "v1beta3/crypto/us-1",
+        .KrakenEu => "v1beta3/crypto/eu-1", .Opra => "v1beta1/opra",
+        .Indicative => "v1beta1/indicative", .News => "v1beta1/news",
+        .TradeUpdates => fail .WrongEnvironment,
+    }
+    "$base/$route"
+}
+
+priv fn Feed.options(f: Feed) -> bool { f == .Opra || f == .Indicative }
+
+@derive(Copy, Eq)
+pub enum Channel { Trades, Quotes, Bars, DailyBars, UpdatedBars, Orderbooks, News, Statuses, Lulds, Imbalances }
+
+pub fn Channel.name(c: Channel) -> str {
+    match c {
+        .Trades => "trades", .Quotes => "quotes", .Bars => "bars",
+        .DailyBars => "dailyBars", .UpdatedBars => "updatedBars", .Orderbooks => "orderbooks",
+        .News => "news", .Statuses => "statuses", .Lulds => "lulds", .Imbalances => "imbalances",
+    }
+}
+
+priv fn Feed.supports(f: Feed, c: Channel) -> bool {
+    if f == .TradeUpdates { return false }
+    if f == .News { return c == .News }
+    if c == .Trades || c == .Quotes { return true }
+    if f.options() { return false }
+    if c == .Bars || c == .DailyBars || c == .UpdatedBars { return true }
+    if f == .CryptoUs || f == .KrakenUs || f == .KrakenEu { return c == .Orderbooks }
+    c == .Statuses || c == .Lulds || c == .Imbalances
+}
+
+pub service Login {
+    fn frame(encoding: Encoding) -> Vec<u8> fails { alpaca.core.Error }
+}
+
+/// For Connect use key "oauth". For Broker access tokens use "access_token".
+pub layer Credentials(key: str, secret: str): Login {
+    fn frame(encoding: Encoding) -> Vec<u8> fails { alpaca.core.Error } {
+        if key.trim().is_empty() || secret.trim().is_empty() { fail .Authentication }
+        let auth = std.json.object()
+        auth.push("action", .Str("auth"))
+        auth.push("key", .Str(key.clone()))
+        auth.push("secret", .Str(secret.clone()))
+        encoding.control(auth.finish())?
+    }
+}
+
+@derive(Copy, Eq)
+pub enum Phase { Offline, Authenticating, Ready, Cancelled }
+
+priv struct Topic { channel: Channel, symbol: str }
+
+pub struct Session {
+    priv feed: Feed,
+    priv encoding: Encoding,
+    priv phase: Phase = .Offline,
+    priv topics: Vec<Topic> = [],
+    priv listening: bool = true,
+    priv capacity: u64,
+    priv recent: Vec<str> = [],
+}
+
+pub fn Session.new(feed: Feed, preferred: Encoding, capacity: u64) -> Session fails { alpaca.core.Error } {
+    if capacity == 0 || capacity > 65536 { fail .Invalid }
+    Session { feed, encoding: if feed.options() { .MessagePack } else { preferred }, capacity }
+}
+
+pub fn Session.phase(s: Session) -> Phase { s.phase }
+pub fn Session.encoding(s: Session) -> Encoding { s.encoding }
+pub fn Session.url(s: Session, env: alpaca.Environment) -> str fails { alpaca.core.Error } { s.feed.url(env)? }
+
+pub fn Session.cancel(mut s: Session) {
+    s.phase = .Cancelled
+    s.topics.clear()
+    s.recent.clear()
+}
+
+pub fn Session.disconnected(mut s: Session) {
+    if s.phase != .Cancelled { s.phase = .Offline }
+}
+
+/// The caller sends the returned bytes immediately after upgrade, without logging them.
+pub fn Session.begin(mut s: Session) -> Vec<u8> needs { Login } fails { alpaca.core.Error } {
+    if s.phase == .Cancelled { fail .Cancelled }
+    if s.phase != .Offline { fail .Invalid }
+    let bytes = Login.frame(s.encoding)?
+    s.phase = .Authenticating
+    bytes
+}
+
+priv fn strings(symbols: Vec<str>) -> std.json.Value {
+    let items = std.buf.new<std.json.Value>()
+    for symbol in symbols { items.push(.Str(symbol.clone())) }
+    .List { items: move items }
+}
+
+priv fn subscription(encoding: Encoding, topics: Vec<Topic>, add: bool) -> Vec<u8> fails { alpaca.core.Error } {
+    let obj = std.json.object()
+    obj.push("action", .Str(if add { "subscribe" } else { "unsubscribe" }))
+    let channels: Vec<Channel> = [.Trades, .Quotes, .Bars, .DailyBars, .UpdatedBars, .Orderbooks, .News, .Statuses, .Lulds, .Imbalances]
+    for channel in channels {
+        let list: Vec<str> = []
+        for topic in topics {
+            if topic.channel == channel { list.push(topic.symbol.clone()) }
+        }
+        if !list.is_empty() { obj.push(channel.name(), strings(list)) }
+    }
+    encoding.control(obj.finish())?
+}
+
+priv fn listen_message(e: Encoding, enabled: bool) -> Vec<u8> fails { alpaca.core.Error } {
+    let obj = std.json.object()
+    let data = std.json.object()
+    obj.push("action", .Str("listen"))
+    let streams: Vec<str> = if enabled { ["trade_updates"] } else { [] }
+    data.push("streams", strings(streams))
+    obj.push("data", data.finish())
+    e.control(obj.finish())?
+}
+
+pub fn Session.listen(mut s: Session, enabled: bool) -> Option<Vec<u8>> fails { alpaca.core.Error } {
+    if s.phase == .Cancelled { fail .Cancelled }
+    if s.feed != .TradeUpdates { fail .Invalid }
+    s.listening = enabled
+    if s.phase == .Ready { .Some(listen_message(s.encoding, enabled)?) } else { .None }
+}
+
+/// Before authorization changes are queued. Once ready, send the returned delta.
+pub fn Session.change(mut s: Session, channel: Channel, symbols: Vec<str>, add: bool) -> Option<Vec<u8>> fails { alpaca.core.Error } {
+    if s.phase == .Cancelled { fail .Cancelled }
+    if !s.feed.supports(channel) || symbols.is_empty() { fail .Invalid }
+    if s.feed.options() && channel == .Quotes && symbols.contains("*") { fail .Invalid }
+    let _ = alpaca.market_data.symbols(symbols)?
+    let updates: Vec<Topic> = []
+    for symbol in symbols {
+        let found: Option<u64> = .None
+        for i in 0..s.topics.len() {
+            if s.topics[i].channel == channel && s.topics[i].symbol == symbol { found = .Some(i) }
+        }
+        if found is .Some(i) {
+            if !add {
+                let removed = s.topics.remove(i) catch { _ => fail .Invalid }
+                updates.push(removed)
+            }
+        } else if add {
+            s.topics.push(Topic { channel, symbol: symbol.clone() })
+            updates.push(Topic { channel, symbol: symbol.clone() })
+        }
+    }
+    if updates.is_empty() || s.phase != .Ready { return .None }
+    .Some(subscription(s.encoding, updates, add)?)
+}
+
+pub struct Batch {
+    pub events: Vec<Event> = [],
+    pub reply: Option<Vec<u8>> = .None,
+}
+
+/// Suppress only repeats with stable identities. Quotes sharing a timestamp may differ.
+priv fn duplicate(mut s: Session, item: Event) -> bool {
+    let value = item.payload
+    let id = if item.kind == "trade_updates" {
+        value.get("event_id") catch { _ => return false }
+    } else if item.kind == "n" {
+        value.get("id") catch { _ => return false }
+    } else if item.kind == "t" {
+        let trade = value.get("i") catch { _ => return false }
+        let stamp = alpaca.core.text(value, "t") catch { _ => return false }
+        let venue = alpaca.core.text(value, "x") ?? ""
+        let symbol = item.symbol ?? ""
+        std.json.Value.Str("$symbol/$stamp/$venue/${trade.encode()}")
+    } else { return false }
+    if id.is_null() { return false }
+    let key = "${item.kind}:${id.encode()}"
+    if key.len() > 512 { return false }
+    if s.recent.contains(key) { return true }
+    if s.recent.len() >= s.capacity {
+        let _ = s.recent.remove(0) catch { _ => return false }
+    }
+    s.recent.push(key)
+    false
+}
+
+pub fn Session.receive(mut s: Session, bytes: [u8]) -> Batch fails { alpaca.core.Error } {
+    if s.phase == .Cancelled { fail .Cancelled }
+    if s.phase == .Offline { fail .Disconnected }
+    let trading = s.feed == .TradeUpdates
+    let incoming = decode_frame(s.encoding, bytes, trading, s.capacity)?
+    let out = Batch {}
+    for item in incoming {
+        if item.kind == "error" {
+            let code = if item.payload.get_view("code") is .Some(n) { n.as_u64() ?? 0 } else { 0 }
+            fail .Stream { code }
+        }
+        if item.kind == "success" || item.kind == "authorization" {
+            if trading {
+                if alpaca.core.text(item.payload, "status")? != "authorized" { fail .Authentication }
+            } else {
+                let message = alpaca.core.text(item.payload, "msg")?
+                if message == "connected" { continue }
+                if message != "authenticated" { fail .Malformed }
+            }
+            if s.phase != .Authenticating { fail .Malformed }
+            s.phase = .Ready
+            if trading {
+                out.reply = .Some(listen_message(s.encoding, s.listening)?)
+            } else if !s.topics.is_empty() {
+                out.reply = .Some(subscription(s.encoding, s.topics, true)?)
+            }
+        } else {
+            if s.phase != .Ready { fail .Authentication }
+            if !duplicate(mut s, item) { out.events.push(item.clone()) }
+        }
+    }
+    out
+}

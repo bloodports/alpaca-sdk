@@ -41,6 +41,7 @@ pub struct Pair {
 /// A credential-free operation. Hosts and credentials are bound only at dispatch.
 pub struct Request {
     pub family: Family,
+    pub restricted_to: Option<alpaca.Environment> = .None,
     pub method: http.Method,
     pub path: str,
     pub format: Format = .Json,

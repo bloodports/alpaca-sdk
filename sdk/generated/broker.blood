@@ -185,6 +185,7 @@ pub struct DemoDepositFunding {
 }
 pub fn DemoDepositFunding.request(p: DemoDepositFunding) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Post, path: "/v1beta/demo/banking/funding", format: .Json, pagination: .None }
+    r.restricted_to = .Some(.BrokerSandbox)
     r.body = .Some(std.json.encode(p.body))
     r.validate()?
     r
@@ -909,6 +910,7 @@ pub struct CreateTransferForAccount {
 pub fn CreateTransferForAccount.request(p: CreateTransferForAccount) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Post, path: "/v1/accounts/${alpaca.core.segment(p.account_id)?}/transfers", format: .Json, pagination: .None }
     if p.idempotency_key is .Some(x) { r.header("Idempotency-Key", x) }
+    check_transfer(p.body)?
     if p.body.transfer_type is .None || p.body.amount is .None || p.body.direction is .None { fail .Invalid }
     r.body = .Some(std.json.encode(p.body))
     r.validate()?
@@ -2567,6 +2569,7 @@ pub struct CreateIncomingWire {
 }
 pub fn CreateIncomingWire.request(p: CreateIncomingWire) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Post, path: "/v1/testing/incoming_wires", format: .Json, pagination: .None }
+    r.restricted_to = .Some(.BrokerSandbox)
     if p.body.amount is .None || p.body.wire_instructions is .None { fail .Invalid }
     r.body = .Some(std.json.encode(p.body))
     r.validate()?

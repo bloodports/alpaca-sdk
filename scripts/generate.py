@@ -346,10 +346,19 @@ def generate(op):
             else:
                 steps.append(f"    if p.{attr} is .Some(x) {{ {check} }}")
         steps.append("    " + (statement if required else f"if p.{attr} is .Some(x) {{ {statement} }}"))
+    sandbox = api == "broker" and op["path"] in ("/v1/testing/incoming_wires", "/v1beta/demo/banking/funding")
+    if sandbox:
+        steps.append("    r.restricted_to = .Some(.BrokerSandbox)")
+    if api == "trading" and name == "PostOrder":
+        steps.append("    if p.body.event_outcome is .Some(_) { r.restricted_to = .Some(.Paper) }")
     body = op["request"].get("application/json")
     if body is not None:
         typ = model_type(body, prefix=prefix)
-        arg = json.dumps(example_value(body), separators=(",", ":"))
+        sample = example_value(body)
+        if api == "broker" and name == "CreateTransferForAccount":
+            sample = dict(amount="25.0100", direction="INCOMING", relationship_id="local", transfer_type="ach")
+            steps.append("    check_transfer(p.body)?")
+        arg = json.dumps(sample, separators=(",", ":"))
         literal = f'std.json.decode<{typ}>(r#"{arg}"#)?'
         body_checks = []
         for key in expanded(body).get("required", []):
@@ -431,6 +440,13 @@ def generate(op):
                limits={k: v for k, v in params.items() if "maximum" in v or "minimum" in v})
     if kind == "Events":
         row.update(event_info)
+    if sandbox:
+        row["environments"] = ["BrokerSandbox"]
+        row["notes"].append("Sandbox only. The SDK rejects dispatch to the production Broker host.")
+    if api == "trading" and name == "PostOrder":
+        row["notes"].append("Orders with event_outcome are restricted to paper trading.")
+    if api == "broker" and name == "CreateTransferForAccount":
+        row["notes"].append("ACH requires a relationship. Wire requires a bank and OUTGOING direction.")
     if op.get("deprecated"):
         row["deprecated"] = True
         row["notes"].append("Deprecated by Alpaca in the pinned OpenAPI document.")

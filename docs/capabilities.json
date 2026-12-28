@@ -45,6 +45,10 @@
     "broker_rest":"Correspondent-specific. Sandbox and production have different quotas. See broker-api-rate-limits.",
     "rate_headers":["X-RateLimit-Limit","X-RateLimit-Remaining","X-RateLimit-Reset","Retry-After"],
     "individual_operation_bounds":"coverage.json limits and spec/*.json",
+    "broker_sandbox_only":["/v1/testing/incoming_wires","/v1beta/demo/banking/funding"],
+    "wire_transfer_directions":["OUTGOING"],
+    "ach_transfer_directions":["INCOMING","OUTGOING"],
+    "trading_event_contracts":{"paper_only":true,"minimum_limit":"0.01","maximum_limit":"0.99","whole_contracts":true},
     "order_client_id_max_characters":128,
     "multi_leg_options":[2,4],
     "note":"Plan and venue restrictions can change. The client does not assume an entitlement or enforce plan quotas locally."

@@ -38,6 +38,7 @@ pub struct Client {
 pub fn Client.prepare(c: Client, op: alpaca.core.Request) -> http.ClientRequest
     needs { alpaca.auth.Provider } fails { alpaca.core.Error } {
     let host = c.environment.base(op.family, op.format)?
+    if op.restricted_to is .Some(only) && only != c.environment { fail .WrongEnvironment }
     op.validate()?
     if c.timeout_ms == 0 || c.max_bytes == 0 { fail .Invalid }
     let req = http.ClientRequest.new(op.method, "$host${op.target()}")

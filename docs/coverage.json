@@ -282,10 +282,15 @@
       "application/json"
     ],
     "status": "implemented",
-    "notes": [],
+    "notes": [
+      "Sandbox only. The SDK rejects dispatch to the production Broker host."
+    ],
     "automatic_pagination": "None",
     "pagination": [],
-    "limits": {}
+    "limits": {},
+    "environments": [
+      "BrokerSandbox"
+    ]
   },
   {
     "api": "broker",
@@ -1228,7 +1233,9 @@
       "application/json"
     ],
     "status": "implemented",
-    "notes": [],
+    "notes": [
+      "ACH requires a relationship. Wire requires a bank and OUTGOING direction."
+    ],
     "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
@@ -3375,10 +3382,15 @@
       "application/json"
     ],
     "status": "implemented",
-    "notes": [],
+    "notes": [
+      "Sandbox only. The SDK rejects dispatch to the production Broker host."
+    ],
     "automatic_pagination": "None",
     "pagination": [],
-    "limits": {}
+    "limits": {},
+    "environments": [
+      "BrokerSandbox"
+    ]
   },
   {
     "api": "broker",
@@ -7232,7 +7244,9 @@
       "application/json"
     ],
     "status": "implemented",
-    "notes": [],
+    "notes": [
+      "Orders with event_outcome are restricted to paper trading."
+    ],
     "automatic_pagination": "None",
     "pagination": [],
     "limits": {}

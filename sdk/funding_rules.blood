@@ -1,0 +1,18 @@
+namespace alpaca.broker.wire
+
+/// Shared by high-level transfers and typed wire requests. The incoming-wire
+/// simulator is a distinct sandbox endpoint, never a direction on a withdrawal.
+priv fn check_transfer(body: alpaca.models.broker.CreateTransferRequest) fails { alpaca.core.Error } {
+    let .Some(amount) = body.amount else { fail .Invalid }
+    let _ = alpaca.models.Decimal.positive(amount)?
+    if body.direction != .Some("INCOMING") && body.direction != .Some("OUTGOING") { fail .Invalid }
+    match body.transfer_type {
+        .Some("ach") => {
+            if (body.relationship_id ?? "").trim().is_empty() { fail .Invalid }
+        },
+        .Some("wire") => {
+            if body.direction != .Some("OUTGOING") || (body.bank_id ?? "").trim().is_empty() { fail .Invalid }
+        },
+        _ => fail .Invalid,
+    }
+}

@@ -585,13 +585,13 @@ test "broker getTransfersForAccount wire" {
 }
 
 test "broker createTransferForAccount wire" {
-    let op = alpaca.broker.wire.CreateTransferForAccount { account_id: "a/b +", idempotency_key: .Some("event-7"), body: std.json.decode<alpaca.models.broker.CreateTransferRequest>(r#"{"additional_information":"synthetic","amount":"synthetic","bank_id":"synthetic","direction":"synthetic","fee_payment_method":"synthetic","ira":{"distribution_reason":"synthetic","tax_withholding":{"fed_pct":"synthetic","state_pct":"synthetic"},"tax_year":"synthetic"},"relationship_id":"synthetic","transfer_type":"synthetic"}"#)? }.request()?
+    let op = alpaca.broker.wire.CreateTransferForAccount { account_id: "a/b +", idempotency_key: .Some("event-7"), body: std.json.decode<alpaca.models.broker.CreateTransferRequest>(r#"{"amount":"25.0100","direction":"INCOMING","relationship_id":"local","transfer_type":"ach"}"#)? }.request()?
     assert op.method is .Post
     assert op.family == .Broker
     assert op.target() == "/v1/accounts/a%2Fb%20%2B/transfers"
     assert op.format == .Json
     assert op.headers[0].name == "Idempotency-Key" && op.headers[0].value == "event-7"
-    assert op.body == .Some(r#"{"additional_information":"synthetic","amount":"synthetic","bank_id":"synthetic","direction":"synthetic","fee_payment_method":"synthetic","ira":{"distribution_reason":"synthetic","tax_withholding":{"fed_pct":"synthetic","state_pct":"synthetic"},"tax_year":"synthetic"},"relationship_id":"synthetic","transfer_type":"synthetic"}"#)
+    assert op.body == .Some(r#"{"amount":"25.0100","direction":"INCOMING","relationship_id":"local","transfer_type":"ach"}"#)
     assert op.pagination == .None
     verify(op, 200)?
     let _ = alpaca.broker.wire.CreateTransferForAccount.decode(fixture(r#"{"account_id":"synthetic","additional_information":"synthetic","amount":"synthetic","bank_id":"synthetic","created_at":"synthetic","direction":"synthetic","expires_at":"synthetic","fee":"synthetic","fee_payment_method":"synthetic","hold_until":"synthetic","id":"synthetic","instant_amount":"synthetic","ira":{"distribution_reason":"synthetic","fed_withholding_amount":"synthetic","fed_withholding_pct":"synthetic","state_withholding_amount":"synthetic"},"reason":"synthetic","relationship_id":"synthetic","requested_amount":"synthetic","status":"synthetic","type":"synthetic"}"#))?

@@ -527,6 +527,7 @@ pub struct PostOrder {
 }
 pub fn PostOrder.request(p: PostOrder) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Trading, method: .Post, path: "/v2/orders", format: .Json, pagination: .None }
+    if p.body.event_outcome is .Some(_) { r.restricted_to = .Some(.Paper) }
     if p.body.field_type is .None || p.body.time_in_force is .None { fail .Invalid }
     r.body = .Some(std.json.encode(p.body))
     r.validate()?

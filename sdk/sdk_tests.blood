@@ -105,3 +105,37 @@ test "broker transfer construction includes idempotency" {
     assert alpaca.core.text(v, "relationship_id")? == "relationship"
     assert alpaca.core.text(v, "amount")? == "100.0000"
 }
+
+test "simulated Broker funding cannot be prepared for production" {
+    let test_wire = alpaca.broker.wire.CreateIncomingWire { body: alpaca.models.broker.CreateSimulatedIncomingWireRequest {
+        amount: .Some("1.00"), wire_instructions: .Some("synthetic"),
+    } }.request()?
+    let deposit = alpaca.broker.wire.DemoDepositFunding { body: alpaca.models.broker.DemoFundingTransfer {} }.request()?
+    provide { alpaca.auth.Basic("mock", "only") } {
+        let prod = Client { environment: .BrokerLive }
+        for op in [test_wire, deposit] {
+            assert (try prod.prepare(op)) is .Err(.WrongEnvironment)
+            assert Client.broker_sandbox().prepare(op)?.url.starts_with("https://broker-api.sandbox.alpaca.markets/")
+        }
+    }
+}
+
+test "wire transfers require an outgoing direction and bank, ACH requires a relationship" {
+    let t = alpaca.broker.Transfer {
+        account_id: "mock", amount: "10.25", funding: .Wire("bank"),
+        direction: .Incoming, idempotency_key: "local",
+    }
+    assert (try t.request()) is .Err(.Invalid)
+    t.direction = .Outgoing
+    assert (t.request()?.body ?? "").contains(r#""bank_id":"bank""#)
+    let req = alpaca.broker.wire.CreateTransferForAccount {
+        account_id: "mock", body: alpaca.models.broker.CreateTransferRequest {
+            amount: .Some("10"), direction: .Some("INCOMING"), transfer_type: .Some("ach"),
+        },
+    }
+    assert (try req.request()) is .Err(.Invalid)
+    req.body.relationship_id = .Some("related")
+    assert req.request()?.body is .Some(_)
+    req.body.amount = .Some("-0.0001")
+    assert (try req.request()) is .Err(.Invalid)
+}

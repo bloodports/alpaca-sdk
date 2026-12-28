@@ -200,3 +200,37 @@ test "feed-aware dispatch retains decimal strings, unsigned IDs and unknown even
     let frame = decode_frame(.Json, update, true, 1)?
     assert frame[0].message(.TradeUpdates)? is .Update(u) && u.price == .Some("1.0100")
 }
+
+test "a rejected delivery remains eligible for replay" {
+    let s = Session.new(.Iex, .Json, 4)?
+    let frames: Vec<Vec<Vec<u8>>> = [[auth_ok(), trade_frame()]]
+    provide { Credentials("mock", "only"), alpaca.transport.Offline, Reject, Replay(move frames) } {
+        assert (try s.run(alpaca.Client.data())) is .Err(.Backpressure)
+    }
+    provide { Credentials("mock", "only") } {
+        let _ = s.begin()?
+        let _ = s.receive(auth_ok())?
+        assert s.receive(trade_frame())?.events.len() == 1
+    }
+}
+
+test "news revisions with the same article ID remain distinct" {
+    let s = Session.new(.News, .Json, 4)?
+    provide { Credentials("mock", "only") } {
+        let _ = s.begin()?
+        let _ = s.receive(auth_ok())?
+        let batch = std.bytes.of_str(r#"[{"T":"n","id":1,"updated_at":"a"},{"T":"n","id":1,"updated_at":"b"},{"T":"n","id":1,"updated_at":"b"}]"#)
+        assert s.receive(batch)?.events.len() == 2
+    }
+}
+
+test "arbitrary byte frames return bounded data or a typed failure" {
+    verify.property(seed: 3801, trials: 500) { mut t =>
+        let data = t.bytes(96)
+        let mode: Encoding = if t.draw<bool>() { .Json } else { .MessagePack }
+        match try decode_frame(mode, data, false, 8) {
+            .Ok(events) => events.len() <= 8,
+            .Err(err) => err is .Malformed || err is .Backpressure,
+        }
+    }
+}

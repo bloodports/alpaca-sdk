@@ -188,31 +188,51 @@ pub struct Batch {
 }
 
 /// Suppress only repeats with stable identities. Quotes sharing a timestamp may differ.
-priv fn duplicate(mut s: Session, item: Event) -> bool {
-    let value = item.payload
+priv fn identity(item: Event) -> Option<str> {
     let id = if item.kind == "trade_updates" {
-        value.get("event_id") catch { NotFound {} => return false }
+        let key = alpaca.core.text(item.payload, "event_id") ?? alpaca.core.text(item.payload, "execution_id") ?? ""
+        if key.is_empty() { return .None }
+        key
     } else if item.kind == "n" {
-        value.get("id") catch { NotFound {} => return false }
+        let .Some(article) = item.payload.get_view("id") else { return .None }
+        if article.is_null() { return .None }
+        let revision = alpaca.core.text(item.payload, "updated_at") ?? ""
+        "${article.encode()}/$revision"
     } else if item.kind == "t" {
-        let .Ok(trade) = try value.get("i") else { return false }
-        let .Ok(stamp) = try alpaca.core.text(value, "t") else { return false }
-        let venue = alpaca.core.text(value, "x") ?? alpaca.core.text(value, "m") ?? ""
+        let .Some(trade) = item.payload.get_view("i") else { return .None }
+        if trade.is_null() { return .None }
+        let .Ok(stamp) = try alpaca.core.text(item.payload, "t") else { return .None }
+        let venue = alpaca.core.text(item.payload, "x") ?? alpaca.core.text(item.payload, "m") ?? ""
         let symbol = item.symbol ?? ""
-        std.json.Value.Str("$symbol/$stamp/$venue/${trade.encode()}")
-    } else { return false }
-    if id.is_null() { return false }
-    let key = "${item.kind}:${id.encode()}"
-    if key.len() > 512 { return false }
-    if s.recent.contains(key) { return true }
-    if s.recent.len() >= s.capacity {
-        let .Ok(_) = try s.recent.remove(0) else { return false }
-    }
-    s.recent.push(key)
-    false
+        "$symbol/$stamp/$venue/${trade.encode()}"
+    } else { return .None }
+    let key = "${item.kind}:$id"
+    if key.len() > 512 { return .None }
+    .Some(key)
 }
 
+priv fn remember(mut s: Session, key: str) {
+    if s.recent.len() >= s.capacity {
+        let .Ok(_) = try s.recent.remove(0) else { return }
+    }
+    s.recent.push(key.clone())
+}
+
+/// Pull-style consumption accepts all events returned to the caller.
 pub fn Session.receive(mut s: Session, bytes: [u8]) -> Batch fails { alpaca.core.Error } {
+    let batch = inspect_frame(mut s, bytes)?
+    let out = Batch { reply: batch.reply }
+    for item in batch.events {
+        if identity(item) is .Some(key) {
+            if s.recent.contains(key) { continue }
+            remember(mut s, key)
+        }
+        out.events.push(item.clone())
+    }
+    out
+}
+
+priv fn inspect_frame(mut s: Session, bytes: [u8]) -> Batch fails { alpaca.core.Error } {
     if s.phase == .Cancelled { fail .Cancelled }
     if s.phase == .Offline { fail .Disconnected }
     let trading = s.feed == .TradeUpdates
@@ -240,7 +260,7 @@ pub fn Session.receive(mut s: Session, bytes: [u8]) -> Batch fails { alpaca.core
             }
         } else {
             if s.phase != .Ready { fail .Authentication }
-            if !duplicate(mut s, item) { out.events.push(item.clone()) }
+            out.events.push(item.clone())
         }
     }
     out

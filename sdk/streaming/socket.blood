@@ -35,10 +35,14 @@ pub fn Session.run(mut session: Session, client: alpaca.Client)
     }
 }
 
-priv fn deliver(batch: Batch) -> bool needs { Sink } fails { alpaca.core.Error } {
+priv fn deliver(mut s: Session, batch: Batch) -> bool needs { Sink } fails { alpaca.core.Error } {
     for item in batch.events {
         if Sink.stopped() { fail .Cancelled }
-        if !Sink.accept(item)? { return false }
+        let key = identity(item)
+        if key is .Some(id) && s.recent.contains(id) { continue }
+        let keep = Sink.accept(item)?
+        if key is .Some(id) { remember(mut s, id) }
+        if !keep { return false }
     }
     true
 }
@@ -52,7 +56,8 @@ pub layer Replay(move scripts: Vec<Vec<Vec<u8>>>): Link needs { Login, Sink } {
         let _ = session.begin()?
         for bytes in scripts[attempt] {
             if Sink.stopped() { fail .Cancelled }
-            if !deliver(session.receive(bytes)?)? { return }
+            let batch = inspect_frame(mut session, bytes)?
+            if !deliver(mut session, batch)? { return }
         }
         fail .Disconnected
     }
@@ -116,11 +121,11 @@ pub layer NativeSocket: Link needs {
                 .Closed(_) => fail .Disconnected,
                 .Opened { .. } | .Ping(_) | .Pong(_) => continue,
             }
-            let batch = session.receive(bytes)?
+            let batch = inspect_frame(mut session, bytes)?
             if batch.reply is .Some(command) {
                 send(mut conn, encoding, command, http.read_deadline(std.sys.Clock.now(), 5000))?
             }
-            if !deliver(batch)? { return }
+            if !deliver(mut session, batch)? { return }
         }
     }
 }

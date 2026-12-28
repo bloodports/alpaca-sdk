@@ -1935,7 +1935,7 @@ test "broker get-v1-transfers-jit-reports wire" {
     assert op.method is .Get
     assert op.family == .Broker
     assert op.target() == "/v1/transfers/jit/reports?report_type=a%2Fb%20%2B&system_date=a%2Fb%20%2B&asset_class=a%2Fb%20%2B&response_type=a%2Fb%20%2B"
-    assert op.format == .Json
+    assert op.format == .Mixed
     assert op.body is .None
     assert op.pagination == .None
     verify(op, 200)?

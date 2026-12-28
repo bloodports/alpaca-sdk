@@ -46,6 +46,7 @@ pub fn Client.prepare(c: Client, op: alpaca.core.Request) -> http.ClientRequest
     let accept = match op.format {
         .Events => "text/event-stream",
         .Binary => "*/*",
+        .Mixed => "application/json, application/pdf, text/csv",
         _ => "application/json",
     }
     req.headers.set("Accept", accept) catch { _ => fail .Invalid }

@@ -3110,7 +3110,7 @@ pub struct GetV1TransfersJitReports {
     pub response_type: Option<str> = .None,
 }
 pub fn GetV1TransfersJitReports.request(p: GetV1TransfersJitReports) -> alpaca.core.Request fails { alpaca.core.Error } {
-    let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/transfers/jit/reports", format: .Json, pagination: .None }
+    let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/transfers/jit/reports", format: .Mixed, pagination: .None }
     if p.report_type.is_empty() { fail .Invalid }
     r.param("report_type", p.report_type)
     if p.system_date.is_empty() { fail .Invalid }
@@ -3123,9 +3123,9 @@ pub fn GetV1TransfersJitReports.request(p: GetV1TransfersJitReports) -> alpaca.c
 pub fn GetV1TransfersJitReports.decode(response: alpaca.core.Response) -> alpaca.models.broker.JitReportDownloadUrl fails { alpaca.core.Error } {
     response.decode<alpaca.models.broker.JitReportDownloadUrl>()?
 }
-pub fn GetV1TransfersJitReports.execute(p: GetV1TransfersJitReports, c: alpaca.Client) -> alpaca.models.broker.JitReportDownloadUrl
+pub fn GetV1TransfersJitReports.execute(p: GetV1TransfersJitReports, c: alpaca.Client) -> alpaca.core.Response
     needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
-    GetV1TransfersJitReports.decode(c.send(p.request()?)?)?
+    c.send(p.request()?)?
 }
 
 /// GET /v1/wallets/fees/estimate

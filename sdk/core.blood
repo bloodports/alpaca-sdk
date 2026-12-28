@@ -7,7 +7,7 @@ pub enum Family { Trading, MarketData, Broker }
 pub enum Pagination { None, Token, Activities, Acats, Offset }
 
 @derive(Copy, Eq)
-pub enum Format { Json, Binary, Events, Empty, Redirect }
+pub enum Format { Json, Binary, Mixed, Events, Empty, Redirect }
 
 pub enum Error {
     Invalid,

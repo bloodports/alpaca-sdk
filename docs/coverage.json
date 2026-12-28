@@ -7,7 +7,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetFundingWallet",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker getFundingWallet wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -22,7 +33,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.CreateFundingWallet",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker createFundingWallet wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -37,7 +59,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.ListFundingDetails",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker listFundingDetails wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -52,7 +85,16 @@
     "format": "Empty",
     "builder": "alpaca.broker.wire.DeleteFundingWalletRecipientBank",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker deleteFundingWalletRecipientBank wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -67,7 +109,16 @@
     "format": "Empty",
     "builder": "alpaca.broker.wire.GetFundingWalletRecipientBank",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker getFundingWalletRecipientBank wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -82,7 +133,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.CreateFundingWalletRecipientBank",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker createFundingWalletRecipientBank wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -97,7 +159,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetFundingWalletTransfers",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker getFundingWalletTransfers wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -112,7 +185,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetFundingWalletTransferById",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker getFundingWalletTransferByID wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -127,7 +211,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.CreateFundingWalletWithdrawal",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker createFundingWalletWithdrawal wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -142,7 +237,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.BatchCreateFundingWallets",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker batchCreateFundingWallets wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -157,7 +263,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.DemoDepositFunding",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker demoDepositFunding wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -172,7 +289,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.ListAcatsTransfers",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker listACATSTransfers wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Acats",
@@ -190,7 +318,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.ListAcatsTransfersByAccount",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker listACATSTransfersByAccount wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Acats",
@@ -207,7 +346,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.RequestAcatsTransfer",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker requestACATSTransfer wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "202"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -222,7 +372,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetAcatsTransfer",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker getACATSTransfer wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -237,7 +398,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.ListAcatsAssets",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker listACATSAssets wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -252,7 +424,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.ListAcatsContraBrokers",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker listACATSContraBrokers wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -267,7 +450,16 @@
     "format": "Empty",
     "builder": "alpaca.broker.wire.GetV1beta1LogosSymbol",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker get-v1beta1-logos-symbol wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -282,7 +474,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetAllAccounts",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker getAllAccounts wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -297,7 +500,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.CreateAccount",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker createAccount wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -312,7 +526,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetAccount",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker getAccount wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -327,7 +552,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.PatchAccount",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker patchAccount wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -342,7 +578,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetAccountAchRelationships",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker getAccountACHRelationships wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -357,7 +604,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.CreateAchRelationshipForAccount",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker createACHRelationshipForAccount wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -372,7 +630,16 @@
     "format": "Empty",
     "builder": "alpaca.broker.wire.DeleteAchRelationshipFromAccount",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker deleteACHRelationshipFromAccount wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "204"
+    ],
+    "media": [],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -387,7 +654,16 @@
     "format": "Empty",
     "builder": "alpaca.broker.wire.PostV1AccountsAccountIdActionsClose",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker post-v1-accounts-account_id-actions-close wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "204"
+    ],
+    "media": [],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -402,7 +678,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetV1AccountsAccountIdCip",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker get-v1-accounts-account_id-cip wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -417,7 +704,16 @@
     "format": "Empty",
     "builder": "alpaca.broker.wire.PostV1AccountsAccountIdCip",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker post-v1-accounts-account_id-cip wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -432,7 +728,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetDocsForAccount",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker getDocsForAccount wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -447,7 +754,16 @@
     "format": "Redirect",
     "builder": "alpaca.broker.wire.DownloadDocFromAccount",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker downloadDocFromAccount wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "301"
+    ],
+    "media": [],
     "status": "partial",
     "notes": [
       "Returns Location only. Automatic cross-host retrieval unsupported."
@@ -464,7 +780,16 @@
     "format": "Empty",
     "builder": "alpaca.broker.wire.UploadDocToAccount",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker uploadDocToAccount wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "204"
+    ],
+    "media": [],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -479,7 +804,16 @@
     "format": "Redirect",
     "builder": "alpaca.broker.wire.GetV1AccountsAccountIdDocumentsW8benDocumentIdDownload",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker get-v1-accounts-account_id-documents-w8ben-document_id-download wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "301"
+    ],
+    "media": [],
     "status": "partial",
     "notes": [
       "Returns Location only. Automatic cross-host retrieval unsupported."
@@ -496,7 +830,16 @@
     "format": "Empty",
     "builder": "alpaca.broker.wire.PatchV1AccountsAccountIdOnfidoSdk",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker patch-v1-accounts-account_id-onfido-sdk wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -511,7 +854,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetV1AccountsAccountIdOnfidoSdkTokens",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker get-v1-accounts-account_id-onfido-sdk-tokens wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -526,7 +880,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.RequestOptionsForAccount",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker requestOptionsForAccount wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -541,7 +906,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetRecipientBanks",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker getRecipientBanks wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -556,7 +932,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.CreateRecipientBank",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker createRecipientBank wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -571,7 +958,16 @@
     "format": "Empty",
     "builder": "alpaca.broker.wire.DeleteRecipientBank",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker deleteRecipientBank wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "204"
+    ],
+    "media": [],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -586,7 +982,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.PostTokenizationCallbackMint",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker postTokenizationCallbackMint wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -601,7 +1008,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.PostTokenizationRedeem",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker postTokenizationRedeem wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -616,7 +1034,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.PostTokenizationMintBroker",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker postTokenizationMintBroker wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -631,7 +1060,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetTokenizationRequestsBroker",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker getTokenizationRequestsBroker wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -657,7 +1097,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetTokenizationRequestByIdBroker",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker getTokenizationRequestByIDBroker wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -672,7 +1123,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetTokenizationRequestByClientRequestIdBroker",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker getTokenizationRequestByClientRequestIDBroker wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -687,7 +1149,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetTokenizationRequestByIssuerRequestIdBroker",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker getTokenizationRequestByIssuerRequestIDBroker wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -702,7 +1175,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetTransfersForAccount",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker getTransfersForAccount wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Offset",
@@ -719,7 +1203,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.CreateTransferForAccount",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker createTransferForAccount wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -734,7 +1229,16 @@
     "format": "Empty",
     "builder": "alpaca.broker.wire.DeleteTransfer",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker deleteTransfer wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -749,7 +1253,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.ListCryptoFundingWallets",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker listCryptoFundingWallets wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -764,7 +1279,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.ListCryptoFundingTransfers",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker listCryptoFundingTransfers wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -779,7 +1305,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.CreateCryptoTransferForAccount",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker createCryptoTransferForAccount wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -794,7 +1331,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetCryptoFundingTransfer",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker getCryptoFundingTransfer wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -809,7 +1357,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.ListWhitelistedAddress",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker listWhitelistedAddress wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -824,7 +1383,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.CreateWhitelistedAddress",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker createWhitelistedAddress wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -839,7 +1409,16 @@
     "format": "Empty",
     "builder": "alpaca.broker.wire.DeleteWhitelistedAddress",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker deleteWhitelistedAddress wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -854,7 +1433,16 @@
     "format": "Empty",
     "builder": "alpaca.broker.wire.UpdateWhitelistedAddressTravelRuleInfo",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker updateWhitelistedAddressTravelRuleInfo wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -869,7 +1457,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetAccountActivities",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker getAccountActivities wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Activities",
@@ -895,7 +1494,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetAccountActivitiesByType",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker getAccountActivitiesByType wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Activities",
@@ -921,7 +1531,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.ListIraExcessContributions",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker listIRAExcessContributions wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -936,7 +1557,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.RequestListOptionsApprovals",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker requestListOptionsApprovals wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Token",
@@ -961,7 +1593,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetV1AccountsPositions",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker get-v1-accounts-positions wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -976,7 +1619,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.CreateAgreement",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker createAgreement wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "201"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -991,7 +1645,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetAssets",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker getAssets wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1006,7 +1671,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetAssetBySymbolOrId",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker getAssetBySymbolOrId wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1021,7 +1697,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetAssetEntryRequirements",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker get-asset-entry-requirements wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1036,7 +1723,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.UsCorporates",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker UsCorporates wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1051,7 +1749,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.UsTreasuries",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker UsTreasuries wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1066,7 +1775,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.LegacyCalendar",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker LegacyCalendar wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1081,7 +1801,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetV1ListAprTiers",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker get-v1-list-apr-tiers wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1096,7 +1827,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.LegacyClock",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker LegacyClock wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1111,7 +1853,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetCorporateAnnouncements",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker getCorporateAnnouncements wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1128,7 +1881,16 @@
     "format": "Empty",
     "builder": "alpaca.broker.wire.GetGetV1CorporateActionsAnnouncementsId",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker get-GET-v1-corporate_actions-announcements-id wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1143,7 +1905,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.QueryCountryInfos",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker queryCountryInfos wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1158,7 +1931,18 @@
     "format": "Events",
     "builder": "alpaca.broker.wire.SubscribeToAccountStatusSse",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker subscribeToAccountStatusSSE wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "text/event-stream"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1175,7 +1959,18 @@
     "format": "Events",
     "builder": "alpaca.broker.wire.SubscribeToJournalStatusSse",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker subscribeToJournalStatusSSE wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "text/event-stream"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1192,7 +1987,18 @@
     "format": "Events",
     "builder": "alpaca.broker.wire.GetV1EventsNta",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker get-v1-events-nta wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "text/event-stream"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1209,7 +2015,18 @@
     "format": "Events",
     "builder": "alpaca.broker.wire.SubscribeToTransferStatusSse",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker subscribeToTransferStatusSSE wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "text/event-stream"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1226,7 +2043,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetV1FpslAnalyticsAccountLoans",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker get-v1-fpsl-analytics-account-loans wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1241,7 +2069,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetV1ListFpslLoans",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker get-v1-list-fpsl-loans wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Token",
@@ -1266,7 +2105,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetV1ListFpslTiers",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker get-v1-list-fpsl-tiers wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1281,7 +2131,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetV1InstantFundingList",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker get-v1-instant-funding-list wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Offset",
@@ -1313,7 +2174,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.PostV1InstantFunding",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker post-v1-instant-funding wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1328,7 +2200,16 @@
     "format": "Empty",
     "builder": "alpaca.broker.wire.DeleteV1InstantFundingSingle",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker delete-v1-instant-funding-single wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "204"
+    ],
+    "media": [],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1343,7 +2224,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetV1InstantFundingSingle",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker get-v1-instant-funding-single wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1358,7 +2250,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetV1InstantFundingCorrespondentLimits",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker get-v1-instant-funding-correspondent-limits wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1373,7 +2276,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetV1InstantFundingAccountLimits",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker get-v1-instant-funding-account-limits wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1388,7 +2302,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetV1InstantFundingReports",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker get-v1-instant-funding-reports wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1403,7 +2328,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetV1InstantFundingSettlements",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker get-v1-instant-funding-settlements wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Token",
@@ -1428,7 +2364,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.PostV1InstantFundingSettlements",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker post-v1-instant-funding-settlements wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1443,7 +2390,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetV1InstantFundingSettlementsSingle",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker get-v1-instant-funding-settlements-single wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1458,7 +2416,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.ListIpoOfferings",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker listIPOOfferings wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Token",
@@ -1483,7 +2452,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetIpoOffering",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker getIPOOffering wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1498,7 +2478,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetV1JitSettlements",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker get-v1-jit-settlements wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Token",
@@ -1523,7 +2514,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.PostV1JitSettlements",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker post-v1-jit-settlements wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1538,7 +2540,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetV1JitSettlementsSingle",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker get-v1-jit-settlements-single wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1553,7 +2566,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetAllJournals",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker getAllJournals wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1571,7 +2595,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.CreateJournal",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker createJournal wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1586,7 +2621,16 @@
     "format": "Empty",
     "builder": "alpaca.broker.wire.DeleteJournalById",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker deleteJournalById wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "204"
+    ],
+    "media": [],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1601,7 +2645,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetV1JournalsJournalId",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker get-v1-journals-journal_id wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1616,7 +2671,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.CreateBatchJournal",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker createBatchJournal wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1631,7 +2697,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.PostV1JournalsReverseBatch",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker post-v1-journals-reverse_batch wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1646,7 +2723,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.AuthorizeOAuthToken",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker authorizeOAuthToken wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1661,7 +2749,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetOAuthClient",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker getOAuthClient wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1676,7 +2775,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.IssueOAuthToken",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker issueOAuthToken wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1691,7 +2801,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetOptionsContracts",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker get-options-contracts wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Token",
@@ -1708,7 +2829,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetOptionContractSymbolOrId",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker get-option-contract-symbol_or_id wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1723,7 +2855,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetV1RebalancingPortfolios",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker get-v1-rebalancing-portfolios wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1738,7 +2881,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.PostV1RebalancingPortfolios",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker post-v1-rebalancing-portfolios wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1753,7 +2907,16 @@
     "format": "Empty",
     "builder": "alpaca.broker.wire.DeleteV1RebalancingPortfoliosPortfolioId",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker delete-v1-rebalancing-portfolios-portfolio_id wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "204"
+    ],
+    "media": [],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1768,7 +2931,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetV1RebalancingPortfoliosPortfolioId",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker get-v1-rebalancing-portfolios-portfolio_id wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1783,7 +2957,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.PatchV1RebalancingPortfoliosPortfolioId",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker patch-v1-rebalancing-portfolios-portfolio_id wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1798,7 +2983,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetV1RebalancingRuns",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker get-v1-rebalancing-runs wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Token",
@@ -1831,7 +3027,16 @@
     "format": "Empty",
     "builder": "alpaca.broker.wire.PostV1RebalancingRuns",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker post-v1-rebalancing-runs wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1846,7 +3051,16 @@
     "format": "Empty",
     "builder": "alpaca.broker.wire.DeleteV1RebalancingRunsRunId",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker delete-v1-rebalancing-runs-run_id wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "204"
+    ],
+    "media": [],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1861,7 +3075,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetV1RebalancingRunsRunId",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker get-v1-rebalancing-runs-run_id wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1876,7 +3101,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetV1RebalancingSubscriptions",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker get-v1-rebalancing-subscriptions wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Token",
@@ -1909,7 +3145,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.PostV1RebalancingSubscriptions",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker post-v1-rebalancing-subscriptions wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1924,7 +3171,16 @@
     "format": "Empty",
     "builder": "alpaca.broker.wire.DeleteV1RebalancingSubscriptionsSubscriptionId",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker delete-v1-rebalancing-subscriptions-subscription_id wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "204"
+    ],
+    "media": [],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1939,7 +3195,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetV1RebalancingSubscriptionsSubscriptionId",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker get-v1-rebalancing-subscriptions-subscription_id wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1954,7 +3221,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetV1ReportingEodAggregatePositions",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker get-v1-reporting-eod-aggregate_positions wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -1969,7 +3247,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetV1GetEodCashInterestReport",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker get-v1-get-eod-cash-interest-report wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Token",
@@ -1996,7 +3285,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetV1ReportingEodPositions",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker get-v1-reporting-eod-positions wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Token",
@@ -2013,7 +3313,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.CreateIncomingWire",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker createIncomingWire wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2028,7 +3339,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetTradingAccount",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker getTradingAccount wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2043,7 +3365,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.PatchPatchV1TradingAccountsAccountIdAccountConfigurations",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker patch-PATCH-v1-trading-accounts-account_id-account-configurations wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2058,7 +3391,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetV1TradingAccountsAccountIdAccountPortfolioHistory",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker get-v1-trading-accounts-account_id-account-portfolio-history wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2073,7 +3417,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetV1AccountTradingLimits",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker get-v1-account-trading-limits wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2088,7 +3443,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.DeleteAllOrdersForAccount",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker deleteAllOrdersForAccount wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "207"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2103,7 +3469,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetAllOrdersForAccount",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker getAllOrdersForAccount wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2120,7 +3497,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.CreateOrderForAccount",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker createOrderForAccount wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2135,7 +3523,16 @@
     "format": "Empty",
     "builder": "alpaca.broker.wire.DeleteOrderForAccount",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker deleteOrderForAccount wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "204"
+    ],
+    "media": [],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2150,7 +3547,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetOrderForAccount",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker getOrderForAccount wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2165,7 +3573,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.ReplaceOrderForAccount",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker replaceOrderForAccount wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2180,7 +3599,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetV1TradingAccountsAccountIdOrdersEstimation",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker get-v1-trading-accounts-account_id-orders-estimation wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2195,7 +3625,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetOrderByClientOrderIdForAccount",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker getOrderByClientOrderIdForAccount wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2210,7 +3651,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.CloseAllPositionsForAccount",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker closeAllPositionsForAccount wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "207"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2225,7 +3677,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetPositionsForAccount",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker getPositionsForAccount wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2240,7 +3703,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.ClosePositionForAccountBySymbol",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker closePositionForAccountBySymbol wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2255,7 +3729,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetPositionsForAccountBySymbol",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker getPositionsForAccountBySymbol wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2270,7 +3755,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.OptionDoNotExercise",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker optionDoNotExercise wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2285,7 +3781,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.OptionExercise",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker optionExercise wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2300,7 +3807,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetAllWatchlistsForAccount",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker getAllWatchlistsForAccount wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2315,7 +3833,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.CreateWatchlistForAccount",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker createWatchlistForAccount wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2330,7 +3859,16 @@
     "format": "Empty",
     "builder": "alpaca.broker.wire.DeleteWatchlistFromAccountById",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker deleteWatchlistFromAccountById wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2345,7 +3883,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetWatchlistForAccountById",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker getWatchlistForAccountById wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2360,7 +3909,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.PostV1TradingAccountsAccountIdWatchlistsWatchlistId",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker post-v1-trading-accounts-account_id-watchlists-watchlist_id wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2375,7 +3935,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.ReplaceWatchlistForAccountById",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker replaceWatchlistForAccountById wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2390,7 +3961,16 @@
     "format": "Empty",
     "builder": "alpaca.broker.wire.DeleteDeleteV1TradingAccountsAccountIdWatchlistsWatchlistIdSymbol",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker delete-DELETE-v1-trading-accounts-account_id-watchlists-watchlist_id-symbol wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2405,7 +3985,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetV1TransfersJitLedgerIdBalances",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker get-v1-transfers-jit-ledger_id-balances wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2420,7 +4011,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetV1TransfersJitLedgers",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker get-v1-transfers-jit-ledgers wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2435,7 +4037,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetV1TransfersJitLimits",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker get-v1-transfers-jit-limits wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2447,12 +4060,27 @@
     "operation": "get-v1-transfers-jit-reports",
     "method": "GET",
     "path": "/v1/transfers/jit/reports",
-    "format": "Json",
+    "format": "Mixed",
     "builder": "alpaca.broker.wire.GetV1TransfersJitReports",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker get-v1-transfers-jit-reports wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json",
+      "application/pdf",
+      "text/csv"
+    ],
     "status": "implemented",
-    "notes": [],
+    "notes": [
+      "Raw response retains inline CSV/PDF. Decode JSON only for response_type=download_url."
+    ],
     "automatic_pagination": "None",
     "pagination": [],
     "limits": {}
@@ -2465,7 +4093,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.GetCryptoTransferEstimate",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker getCryptoTransferEstimate wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2480,7 +4119,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.SearchVasPs",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker searchVASPs wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2509,7 +4159,18 @@
     "format": "Events",
     "builder": "alpaca.broker.wire.GetAccountActivityEvent",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker getAccountActivityEvent wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "text/event-stream"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2524,7 +4185,18 @@
     "format": "Events",
     "builder": "alpaca.broker.wire.SubscribeToActivitiesSse",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker subscribeToActivitiesSSE wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "text/event-stream"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2541,7 +4213,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.Calendar",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker Calendar wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2556,7 +4239,18 @@
     "format": "Json",
     "builder": "alpaca.broker.wire.Clock",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker Clock wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2571,7 +4265,18 @@
     "format": "Events",
     "builder": "alpaca.broker.wire.SubscribeToAdminActionSse",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker subscribeToAdminActionSSE wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "text/event-stream"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2588,7 +4293,18 @@
     "format": "Events",
     "builder": "alpaca.broker.wire.SubscribeToFundingStatusSse",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker subscribeToFundingStatusSSE wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "text/event-stream"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2605,7 +4321,18 @@
     "format": "Events",
     "builder": "alpaca.broker.wire.SubscribeToIpoEventsSse",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker subscribeToIPOEventsSSE wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "text/event-stream"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2622,7 +4349,18 @@
     "format": "Events",
     "builder": "alpaca.broker.wire.SubscribeToJournalStatusV2Sse",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker subscribeToJournalStatusV2SSE wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "text/event-stream"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2639,7 +4377,18 @@
     "format": "Events",
     "builder": "alpaca.broker.wire.SubscribeToRebalancerEventsSse",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker subscribeToRebalancerEventsSSE wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "text/event-stream"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2656,7 +4405,18 @@
     "format": "Events",
     "builder": "alpaca.broker.wire.SubscribeToSystemEventV2Sse",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker subscribeToSystemEventV2SSE wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "text/event-stream"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2673,7 +4433,18 @@
     "format": "Events",
     "builder": "alpaca.broker.wire.SubscribeToTradeV2Sse",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.broker subscribeToTradeV2SSE wire",
+    "auth": [
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "text/event-stream"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2690,7 +4461,19 @@
     "format": "Events",
     "builder": "alpaca.market_data.wire.SubscribeToCorporateActionsEventsSse",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data SubscribeToCorporateActionsEventsSSE wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "text/event-stream"
+    ],
     "status": "implemented",
     "notes": [
       "Uses stream.data host"
@@ -2709,7 +4492,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.FixedIncomeLatestPrices",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data FixedIncomeLatestPrices wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2724,7 +4519,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.FixedIncomeLatestQuotes",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data FixedIncomeLatestQuotes wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2739,7 +4546,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.IndexBars",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data IndexBars wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Token",
@@ -2764,7 +4583,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.IndexLatestBars",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data IndexLatestBars wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2779,7 +4610,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.IndexLatestValues",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data IndexLatestValues wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2794,7 +4637,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.IndexValues",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data IndexValues wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Token",
@@ -2819,7 +4674,19 @@
     "format": "Binary",
     "builder": "alpaca.market_data.wire.Logos",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data Logos wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "image/png"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2834,7 +4701,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.News",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data News wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Token",
@@ -2859,7 +4738,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.OptionBars",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data optionBars wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Token",
@@ -2884,7 +4775,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.OptionMetaConditions",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data OptionMetaConditions wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2899,7 +4802,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.OptionMetaExchanges",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data OptionMetaExchanges wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2914,7 +4829,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.OptionLatestQuotes",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data OptionLatestQuotes wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -2929,7 +4856,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.OptionSnapshots",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data OptionSnapshots wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Token",
@@ -2954,7 +4893,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.OptionChain",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data OptionChain wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Token",
@@ -2979,7 +4930,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.OptionTrades",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data OptionTrades wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Token",
@@ -3004,7 +4967,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.OptionLatestTrades",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data OptionLatestTrades wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -3019,7 +4994,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.Movers",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data Movers wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -3043,7 +5030,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.MostActives",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data MostActives wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -3067,7 +5066,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.CryptoBars",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data CryptoBars wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Token",
@@ -3092,7 +5103,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.CryptoLatestBars",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data CryptoLatestBars wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -3107,7 +5130,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.CryptoLatestOrderbooks",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data CryptoLatestOrderbooks wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -3122,7 +5157,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.CryptoLatestQuotes",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data CryptoLatestQuotes wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -3137,7 +5184,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.CryptoLatestTrades",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data CryptoLatestTrades wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -3152,7 +5211,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.CryptoQuotes",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data CryptoQuotes wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Token",
@@ -3177,7 +5248,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.CryptoSnapshots",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data CryptoSnapshots wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -3192,7 +5275,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.CryptoTrades",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data CryptoTrades wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Token",
@@ -3217,7 +5312,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.CorporateActions",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data CorporateActions wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Token",
@@ -3242,7 +5349,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.EventContractBars",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data EventContractBars wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Token",
@@ -3267,7 +5386,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.ListEventContractCategories",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data ListEventContractCategories wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -3282,7 +5413,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.ListEventContractContracts",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data ListEventContractContracts wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Token",
@@ -3307,7 +5450,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.ListEventContractEvents",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data ListEventContractEvents wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Token",
@@ -3332,7 +5487,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.EventContractLatestBars",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data EventContractLatestBars wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -3347,7 +5514,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.EventContractLatestQuotes",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data EventContractLatestQuotes wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -3362,7 +5541,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.EventContractLatestTrades",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data EventContractLatestTrades wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -3377,7 +5568,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.EventContractQuotes",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data EventContractQuotes wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Token",
@@ -3402,7 +5605,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.ListEventContractSeries",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data ListEventContractSeries wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Token",
@@ -3427,7 +5642,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.EventContractSnapshots",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data EventContractSnapshots wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -3442,7 +5669,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.EventContractTrades",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data EventContractTrades wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Token",
@@ -3467,7 +5706,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.StockAuctionSingle",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data StockAuctionSingle wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Token",
@@ -3492,7 +5743,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.StockBarSingle",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data StockBarSingle wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Token",
@@ -3517,7 +5780,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.StockLatestBarSingle",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data StockLatestBarSingle wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -3532,7 +5807,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.StockQuoteSingle",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data StockQuoteSingle wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Token",
@@ -3557,7 +5844,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.StockLatestQuoteSingle",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data StockLatestQuoteSingle wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -3572,7 +5871,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.StockSnapshotSingle",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data StockSnapshotSingle wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -3587,7 +5898,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.StockTradeSingle",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data StockTradeSingle wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Token",
@@ -3612,7 +5935,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.StockLatestTradeSingle",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data StockLatestTradeSingle wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -3627,7 +5962,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.StockAuctions",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data StockAuctions wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Token",
@@ -3652,7 +5999,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.StockBars",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data StockBars wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Token",
@@ -3677,7 +6036,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.StockLatestBars",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data StockLatestBars wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -3692,7 +6063,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.StockMetaConditions",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data StockMetaConditions wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -3707,7 +6090,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.StockMetaExchanges",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data StockMetaExchanges wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -3722,7 +6117,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.StockQuotes",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data StockQuotes wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Token",
@@ -3747,7 +6154,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.StockLatestQuotes",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data StockLatestQuotes wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -3762,7 +6181,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.StockSnapshots",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data StockSnapshots wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -3777,7 +6208,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.StockTrades",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data StockTrades wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Token",
@@ -3802,7 +6245,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.StockLatestTrades",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data StockLatestTrades wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -3817,7 +6272,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.StockV3Bars",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data StockV3Bars wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Token",
@@ -3842,7 +6309,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.StockV3LatestBars",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data StockV3LatestBars wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -3857,7 +6336,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.StockV3LatestQuotes",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data StockV3LatestQuotes wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -3872,7 +6363,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.StockV3LatestTrades",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data StockV3LatestTrades wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -3887,7 +6390,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.StockV3Quotes",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data StockV3Quotes wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Token",
@@ -3912,7 +6427,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.StockV3Snapshots",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data StockV3Snapshots wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -3927,7 +6454,19 @@
     "format": "Json",
     "builder": "alpaca.market_data.wire.StockV3Trades",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.market_data StockV3Trades wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Token",
@@ -3952,7 +6491,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.ListLocates",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading listLocates wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Token",
@@ -3977,7 +6528,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.CreateLocates",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading createLocates wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "201"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -3992,7 +6555,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.GetLocate",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading getLocate wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4007,7 +6582,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.ListLocateQuotes",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading listLocateQuotes wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4022,7 +6609,19 @@
     "format": "Events",
     "builder": "alpaca.trading.wire.SubscribeToActivitiesSse",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading subscribeToActivitiesSSE wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "text/event-stream"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4039,7 +6638,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.GetAccount",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading getAccount wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4054,7 +6665,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.GetAccountActivities",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading getAccountActivities wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Activities",
@@ -4080,7 +6703,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.GetAccountActivitiesByActivityType",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading getAccountActivitiesByActivityType wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Activities",
@@ -4106,7 +6741,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.GetAccountConfig",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading getAccountConfig wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4121,7 +6768,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.PatchAccountConfig",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading patchAccountConfig wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4136,7 +6795,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.GetAccountPortfolioHistory",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading getAccountPortfolioHistory wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4151,7 +6822,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.GetV2Assets",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading get-v2-assets wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4166,7 +6849,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.GetV2AssetsSymbolOrAssetId",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading get-v2-assets-symbol_or_asset_id wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4181,7 +6876,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.LegacyCalendar",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading LegacyCalendar wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4196,7 +6903,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.LegacyClock",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading LegacyClock wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4211,7 +6930,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.GetV2CorporateActionsAnnouncements",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading get-v2-corporate_actions-announcements wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4228,7 +6959,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.GetV2CorporateActionsAnnouncementsId",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading get-v2-corporate_actions-announcements-id wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4243,7 +6986,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.GetOptionsContracts",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading get-options-contracts wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "Token",
@@ -4260,7 +7015,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.GetOptionContractSymbolOrId",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading get-option-contract-symbol_or_id wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4275,7 +7042,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.DeleteAllOrders",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading deleteAllOrders wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "207"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4290,7 +7069,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.GetAllOrders",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading getAllOrders wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4307,7 +7098,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.PostOrder",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading postOrder wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4322,7 +7125,17 @@
     "format": "Empty",
     "builder": "alpaca.trading.wire.DeleteOrderByOrderId",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading deleteOrderByOrderID wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "204"
+    ],
+    "media": [],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4337,7 +7150,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.GetOrderByOrderId",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading getOrderByOrderID wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4352,7 +7177,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.PatchOrderByOrderId",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading patchOrderByOrderId wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4367,7 +7204,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.GetOrderByClientOrderId",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading getOrderByClientOrderId wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4382,7 +7231,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.DeleteAllOpenPositions",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading deleteAllOpenPositions wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "207"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4397,7 +7258,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.GetAllOpenPositions",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading getAllOpenPositions wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4412,7 +7285,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.DeleteOpenPosition",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading deleteOpenPosition wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4427,7 +7312,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.GetOpenPosition",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading getOpenPosition wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4442,7 +7339,17 @@
     "format": "Empty",
     "builder": "alpaca.trading.wire.OptionDoNotExercise",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading optionDoNotExercise wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4457,7 +7364,17 @@
     "format": "Empty",
     "builder": "alpaca.trading.wire.OptionExercise",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading optionExercise wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4472,7 +7389,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.PostTokenizationMint",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading postTokenizationMint wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4487,7 +7416,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.GetTokenizationRequests",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading getTokenizationRequests wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4513,7 +7454,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.GetTokenizationRequest",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading getTokenizationRequest wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4528,7 +7481,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.GetTokenizationRequestByClientRequestId",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading getTokenizationRequestByClientRequestID wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4543,7 +7508,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.ListCryptoFundingWallets",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading listCryptoFundingWallets wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4558,7 +7535,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.GetCryptoTransferEstimate",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading getCryptoTransferEstimate wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4573,7 +7562,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.ListCryptoFundingTransfers",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading listCryptoFundingTransfers wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4588,7 +7589,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.GetCryptoFundingTransfer",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading getCryptoFundingTransfer wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4603,7 +7616,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.SearchVasPs",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading searchVASPs wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4632,7 +7657,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.ListWhitelistedAddress",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading listWhitelistedAddress wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4647,7 +7684,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.CreateWhitelistedAddress",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading createWhitelistedAddress wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4662,7 +7711,17 @@
     "format": "Empty",
     "builder": "alpaca.trading.wire.DeleteWhitelistedAddress",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading deleteWhitelistedAddress wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4677,7 +7736,17 @@
     "format": "Empty",
     "builder": "alpaca.trading.wire.UpdateWhitelistedAddressTravelRuleInfo",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading updateWhitelistedAddressTravelRuleInfo wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4692,7 +7761,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.GetWatchlists",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading getWatchlists wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4707,7 +7788,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.PostWatchlist",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading postWatchlist wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4722,7 +7815,17 @@
     "format": "Empty",
     "builder": "alpaca.trading.wire.DeleteWatchlistById",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading deleteWatchlistById wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "204"
+    ],
+    "media": [],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4737,7 +7840,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.GetWatchlistById",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading getWatchlistById wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4752,7 +7867,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.AddAssetToWatchlist",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading addAssetToWatchlist wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4767,7 +7894,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.UpdateWatchlistById",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading updateWatchlistById wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4782,7 +7921,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.RemoveAssetFromWatchlist",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading removeAssetFromWatchlist wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4797,7 +7948,17 @@
     "format": "Empty",
     "builder": "alpaca.trading.wire.DeleteWatchlistByName",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading deleteWatchlistByName wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "204"
+    ],
+    "media": [],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4812,7 +7973,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.GetWatchlistByName",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading getWatchlistByName wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4827,7 +8000,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.AddAssetToWatchlistByName",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading addAssetToWatchlistByName wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4842,7 +8027,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.UpdateWatchlistByName",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading updateWatchlistByName wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4857,7 +8054,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.Calendar",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading Calendar wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",
@@ -4872,7 +8081,19 @@
     "format": "Json",
     "builder": "alpaca.trading.wire.Clock",
     "implemented": true,
-    "tested": "synthetic wire contract",
+    "tested": true,
+    "evidence": "alpaca.contracts.trading Clock wire",
+    "auth": [
+      "keys",
+      "basic",
+      "bearer"
+    ],
+    "success": [
+      "200"
+    ],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
     "notes": [],
     "automatic_pagination": "None",

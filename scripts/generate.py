@@ -128,7 +128,7 @@ def generate(op):
     status = success(op)
     content = op["responses"][status]
     kind = ("Redirect" if status == "301" else "Events" if "text/event-stream" in content else
-            "Binary" if content and "application/json" not in content else "Json" if content else "Empty")
+            "Mixed" if len(content) > 1 else "Binary" if content and "application/json" not in content else "Json" if content else "Empty")
     paging = "None"
     if "page_token" in params:
         paging = "Activities" if "/activities" in op["path"] else "Acats" if "/acats" in op["path"] else "Token"
@@ -218,7 +218,7 @@ def generate(op):
     if paging != "None":
         decl.extend([f"pub fn {name}.pages(p: {name}, maximum: u64) -> alpaca.Pages fails {{ alpaca.core.Error }} {{",
                      "    alpaca.Pages.new(p.request()?, maximum)?", "}"])
-    if kind == "Json":
+    if kind in ("Json", "Mixed"):
         typ = model_type(content["application/json"], prefix=prefix)
         decl.extend([f"pub fn {name}.decode(response: alpaca.core.Response) -> {typ} fails {{ alpaca.core.Error }} {{",
                      f"    response.decode<{typ}>()?", "}"])
@@ -244,17 +244,24 @@ def generate(op):
     if paging != "None":
         tests.append("    check_page(op)?")
     tests.append(f'    verify(op, {status})?')
-    if kind == "Json":
+    if kind in ("Json", "Mixed"):
         sample = json.dumps(example_value(content["application/json"]), separators=(",", ":"))
         decoder = f"alpaca.{api}.wire.{name}.decode"
         tests.append(f'    let _ = {decoder}(fixture(r#"{sample}"#))?')
         tests.append(f'    assert (try {decoder}(fixture("["))) is .Err(.Malformed)')
     tests.append("}")
     row = dict(api=api, operation=op["id"], method=op["method"], path=op["path"], format=kind,
-               builder=f"alpaca.{api}.wire.{name}", implemented=True, tested="synthetic wire contract",
+               builder=f"alpaca.{api}.wire.{name}", implemented=True, tested=True,
+               evidence=f"alpaca.contracts.{api} {op['id']} wire",
+               auth={"broker": ["basic", "bearer"], "market_data": ["keys", "basic", "bearer"],
+                     "trading": ["keys", "basic", "bearer"]}[api],
+               success=list(k for k in op["responses"] if k.startswith("2") or k == "301"),
+               media=list(content),
                status="partial" if kind == "Redirect" else "implemented", notes=op["notes"],
                automatic_pagination=paging, pagination=[k for k in params if k in ("page_token", "offset", "after", "before", "cursor", "since")],
                limits={k: v for k, v in params.items() if "maximum" in v or "minimum" in v})
+    if kind == "Mixed":
+        row["notes"].append("Raw response retains inline CSV/PDF. Decode JSON only for response_type=download_url.")
     if kind == "Redirect":
         row["notes"].append("Returns Location only. Automatic cross-host retrieval unsupported.")
     return "\n".join(decl), "\n".join(tests), row

@@ -64,3 +64,20 @@ test "document downloads leave cross-origin redirects to the caller" {
     let redirect = alpaca.transport.finish(move resp, .Redirect)?
     assert redirect.headers.get("Location") == .Some("https://example.invalid/document")
 }
+
+test "JIT inline reports preserve binary content and URL mode decodes JSON" {
+    provide { http.Client.Stub(.empty()), alpaca.auth.Basic("mock", "only"), alpaca.transport.Offline } {
+        let report = alpaca.broker.wire.GetV1TransfersJitReports {
+            report_type: "gross_payment", system_date: "2026-02-03",
+        }
+        let client = Client.broker_sandbox()
+        http.ClientStubCtrl.on_bytes(.Get, .Exact { path: "/v1/transfers/jit/reports" }, 200, [37, 80, 68, 70, 255])
+        let inline = report.execute(client)?
+        assert inline.body[4] == 255
+        http.ClientStubCtrl.clear_routes()
+        report.response_type = .Some("download_url")
+        http.ClientStubCtrl.on_get("/v1/transfers/jit/reports", 200, r#"{"filename":"mock.pdf"}"#)
+        let info = alpaca.broker.wire.GetV1TransfersJitReports.decode(report.execute(client)?)?
+        assert info.filename == .Some("mock.pdf")
+    }
+}

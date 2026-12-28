@@ -6,4 +6,5 @@ mkdir -p build
 "$ALPACA_REFS/venv/bin/python" benchmarks/fixtures.py
 blood build measure.main --release --frozen -o build/measure
 benchmarks/build-go
+cargo +1.94.0 build --release --frozen --target-dir build/rust --manifest-path benchmarks/rust/Cargo.toml
 python3 benchmarks/run.py "$@"

@@ -8,3 +8,5 @@ __pycache__/
 node_modules/
 .DS_Store
 assets/studio/*.blend[0-9]*
+
+benchmarks/rust/target/

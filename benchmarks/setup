@@ -26,3 +26,6 @@ if [[ ! -x "$ALPACA_REFS/go/bin/go" ]]; then
      tar -xzf go.tar.gz)
 fi
 (cd "$ALPACA_REFS/alpaca-trade-api-go" && GOTOOLCHAIN=local "$ALPACA_REFS/go/bin/go" mod download)
+# rustup is preinstalled on the Ubuntu runner. Only the benchmark uses Rust.
+rustup toolchain install 1.94.0 --profile minimal --no-self-update
+cargo +1.94.0 fetch --locked --manifest-path benchmarks/rust/Cargo.toml

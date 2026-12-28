@@ -10,6 +10,7 @@ import statistics
 import subprocess
 import tempfile
 import time
+import tomllib
 from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
@@ -19,6 +20,12 @@ os.chdir(ROOT)
 BENCHMARKS = ROOT / "benchmarks"
 UNITS = {"json": 2048, "request": 256, "pages": 16384, "stream": 1024}
 BLOOD_UNITS = {**UNITS, "typed_stream": UNITS["stream"]}
+
+
+def rust_sdk():
+    packages = tomllib.loads(Path("benchmarks/rust/Cargo.lock").read_text())["package"]
+    sdk, = (p for p in packages if p["name"] == "apca")
+    return {"version": sdk["version"], "checksum": sdk["checksum"]}
 
 
 def call(*argv):
@@ -94,10 +101,12 @@ def measure(raw, refs, rounds):
         actual = call("git", "-C", refs / name, "rev-parse", "HEAD")
         assert actual == pins[name], (name, actual)
         versions[name] = actual
+    versions["apca"] = pins["apca"]
     py = str(refs / "venv/bin/python")
     runners = {"Blood": [str(ROOT / "build/measure")], "alpaca-py": [py, "benchmarks/python_sdk.py"],
                "TypeScript": [shutil.which("node"), "benchmarks/typescript_sdk.cjs"],
-               "Go": [str(ROOT / "build/go-bench")]}
+               "Go": [str(ROOT / "build/go-bench")],
+               "Rust": [str(ROOT / "build/rust/release/apca-bench")]}
     assert platform.system() == "Linux"
     cpu = min(os.sched_getaffinity(0))
     os.sched_setaffinity(0, {cpu})
@@ -106,8 +115,10 @@ def measure(raw, refs, rounds):
                 logical_cpu=cpu, memory_limit=memory.read_text().strip() if memory.is_file() else "unknown",
                 blood=call("blood", "--version"), clang=call("clang", "--version"),
                 go=call(refs / "go/bin/go", "version"), node=call("node", "--version"),
+                rustc=call("rustc", "+1.94.0", "-V"), apca=rust_sdk(),
                 python=call(py, "-V"), refs=versions)
     files = [Path("build/pages.ndjson"), *sorted(Path("benchmarks/fixtures").glob("*"))]
+    files.extend(Path("benchmarks/rust") / p for p in ("Cargo.lock", "Cargo.toml", "src/main.rs"))
     result = dict(host=host, rounds=rounds, commit=os.environ.get("GITHUB_SHA"),
                   measured_at=datetime.now(timezone.utc).isoformat(), blood_source_sha256=source_digest(), blood_build="--release --frozen",
                   units_per_sample=BLOOD_UNITS, warmups=5, samples=25,
@@ -135,8 +146,16 @@ def summarize(raw, check):
     assert blood_units in (UNITS, BLOOD_UNITS)
     assert data["samples"] == 25 and data["warmups"] == 5
     pins = json.loads(Path("docs/upstream.json").read_text())["references"]
-    assert len(data["host"]["refs"]) == 3 and all(pins[k] == v for k, v in data["host"]["refs"].items())
-    assert len(data["runs"]) == rounds * 4
+    names = ["Blood", "alpaca-py", "TypeScript", "Go"]
+    refs = ["alpaca-py", "alpaca-trade-api-js", "alpaca-trade-api-go"]
+    if "apca" in data["host"]:
+        names.append("Rust")
+        refs.append("apca")
+        assert data["host"]["apca"] == rust_sdk()
+        assert data["host"]["rustc"].startswith("rustc 1.94.0 ")
+        assert all("benchmarks/rust/" + p in data["sha256"] for p in ("Cargo.lock", "Cargo.toml", "src/main.rs"))
+    assert data["host"]["refs"] == {key: pins[key] for key in refs}
+    assert len(data["runs"]) == rounds * len(names)
     for run in data["runs"]:
         compare(run["order"], run["projection"])
         assert run["peak_rss_kib"] > 0 and run["startup_ns"] > 0
@@ -156,7 +175,7 @@ def summarize(raw, check):
             "|---|---|---:|---:|---:|---:|---:|---:|"]
     resources = ["| SDK | Median startup ms | Median peak RSS MiB |", "|---|---:|---:|"]
     rates = {kind: [] for kind in blood_units}
-    for name in ("Blood", "alpaca-py", "TypeScript", "Go"):
+    for name in names:
         runs = [r for r in data["runs"] if r["sdk"] == name]
         assert sorted(r["run"] for r in runs) == list(range(1, rounds + 1))
         for kind, n in (blood_units if name == "Blood" else UNITS).items():
@@ -175,6 +194,9 @@ def summarize(raw, check):
     if "typed_stream" in blood_units:
         details += ["", "Blood `stream` returns generic events. `typed_stream` returns US stock trades "
                     "from the same frames. Compare the latter with the other SDKs’ trade dispatchers."]
+    if "Rust" in names:
+        details += ["", f'Rust uses the community apca {host["apca"]["version"]} SDK with {host["rustc"]}. '
+                    'The harness adapts multi-symbol bars and MessagePack trades.']
     if baseline:
         details += ["", "See [method and limitations](README.md) and [raw samples](results.json)."]
     else:
@@ -200,14 +222,14 @@ def summarize(raw, check):
     if not baseline:
         return
     labels = ["JSON bars/s", "Orders serialized/s", "Paginated bars/s", "MessagePack trades/s"]
-    table = ["| Workload | Blood | alpaca-py | TypeScript | Go |", "|---|---:|---:|---:|---:|"]
+    table = ["| Workload | " + " | ".join(names) + " |", "|---|" + "---:|" * len(names)]
     for label, kind in zip(labels, UNITS, strict=True):
         scores = rates[kind]
         if kind == "stream" and "typed_stream" in rates:
             scores = rates["typed_stream"] + scores[1:]
         table.append("| " + label + " | " + " | ".join(scores) + " |")
     if "typed_stream" in rates:
-        table.append(f'| MessagePack trades/s (generic Blood events) | {rates["stream"][0]} | — | — | — |')
+        table.append(f'| MessagePack trades/s (generic Blood events) | {rates["stream"][0]} |' + " — |" * (len(names) - 1))
     readme = ROOT / "README.md"
     start, end = "<!-- benchmark-table -->", "<!-- /benchmark-table -->"
     prefix, rest = readme.read_text().split(start)

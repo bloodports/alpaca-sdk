@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   compare:
-    name: Blood, Python, TypeScript and Go
+    name: Blood, Python, TypeScript, Go and Rust
     runs-on: blacksmith-2vcpu-ubuntu-2404
     timeout-minutes: 30
     defaults:
@@ -50,7 +50,7 @@ jobs:
           export ALPACA_REFS="$RUNNER_TEMP/alpaca-refs"
           echo "ALPACA_REFS=$ALPACA_REFS" >> "$GITHUB_ENV"
           benchmarks/setup
-      - name: Measure all four SDKs on synthetic fixtures
+      - name: Measure all five SDKs on synthetic fixtures
         env:
           ROUNDS: ${{ inputs.rounds }}
         run: |

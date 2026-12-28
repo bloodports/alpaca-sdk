@@ -37,6 +37,11 @@ https://github.com/tholu/polymarket-blood-sdk was consulted for package,
 service and CI conventions only. Copyright (c) 2026 polymarket-blood-sdk
 contributors. No dependency on it is required.
 
+The separate Rust comparison program uses apca 0.31.0, copyright the apca
+Developers, licensed GPL-3.0-or-later. See https://github.com/d-e-s-o/apca
+and benchmarks/rust/Cargo.lock. It is built locally for measurement only.
+No Rust dependency, source from apca or linked binary ships in the Blood SDK.
+
 Blood and its first-party packages are from https://github.com/anomalyco/blood
 at the revision pinned in package.lock. See the Blood release for the compiler's
 own third-party and Unicode notices. The upstream MIT notice follows.

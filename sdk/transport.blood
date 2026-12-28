@@ -84,7 +84,10 @@ priv fn once(req: http.ClientRequest) -> http.ClientResponse needs { http.Client
     http.Client.execute(req) catch {
         http.ClientError.Request { kind: .Cancelled, .. } => fail .Cancelled,
         http.ClientError.Request { kind: .Timeout(_), .. } => fail .Timeout,
-        _ => fail .Transport,
+        e => {
+            if e.is_retryable() { fail .Disconnected }
+            fail .Transport
+        },
     }
 }
 
@@ -101,7 +104,7 @@ pub fn execute(c: alpaca.Client, req: http.ClientRequest, format: alpaca.core.Fo
                 Timing.pause(ms)?
             },
             .Err(e) => {
-                if remaining == 0 || e is .Cancelled || later > c.max_wait_ms { fail e }
+                if remaining == 0 || !(e is .Timeout || e is .Disconnected) || later > c.max_wait_ms { fail e }
                 Timing.pause(later)?
             },
         }

@@ -108,3 +108,11 @@ test "generated requests reject out-of-range values, unsafe headers and missing 
     let order = alpaca.trading.wire.PostOrder { body: alpaca.models.trading.CreateOrderRequest {} }
     assert (try order.request()) is .Err(.Invalid)
 }
+
+test "permanent TLS refusal is never replayed" {
+    provide { http.Client.Stub(.empty()), alpaca.auth.Bearer("mock"), alpaca.transport.Offline } {
+        http.ClientStubCtrl.set_default_reply(.Some(.Err(.Tls { kind: .BadCert, detail: "synthetic" })))
+        assert (try Client.paper().account()) is .Err(.Transport)
+        assert http.ClientStubCtrl.request_count() == 1
+    }
+}

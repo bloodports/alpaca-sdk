@@ -1,8 +1,42 @@
 namespace alpaca.streaming
 
+@derive(Copy, Eq)
+priv enum Bound { Open, Time, Id, Ulid, Single }
+
+priv fn bound(op: alpaca.core.Request) -> Bound fails { alpaca.core.Error } {
+    if op.path.contains("/events/activities/") { return .Single }
+    let start: Bound = .Open
+    let end: Bound = .Open
+    for field in op.query {
+        let kind: Bound = match field.name {
+            "since" | "until" => .Time,
+            "since_id" | "until_id" => .Id,
+            "since_ulid" | "until_ulid" => .Ulid,
+            _ => continue,
+        }
+        if field.value.is_empty() { fail .Invalid }
+        if field.name.starts_with("since") {
+            if start != .Open { fail .Invalid }
+            start = kind
+        } else {
+            if end != .Open { fail .Invalid }
+            end = kind
+        }
+    }
+    for header in op.headers {
+        if header.name == "Last-Event-Id" {
+            if header.value.is_empty() || start == .Time || start == .Ulid { fail .Invalid }
+            start = .Id
+        }
+    }
+    if end != .Open && start != end { fail .Invalid }
+    end
+}
+
 /// Tracks the last delivered event, never a partially processed frame.
 pub struct Events {
     priv operation: alpaca.core.Request,
+    priv end: Bound,
     priv parser: http.SseParser = http.SseParser.new(),
     priv recent: Vec<str> = [],
     priv checkpoint: Option<alpaca.core.Pair> = .None,
@@ -11,15 +45,23 @@ pub struct Events {
 
 pub fn Events.new(move op: alpaca.core.Request) -> Events fails { alpaca.core.Error } {
     if op.format != .Events || !(op.method is .Get) { fail .Invalid }
-    Events { operation: op }
+    op.validate()?
+    let end = bound(op)?
+    Events { operation: op, end }
 }
 
 pub fn Events.cancel(mut s: Events) { s.stopped = true }
+
+pub fn Events.checkpoint(s: Events) -> Option<alpaca.core.Pair> { s.checkpoint.clone() }
 
 pub fn Events.resume(s: Events) -> alpaca.core.Request fails { alpaca.core.Error } {
     if s.stopped { fail .Cancelled }
     let op = s.operation.clone()
     if s.checkpoint is .Some(cursor) {
+        // An until time requires a since time. Reopen the same window and deduplicate.
+        if s.end == .Time || s.end == .Single { return op }
+        if s.end == .Ulid && cursor.name != "since_ulid" { return op }
+        if s.end == .Id && cursor.name == "since_ulid" { return op }
         let query: Vec<alpaca.core.Pair> = []
         for pair in op.query {
             if pair.name != "since" && pair.name != "since_id" && pair.name != "since_ulid" {
@@ -27,47 +69,67 @@ pub fn Events.resume(s: Events) -> alpaca.core.Request fails { alpaca.core.Error
             }
         }
         op.query = query
-        op.headers.clear()
+        let headers: Vec<alpaca.core.Pair> = []
+        for h in op.headers {
+            if h.name != "Last-Event-Id" { headers.push(h.clone()) }
+        }
+        op.headers = headers
         if cursor.name == "Last-Event-Id" { op.header(cursor.name, cursor.value) }
         else { op.param(cursor.name, cursor.value) }
     }
     op
 }
 
-priv fn cursor_for(op: alpaca.core.Request, event: http.SseEvent, payload: std.json.Value) -> Option<alpaca.core.Pair> {
-    if op.path.contains("/events/activities/") { return .None }
-    if !event.id.is_empty() && (op.family == .MarketData || op.path == "/v2/events/rebalancer") {
-        return .Some(alpaca.core.Pair { name: "Last-Event-Id", value: event.id.clone() })
-    }
-    if op.path.starts_with("/v1/events/") {
+priv fn cursor_for(s: Events, event: http.SseEvent, payload: std.json.Value) -> Option<alpaca.core.Pair> {
+    if s.end == .Single { return .None }
+    if s.end != .Id && s.operation.path.starts_with("/v1/events/") {
         if (try alpaca.core.text(payload, "event_ulid")) is .Ok(ulid) && !ulid.is_empty() {
             return .Some(alpaca.core.Pair { name: "since_ulid", value: ulid })
         }
     }
-    let .Some(id) = payload.get_view("event_id") else { return .None }
-    let value = if id.is_number() { id.encode() } else { id.as_str() ?? "" }
-    if value.is_empty() { return .None }
-    .Some(alpaca.core.Pair { name: "since_id", value })
+    // The WHATWG parser retains a previous id across records. Prefer the payload
+    // identity, which is specific to this event, before using the header fallback.
+    if payload.get_view("event_id") is .Some(id) {
+        let value = if id.is_number() { id.encode() } else { id.as_str() ?? "" }
+        if !value.is_empty() { return .Some(alpaca.core.Pair { name: "since_id", value }) }
+    }
+    if !event.id.is_empty() && (s.operation.family == .MarketData || s.operation.path == "/v2/events/rebalancer") {
+        return .Some(alpaca.core.Pair { name: "Last-Event-Id", value: event.id.clone() })
+    }
+    .None
 }
 
 priv fn Events.dispatch(mut s: Events, raw: http.SseEvent) -> bool needs { Sink } fails { alpaca.core.Error } {
     if s.stopped || Sink.stopped() { fail .Cancelled }
     let payload = std.json.Value.parse(raw.data) catch { _ => fail .Malformed }
-    let cursor = cursor_for(s.operation, raw, payload)
+    if !payload.is_object() { fail .Malformed }
+    let cursor = cursor_for(s, raw, payload)
+    let identity: Option<str> = .None
     if cursor is .Some(key) {
         if key.value.len() > 512 { fail .Malformed }
-        if s.recent.contains(key.value) { return true }
+        identity = .Some("${key.name}/${key.value}")
     }
-    let keep = Sink.accept(Event { kind: raw.event.clone(), symbol: .None, payload })?
-    if cursor is .Some(key) {
+    if s.operation.path.ends_with("/events/activities") {
+        if (try alpaca.core.text(payload, "ref_id")) is .Ok(id) && !id.is_empty() {
+            if id.len() > 512 { fail .Malformed }
+            identity = .Some("ref_id/$id")
+        }
+    }
+    if identity is .Some(id) && s.recent.contains(id) { return true }
+    let keep = Sink.accept(Event { kind: raw.event.clone(), symbol: .None, payload, cursor: cursor.clone() })?
+    if identity is .Some(id) {
         if s.recent.len() == 256 {
             let _ = s.recent.remove(0) catch { _ => fail .Invalid }
         }
-        s.recent.push(key.value.clone())
-        s.checkpoint = .Some(key.clone())
+        s.recent.push(id.clone())
     }
+    if cursor is .Some(key) { s.checkpoint = .Some(key.clone()) }
     if !keep { s.stopped = true }
     keep
+}
+
+priv fn Events.eof(s: Events) fails { alpaca.core.Error } {
+    if s.end == .Open || s.parser.has_data || s.parser.line.len() != 0 { fail .Disconnected }
 }
 
 /// Supply arbitrary UTF-8 byte chunks, including partial CRLF, comments and multiline records.
@@ -91,7 +153,7 @@ pub layer Chunks(move scripts: Vec<Vec<str>>): EventSource needs { Sink } {
         for chunk in scripts[attempt] {
             if !events.feed(std.bytes.of_str(chunk))? { return }
         }
-        fail .Disconnected
+        events.eof()?
     }
 }
 
@@ -121,7 +183,10 @@ pub layer NativeEvents: EventSource needs {
             loop {
                 if Sink.stopped() { fail .Cancelled }
                 let raw = stream.next_sse_with_cancel(mut events.parser, token) catch { e => fail read_error(e) }
-                let .Some(item) = raw else { fail .Disconnected }
+                let .Some(item) = raw else {
+                    events.eof()?
+                    return
+                }
                 if !events.dispatch(item)? { return }
             }
         }

@@ -36,7 +36,7 @@
   "sse": {
     "status":"implemented","tested":true,"routes_filter":{"format":"Events"},"route_count":15,
     "implementation":"alpaca.streaming.Events","cursor_keys":["since_ulid","since_id","Last-Event-Id"],
-    "scope":"Every operation has a request test. The shared parser, cancellation, failure and resume code use representative streams. Native network sessions are unverified."
+    "duplicate_window":256,"activity_identity":"ref_id","time_window_reconnect":"replay both original time bounds","scope":"Every operation has a request test. The shared parser, cancellation, failure and resume code use representative streams. Native network sessions are unverified."
   },
   "limits": {
     "source":"about-market-data-api",

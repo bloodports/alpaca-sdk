@@ -24,7 +24,12 @@ priv fn verify(op: alpaca.core.Request, status: u16) fails { alpaca.core.Error }
             alpaca.auth.Basic("mock", "only"), alpaca.transport.Offline,
             CheckEvent, alpaca.streaming.Chunks(move chunks),
         } {
-            let stream = alpaca.streaming.Events.new(op.clone())?
+            // The builder case above covers every optional parameter. The
+            // connection needs one consistent window. Exercise the live tail.
+            let tail = op.clone()
+            tail.headers.clear()
+            tail.query.clear()
+            let stream = alpaca.streaming.Events.new(move tail)?
             stream.run(alpaca.Client { environment: env })?
             assert (try stream.resume()) is .Err(.Cancelled)
         }

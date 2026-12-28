@@ -85,6 +85,8 @@ pub struct Event {
     pub kind: str,
     pub symbol: Option<str>,
     pub payload: std.json.Value,
+    /// SSE only. Persist after processing the event if durable replay is needed.
+    pub cursor: Option<alpaca.core.Pair> = .None,
 }
 
 pub fn Event.decode<T: std.Json>(event: Event) -> T fails { alpaca.core.Error } {

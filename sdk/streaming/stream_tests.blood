@@ -125,12 +125,12 @@ priv layer Reject: Sink {
 }
 
 test "SSE comments, partial CRLF, multiline JSON, ULID resume and duplicate suppression" {
-    let op = alpaca.broker.wire.SubscribeToAccountStatusSse { since: .Some("old"), until: .Some("end") }.request()?
+    let op = alpaca.broker.wire.SubscribeToAccountStatusSse { since: .Some("old"), id: .Some("filter") }.request()?
     let stream = Events.new(move op)?
     provide { StopAtEnd } {
         assert stream.feed(std.bytes.of_str(":heartbeat\r\ndata: {\"event_ulid\":\r"))?
         assert stream.feed(std.bytes.of_str("\ndata: \"first\"}\r\n\r\n"))?
-        assert stream.resume()?.target() == "/v1/events/accounts/status?until=end&since_ulid=first"
+        assert stream.resume()?.target() == "/v1/events/accounts/status?id=filter&since_ulid=first"
     }
     provide { Reject } {
         assert stream.feed(std.bytes.of_str("data: {\"event_ulid\":\"first\"}\n\n"))?
@@ -232,5 +232,53 @@ test "arbitrary byte frames return bounded data or a typed failure" {
             .Ok(events) => events.len() <= 8,
             .Err(err) => err is .Malformed || err is .Backpressure,
         }
+    }
+}
+
+test "SSE time windows stay paired on replay, clean EOF finishes bounded requests" {
+    let op = alpaca.broker.wire.SubscribeToAccountStatusSse {
+        since: .Some("2026-01-01"), until: .Some("2026-01-10"),
+    }.request()?
+    let session = Events.new(op.clone())?
+    let chunks: Vec<Vec<str>> = [["data: {\"event_ulid\":\"first\"}\n\n"]]
+    provide { StopAtEnd, Chunks(move chunks), alpaca.auth.Basic("mock", "only"), alpaca.transport.Offline } {
+        session.run(alpaca.Client { environment: .BrokerSandbox, retries: 0 })?
+        assert session.resume()?.target() == op.target()
+        assert session.checkpoint() is .Some(c) && c.value == "first"
+    }
+    let wrong = alpaca.trading.wire.SubscribeToActivitiesSse { since: .Some("time"), until_id: .Some("id") }.request()?
+    assert (try Events.new(move wrong)) is .Err(.Invalid)
+    let mixed = alpaca.market_data.wire.SubscribeToCorporateActionsEventsSse {
+        since: .Some("time"), last_event_id: .Some("header"),
+    }.request()?
+    assert (try Events.new(move mixed)) is .Err(.Invalid)
+}
+
+test "SSE bounded legacy identifiers retain their kind and incomplete EOF reconnects" {
+    let op = alpaca.broker.wire.SubscribeToAccountStatusSse { since_id: .Some(11), until_id: .Some(15) }.request()?
+    let session = Events.new(move op)?
+    let chunks: Vec<Vec<str>> = [
+        ["data: {\"event_id\":12,\"event_ulid\":\"other\"}\n\ndata: interrupted"],
+        ["data: {\"event_id\":13,\"event_ulid\":\"other2\"}\n\n"],
+    ]
+    provide { StopAtEnd, Chunks(move chunks), alpaca.auth.Basic("mock", "only"), alpaca.transport.Offline } {
+        session.run(alpaca.Client.broker_sandbox())?
+        assert session.resume()?.target() == "/v1/events/accounts/status?until_id=15&since_id=13"
+    }
+}
+
+test "activity replay uses ref_id and corporate actions distinguish sticky SSE IDs" {
+    let activity = Events.new(alpaca.trading.wire.SubscribeToActivitiesSse {}.request()?)?
+    let actions = Events.new(alpaca.market_data.wire.SubscribeToCorporateActionsEventsSse {}.request()?)?
+    provide { StopAtEnd } {
+        assert activity.feed(std.bytes.of_str("data: {\"ref_id\":\"entry\",\"event_id\":\"first\"}\n\n"))?
+        assert actions.feed(std.bytes.of_str("id: shared\ndata: {\"event_id\":\"one\"}\n\n"))?
+        assert actions.feed(std.bytes.of_str("data: {\"event_id\":\"two\"}\n\n"))?
+        assert actions.resume()?.target().ends_with("since_id=two")
+        assert (try actions.feed(std.bytes.of_str("data: [1]\n\n"))) is .Err(.Malformed)
+    }
+    provide { Reject } {
+        assert activity.feed(std.bytes.of_str("data: {\"ref_id\":\"entry\",\"event_id\":\"second\"}\n\n"))?
+        assert activity.checkpoint() is .Some(c) && c.value == "first"
     }
 }

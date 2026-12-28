@@ -519,16 +519,34 @@ pub struct CorporateActionsResp {
     @std.Json(omit_empty: true) pub next_page_token: Option<str> = .None,
 }
 
-@derive(std.Json)
 pub struct CryptoBar {
-    @std.Json(omit_empty: true) pub c: Option<std.json.Number> = .None,
-    @std.Json(omit_empty: true) pub h: Option<std.json.Number> = .None,
-    @std.Json(omit_empty: true) pub l: Option<std.json.Number> = .None,
-    @std.Json(omit_empty: true) pub n: Option<std.json.Number> = .None,
-    @std.Json(omit_empty: true) pub o: Option<std.json.Number> = .None,
-    @std.Json(omit_empty: true) pub t: Option<str> = .None,
-    @std.Json(omit_empty: true) pub v: Option<std.json.Number> = .None,
-    @std.Json(omit_empty: true) pub vw: Option<std.json.Number> = .None,
+    pub c: Option<std.json.Number> = .None,
+    pub h: Option<std.json.Number> = .None,
+    pub l: Option<std.json.Number> = .None,
+    pub n: Option<std.json.Number> = .None,
+    pub o: Option<std.json.Number> = .None,
+    pub t: Option<str> = .None,
+    pub v: Option<std.json.Number> = .None,
+    pub vw: Option<std.json.Number> = .None,
+}
+
+impl std.Json for CryptoBar {
+    fn to_json(x: Self, mut out: [u8], mut at: u64) {
+        std.Json.to_json(BarFields { c: x.c.clone(), h: x.h.clone(), l: x.l.clone(), n: x.n.clone(), o: x.o.clone(), t: x.t.clone(), v: x.v.clone(), vw: x.vw.clone() }, mut out, mut at)
+    }
+
+    fn absent() -> CryptoBar fails { std.json.Bad } {
+        CryptoBar {}
+    }
+
+    fn from_json(bytes: [u8], mut at: u64) -> CryptoBar fails { std.json.Bad } {
+        CryptoBar.from_json_at(bytes, mut at, 0)?
+    }
+
+    fn from_json_at(bytes: [u8], mut at: u64, depth: u64) -> CryptoBar fails { std.json.Bad } {
+        let x = read_bar(bytes, mut at, depth, "CryptoBar")?
+        CryptoBar { c: x.c, h: x.h, l: x.l, n: x.n, o: x.o, t: x.t, v: x.v, vw: x.vw }
+    }
 }
 
 @derive(std.Json)
@@ -921,16 +939,34 @@ pub struct NewsResp {
     @std.Json(omit_empty: true) pub next_page_token: Option<str> = .None,
 }
 
-@derive(std.Json)
 pub struct OptionBar {
-    @std.Json(omit_empty: true) pub c: Option<std.json.Number> = .None,
-    @std.Json(omit_empty: true) pub h: Option<std.json.Number> = .None,
-    @std.Json(omit_empty: true) pub l: Option<std.json.Number> = .None,
-    @std.Json(omit_empty: true) pub n: Option<std.json.Number> = .None,
-    @std.Json(omit_empty: true) pub o: Option<std.json.Number> = .None,
-    @std.Json(omit_empty: true) pub t: Option<str> = .None,
-    @std.Json(omit_empty: true) pub v: Option<std.json.Number> = .None,
-    @std.Json(omit_empty: true) pub vw: Option<std.json.Number> = .None,
+    pub c: Option<std.json.Number> = .None,
+    pub h: Option<std.json.Number> = .None,
+    pub l: Option<std.json.Number> = .None,
+    pub n: Option<std.json.Number> = .None,
+    pub o: Option<std.json.Number> = .None,
+    pub t: Option<str> = .None,
+    pub v: Option<std.json.Number> = .None,
+    pub vw: Option<std.json.Number> = .None,
+}
+
+impl std.Json for OptionBar {
+    fn to_json(x: Self, mut out: [u8], mut at: u64) {
+        std.Json.to_json(BarFields { c: x.c.clone(), h: x.h.clone(), l: x.l.clone(), n: x.n.clone(), o: x.o.clone(), t: x.t.clone(), v: x.v.clone(), vw: x.vw.clone() }, mut out, mut at)
+    }
+
+    fn absent() -> OptionBar fails { std.json.Bad } {
+        OptionBar {}
+    }
+
+    fn from_json(bytes: [u8], mut at: u64) -> OptionBar fails { std.json.Bad } {
+        OptionBar.from_json_at(bytes, mut at, 0)?
+    }
+
+    fn from_json_at(bytes: [u8], mut at: u64, depth: u64) -> OptionBar fails { std.json.Bad } {
+        let x = read_bar(bytes, mut at, depth, "OptionBar")?
+        OptionBar { c: x.c, h: x.h, l: x.l, n: x.n, o: x.o, t: x.t, v: x.v, vw: x.vw }
+    }
 }
 
 @derive(std.Json)
@@ -1153,16 +1189,34 @@ pub struct StockAuctionsRespSingle {
     @std.Json(omit_empty: true) pub symbol: Option<str> = .None,
 }
 
-@derive(std.Json)
 pub struct StockBar {
-    @std.Json(omit_empty: true) pub c: Option<std.json.Number> = .None,
-    @std.Json(omit_empty: true) pub h: Option<std.json.Number> = .None,
-    @std.Json(omit_empty: true) pub l: Option<std.json.Number> = .None,
-    @std.Json(omit_empty: true) pub n: Option<std.json.Number> = .None,
-    @std.Json(omit_empty: true) pub o: Option<std.json.Number> = .None,
-    @std.Json(omit_empty: true) pub t: Option<str> = .None,
-    @std.Json(omit_empty: true) pub v: Option<std.json.Number> = .None,
-    @std.Json(omit_empty: true) pub vw: Option<std.json.Number> = .None,
+    pub c: Option<std.json.Number> = .None,
+    pub h: Option<std.json.Number> = .None,
+    pub l: Option<std.json.Number> = .None,
+    pub n: Option<std.json.Number> = .None,
+    pub o: Option<std.json.Number> = .None,
+    pub t: Option<str> = .None,
+    pub v: Option<std.json.Number> = .None,
+    pub vw: Option<std.json.Number> = .None,
+}
+
+impl std.Json for StockBar {
+    fn to_json(x: Self, mut out: [u8], mut at: u64) {
+        std.Json.to_json(BarFields { c: x.c.clone(), h: x.h.clone(), l: x.l.clone(), n: x.n.clone(), o: x.o.clone(), t: x.t.clone(), v: x.v.clone(), vw: x.vw.clone() }, mut out, mut at)
+    }
+
+    fn absent() -> StockBar fails { std.json.Bad } {
+        StockBar {}
+    }
+
+    fn from_json(bytes: [u8], mut at: u64) -> StockBar fails { std.json.Bad } {
+        StockBar.from_json_at(bytes, mut at, 0)?
+    }
+
+    fn from_json_at(bytes: [u8], mut at: u64, depth: u64) -> StockBar fails { std.json.Bad } {
+        let x = read_bar(bytes, mut at, depth, "StockBar")?
+        StockBar { c: x.c, h: x.h, l: x.l, n: x.n, o: x.o, t: x.t, v: x.v, vw: x.vw }
+    }
 }
 
 @derive(std.Json)

@@ -156,15 +156,52 @@ def reachable(name):
     return seen
 
 
+def bar_codec(model, fields):
+    """Share the compact reader only for models with identical numeric wire fields."""
+    expected = {k: "std.json.Number" for k in ("c", "h", "l", "n", "o", "v", "vw")}
+    expected["t"] = "str"
+    if fields != expected:
+        raise ValueError(f"Review sdk/bar_codec.blood for changed {model} fields")
+    encode = ", ".join(f"{k}: x.{k}.clone()" for k in fields)
+    decode = ", ".join(f"{k}: x.{k}" for k in fields)
+    return f"""impl std.Json for {model} {{
+    fn to_json(x: Self, mut out: [u8], mut at: u64) {{
+        std.Json.to_json(BarFields {{ {encode} }}, mut out, mut at)
+    }}
+
+    fn absent() -> {model} fails {{ std.json.Bad }} {{
+        {model} {{}}
+    }}
+
+    fn from_json(bytes: [u8], mut at: u64) -> {model} fails {{ std.json.Bad }} {{
+        {model}.from_json_at(bytes, mut at, 0)?
+    }}
+
+    fn from_json_at(bytes: [u8], mut at: u64, depth: u64) -> {model} fails {{ std.json.Bad }} {{
+        let x = read_bar(bytes, mut at, depth, "{model}")?
+        {model} {{ {decode} }}
+    }}
+}}
+"""
+
+
 def model_code():
     lines = [HEADER, f"namespace alpaca.models.{api}\n"]
     for name, shape in records.items():
-        copy = all(model_type(v, name) in ("bool", "u64") for v in shape["fields"].values())
-        lines.extend(["@derive(std.Json, Copy)" if copy else "@derive(std.Json)", f"pub struct {title(name)} {{"])
-        for k, v in shape["fields"].items():
+        model = title(name)
+        fields = {k: model_type(v, name) for k, v in shape["fields"].items()}
+        if api == "market_data" and model in ("StockBar", "CryptoBar", "OptionBar"):
+            lines.append(f"pub struct {model} {{")
+            for k, ty in fields.items():
+                lines.append(f"    pub {k}: Option<{ty}> = .None,")
+            lines.extend(["}\n", bar_codec(model, fields)])
+            continue
+        copy = all(ty in ("bool", "u64") for ty in fields.values())
+        lines.extend(["@derive(std.Json, Copy)" if copy else "@derive(std.Json)", f"pub struct {model} {{"])
+        for k, ty in fields.items():
             field = snake(k)
             rename = f', rename: "{k}"' if field != k else ""
-            lines.append(f"    @std.Json(omit_empty: true{rename}) pub {field}: Option<{model_type(v, name)}> = .None,")
+            lines.append(f"    @std.Json(omit_empty: true{rename}) pub {field}: Option<{ty}> = .None,")
         lines.append("}\n")
     return "\n".join(lines)
 

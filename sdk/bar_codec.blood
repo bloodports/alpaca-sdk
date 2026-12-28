@@ -1,0 +1,87 @@
+namespace alpaca.models.market_data
+
+// The standard derive remains authoritative for writing and for the full JSON
+// grammar (including nulls, unknown fields, escaped names and duplicate keys).
+@derive(std.Json)
+priv struct BarFields {
+    @std.Json(omit_empty: true) priv c: Option<std.json.Number> = .None,
+    @std.Json(omit_empty: true) priv h: Option<std.json.Number> = .None,
+    @std.Json(omit_empty: true) priv l: Option<std.json.Number> = .None,
+    @std.Json(omit_empty: true) priv n: Option<std.json.Number> = .None,
+    @std.Json(omit_empty: true) priv o: Option<std.json.Number> = .None,
+    @std.Json(omit_empty: true) priv t: Option<str> = .None,
+    @std.Json(omit_empty: true) priv v: Option<std.json.Number> = .None,
+    @std.Json(omit_empty: true) priv vw: Option<std.json.Number> = .None,
+}
+
+priv fn read_bar(bytes: [u8], mut at: u64, depth: u64, model: str) -> BarFields fails { std.json.Bad } {
+    let pos = at
+    if depth < std.json.MAX_DEPTH && compact_bar(bytes, mut pos) is .Some(bar) {
+        at = pos
+        return bar
+    }
+    std.Json.from_json_at(bytes, mut at, depth) catch { err => {
+        if err.expected == "BarFields" { fail std.json.Bad { expected: model.clone(), ..err } }
+        fail err
+    } }
+}
+
+// Only recognize unescaped compact keys in any order. The standard string
+// and number readers validate and retain the original timestamp and number
+// text. A miss leaves the caller's offset untouched for the derived reader.
+priv fn compact_bar(b: [u8], mut p: u64) -> Option<BarFields> {
+    if p >= b.len || b[p] != '{' { return .None }
+    p += 1
+    let bar = BarFields {}
+    while b.len - p >= 6 && b[p] == '"' {
+        let key = b[p + 1]
+        let vw = key == 'v' && b[p + 2] == 'w'
+        let end = if vw { p + 3 } else { p + 2 }
+        if b[end] != '"' || b[end + 1] != ':' { return .None }
+        p = end + 2
+        if key == 't' && bar.t is .None {
+            let .Ok(time) = try std.json.get_str(b, mut p) else { return .None }
+            bar.t = .Some(time)
+        } else {
+            let .Ok(n) = try std.json.Number.from_json(b, mut p) else { return .None }
+            match key {
+                'c' => {
+                    if bar.c is .Some(_) { return .None }
+                    bar.c = .Some(n)
+                },
+                'h' => {
+                    if bar.h is .Some(_) { return .None }
+                    bar.h = .Some(n)
+                },
+                'l' => {
+                    if bar.l is .Some(_) { return .None }
+                    bar.l = .Some(n)
+                },
+                'n' => {
+                    if bar.n is .Some(_) { return .None }
+                    bar.n = .Some(n)
+                },
+                'o' => {
+                    if bar.o is .Some(_) { return .None }
+                    bar.o = .Some(n)
+                },
+                'v' => {
+                    if vw {
+                        if bar.vw is .Some(_) { return .None }
+                        bar.vw = .Some(n)
+                    } else {
+                        if bar.v is .Some(_) { return .None }
+                        bar.v = .Some(n)
+                    }
+                },
+                _ => return .None,
+            }
+        }
+        if p >= b.len { return .None }
+        let delim = b[p]
+        p += 1
+        if delim == '}' { return .Some(bar) }
+        if delim != ',' { return .None }
+    }
+    .None
+}

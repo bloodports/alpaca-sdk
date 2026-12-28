@@ -1,0 +1,57 @@
+namespace alpaca.models.market_data
+
+priv fn matches_derive<T: std.Json>(bytes: [u8]) -> bool {
+    let actual = try std.json.decode_bytes<T>(bytes)
+    match try std.json.decode_bytes<BarFields>(bytes) {
+        .Ok(reference) => actual is .Ok(bar) && std.json.encode(bar) == std.json.encode(reference),
+        .Err(reference) => actual is .Err(err) && err.at == reference.at && err.found == reference.found,
+    }
+}
+
+test "numeric bars preserve precise fields and use standard JSON semantics in every key order" {
+    let empty = std.json.encode(BarFields.absent()?)
+    assert std.json.encode(StockBar.absent()?) == empty
+    assert std.json.encode(OptionBar.absent()?) == empty
+    assert std.json.encode(CryptoBar.absent()?) == empty
+    for text in [
+        r#"{"t":"2026-03-02T14:30:00.123456789Z","o":0.10000000000000001,"h":2,"l":-0,"c":1.00,"v":18446744073709551615,"n":42,"vw":1e-20}"#,
+        r#"{"c":1.2300,"h":12,"l":0,"n":8,"o":1,"t":"a\u0062","v":9,"vw":1.2}"#,
+        r#"{"vw":-1.1E+10,"v":3,"t":"x","c":1,"l":2}"#,
+        r#"{"c":1,"o":null,"t":null,"v":2}"#,
+        r#"{"o":2,"vw":3,"future":[{"nested":true}],"t":"x"}"#,
+        r#"{ "c" : 1, "\u0076w": 2 }"#,
+        r#"{"v":1,"v":2}"#, r#"{"t":"x","t":2}"#, r#"{"c":1,"c":null}"#,
+        r#"{"v":1,"vw":"2"}"#, r#"{"t":42}"#, r#"{"o":1,}"#, r#"{"l":01}"#,
+        r#"{"vw":2e}"#, r#"{"hh":5}"#, r#"{"v":0} []"#, "null", "[]", "{}",
+    ] {
+        let bytes = std.bytes.of_str(text)
+        assert matches_derive<StockBar>(bytes)
+        assert matches_derive<OptionBar>(bytes)
+        assert matches_derive<CryptoBar>(bytes)
+    }
+}
+
+test "numeric bar reader agrees with derive on truncated and mutated input" {
+    verify.property(seed: 3802, trials: 800) { mut t =>
+        let bytes = std.bytes.of_str(r#"{"v":12,"vw":1.000005,"o":-1e-6,"t":"abc","l":2,"c":3,"h":4,"n":5}"#)
+        let i = t.draw<u64>() % bytes.len()
+        if t.draw<bool>() {
+            bytes[i] = t.draw<u8>()
+            matches_derive<StockBar>(bytes)
+        } else {
+            matches_derive<StockBar>(bytes[0..i])
+        }
+    }
+}
+
+test "bar arrays retain page order across compact and fallback records" {
+    let raw = r#"{"bars":[{"t":"2026-01-01T00:00:00.123456789Z","o":0.10000000000000001},{"c":null,"extra":[1]},{"v":18446744073709551615,"vw":-0.0}],"next_page_token":"next+/="}"#
+    let page = std.json.decode<StockBarsRespSingle>(raw)?
+    let .Some(rows) = page.bars else { fail alpaca.core.Error.Malformed }
+    assert rows.len() == 3 && page.next_page_token == .Some("next+/=")
+    assert rows[0].t == .Some("2026-01-01T00:00:00.123456789Z")
+    assert rows[0].o is .Some(price) && price.text == "0.10000000000000001"
+    assert rows[1].c is .None
+    assert rows[2].v is .Some(volume) && volume.text == "18446744073709551615"
+    assert rows[2].vw is .Some(vwap) && vwap.text == "-0.0"
+}

@@ -16,11 +16,70 @@ pub struct TradeUpdate {
     pub legs: Option<Vec<std.json.Value>>,
 }
 
+/// US equity trade corrections and cancel/errors follow trade subscriptions automatically.
+/// The enclosing Event carries the symbol and original wire fields.
+@derive(std.Json)
+pub struct TradeCorrection {
+    @std.Json(rename: "oi") pub original_id: u64,
+    @std.Json(rename: "op") pub original_price: std.json.Number,
+    @std.Json(rename: "os") pub original_size: u64,
+    @std.Json(rename: "oc") pub original_conditions: Option<Vec<str>>,
+    @std.Json(rename: "ci") pub corrected_id: u64,
+    @std.Json(rename: "cp") pub corrected_price: std.json.Number,
+    @std.Json(rename: "cs") pub corrected_size: u64,
+    @std.Json(rename: "cc") pub corrected_conditions: Option<Vec<str>>,
+    @std.Json(rename: "x") pub exchange: str,
+    @std.Json(rename: "t") pub timestamp: str,
+    @std.Json(rename: "z") pub tape: str,
+}
+
+@derive(std.Json)
+pub struct TradeCancelError {
+    @std.Json(rename: "i") pub id: u64,
+    @std.Json(rename: "x") pub exchange: str,
+    @std.Json(rename: "p") pub price: std.json.Number,
+    @std.Json(rename: "s") pub size: u64,
+    @std.Json(rename: "a") pub action: str,
+    @std.Json(rename: "t") pub timestamp: str,
+    @std.Json(rename: "z") pub tape: str,
+}
+
+@derive(std.Json)
+pub struct LimitBand {
+    @std.Json(rename: "u") pub upper: std.json.Number,
+    @std.Json(rename: "d") pub lower: std.json.Number,
+    @std.Json(rename: "i") pub indicator: str,
+    @std.Json(rename: "t") pub timestamp: str,
+    @std.Json(rename: "z") pub tape: str,
+}
+
+@derive(std.Json)
+pub struct TradingStatus {
+    @std.Json(rename: "sc") pub code: str,
+    @std.Json(rename: "sm") pub message: str,
+    @std.Json(rename: "rc") pub reason_code: str,
+    @std.Json(rename: "rm") pub reason: str,
+    @std.Json(rename: "t") pub timestamp: str,
+    @std.Json(rename: "z") pub tape: str,
+}
+
+@derive(std.Json)
+pub struct OrderImbalance {
+    @std.Json(rename: "p") pub price: std.json.Number,
+    @std.Json(rename: "t") pub timestamp: str,
+    @std.Json(rename: "z") pub tape: str,
+}
+
 /// The source event still contains the complete payload including unknown fields.
 pub enum Message {
     StockTrade(alpaca.models.market_data.StockTrade),
     StockQuote(alpaca.models.market_data.StockQuote),
     StockBar(alpaca.models.market_data.StockBar),
+    Correction(TradeCorrection),
+    CancelError(TradeCancelError),
+    Luld(LimitBand),
+    Status(TradingStatus),
+    Imbalance(OrderImbalance),
     InternationalTrade(alpaca.models.market_data.StockV3Trade),
     InternationalQuote(alpaca.models.market_data.StockV3Quote),
     InternationalBar(alpaca.models.market_data.StockV3Bar),
@@ -42,7 +101,13 @@ pub enum Message {
 pub fn Event.message(e: Event, feed: Feed) -> Message fails { alpaca.core.Error } {
     let crypto = feed == .CryptoUs || feed == .KrakenUs || feed == .KrakenEu
     let international = feed == .EuroCtp || feed == .Xetr || feed == .Xhkg || feed == .Xlon || feed == .Xsau
+    let us_stocks = feed == .Iex || feed == .Sip || feed == .DelayedSip || feed == .Boats || feed == .Overnight || feed == .Test
     match e.kind {
+        "c" if us_stocks => .Correction(e.decode<TradeCorrection>()?),
+        "x" if us_stocks => .CancelError(e.decode<TradeCancelError>()?),
+        "l" if us_stocks => .Luld(e.decode<LimitBand>()?),
+        "s" if us_stocks => .Status(e.decode<TradingStatus>()?),
+        "i" if us_stocks => .Imbalance(e.decode<OrderImbalance>()?),
         "trade_updates" => .Update(e.decode<TradeUpdate>()?),
         "n" => .Article(e.decode<alpaca.models.market_data.News>()?),
         "v" => .IndexValue(e.decode<alpaca.models.market_data.IndexValue>()?),

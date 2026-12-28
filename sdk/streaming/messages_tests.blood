@@ -1,0 +1,22 @@
+namespace alpaca.streaming
+
+test "automatic trade corrections and cancellations retain exact identifiers and pricing" {
+    let bytes = std.bytes.of_str(r#"[{"T":"c","S":"SYN","x":"P","oi":18446744073709551615,"op":4.001100,"os":4,"ci":9007199254740993,"cp":4.0000000000000001,"cs":6,"cc":["A"],"z":"C","t":"2026-01-01T00:00:00.000000001Z"},{"T":"x","S":"SYN","i":9007199254740993,"x":"P","p":4.0000000000000001,"s":6,"a":"E","z":"C","t":"2026-01-01T00:00:01Z"}]"#)
+    let events = decode_frame(.Json, bytes, false, 2)?
+    let .Correction(change) = events[0].message(.Sip)? else { fail alpaca.core.Error.Malformed }
+    assert events[0].symbol == .Some("SYN")
+    assert change.original_id == std.u64.MAX && change.corrected_id == 9007199254740993
+    assert change.original_price.text == "4.001100" && change.corrected_price.text == "4.0000000000000001"
+    assert change.corrected_conditions is .Some(items) && items[0] == "A"
+    assert events[1].message(.Iex)? is .CancelError(cancel) && cancel.id == change.corrected_id && cancel.action == "E"
+    assert events[1].message(.News)? is .Other(_)
+}
+
+test "status, price limits and imbalances preserve new codes and subsecond timestamps" {
+    let bytes = std.bytes.of_str(r#"[{"T":"s","S":"SYN","sc":"FUTURE","sm":"Unknown","rc":"X","rm":"","t":"2026-01-01T00:00:00Z","z":"A"},{"T":"l","S":"SYN","u":2.5001,"d":1.0000,"i":"B","z":"C","t":"2026-01-01T00:00:00Z"},{"T":"i","S":"SYN","p":1.2000,"t":"2026-01-01T00:00:00.123400789Z","z":"A"},{"T":"x","i":-1}]"#)
+    let events = decode_frame(.Json, bytes, false, 4)?
+    assert events[0].message(.DelayedSip)? is .Status(status) && status.code == "FUTURE"
+    assert events[1].message(.Sip)? is .Luld(limits) && limits.upper.text == "2.5001" && limits.lower.text == "1.0000"
+    assert events[2].message(.Sip)? is .Imbalance(item) && item.timestamp.ends_with(".123400789Z") && item.price.text == "1.2000"
+    assert (try events[3].message(.Sip)) is .Err(.Malformed)
+}

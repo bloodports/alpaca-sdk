@@ -98,10 +98,14 @@ pub enum Message {
     Other(std.json.Value),
 }
 
+priv fn is_us_stock_feed(feed: Feed) -> bool {
+    feed == .Iex || feed == .Sip || feed == .DelayedSip || feed == .Boats || feed == .Overnight || feed == .Test
+}
+
 pub fn Event.message(e: Event, feed: Feed) -> Message fails { alpaca.core.Error } {
     let crypto = feed == .CryptoUs || feed == .KrakenUs || feed == .KrakenEu
     let international = feed == .EuroCtp || feed == .Xetr || feed == .Xhkg || feed == .Xlon || feed == .Xsau
-    let us_stocks = feed == .Iex || feed == .Sip || feed == .DelayedSip || feed == .Boats || feed == .Overnight || feed == .Test
+    let us_stocks = is_us_stock_feed(feed)
     match e.kind {
         "c" if us_stocks => .Correction(e.decode<TradeCorrection>()?),
         "x" if us_stocks => .CancelError(e.decode<TradeCancelError>()?),

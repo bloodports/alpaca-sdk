@@ -22,3 +22,16 @@ pub fn stream() fails { alpaca.core.Error } {
         session.run(alpaca.Client.data())?
     }
 }
+
+/// Decode a synthetic US trade without a network connection or API credentials.
+pub fn stock_frame() fails { alpaca.core.Error } {
+    // MessagePack for [{"T":"t","S":"SYN","i":42,"p":123,"s":5}].
+    let bytes: Vec<u8> = [
+        0x91, 0x85, 0xa1, 'T', 0xa1, 't', 0xa1, 'S', 0xa3, 'S', 'Y', 'N',
+        0xa1, 'i', 42, 0xa1, 'p', 123, 0xa1, 's', 5,
+    ]
+    let events = alpaca.streaming.decode_stock_frame(.MessagePack, bytes, 32)?
+    let .Trade { symbol, trade } = events[0] else { fail .Malformed }
+    assert symbol == .Some("SYN") && trade.i == .Some(42)
+    assert trade.p is .Some(price) && price.text == "123"
+}

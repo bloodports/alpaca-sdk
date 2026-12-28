@@ -226,6 +226,14 @@ pub struct Batch {
     pub reply: Option<Vec<u8>> = .None,
 }
 
+priv fn trade_identity(symbol: Option<str>, stamp: str, venue: Option<str>, id: str) -> Option<str> {
+    let ticker = symbol ?? ""
+    let exchange = venue ?? ""
+    let key = "t:$ticker/$stamp/$exchange/$id"
+    if key.len() > 512 { return .None }
+    .Some(key)
+}
+
 /// Suppress only repeats with stable identities. Quotes sharing a timestamp may differ.
 priv fn identity(item: Event) -> Option<str> {
     let id = if item.kind == "trade_updates" {
@@ -242,12 +250,19 @@ priv fn identity(item: Event) -> Option<str> {
         if trade.is_null() { return .None }
         let .Ok(stamp) = try alpaca.core.text(item.payload, "t") else { return .None }
         let venue = alpaca.core.text(item.payload, "x") ?? alpaca.core.text(item.payload, "m") ?? ""
-        let symbol = item.symbol ?? ""
-        "$symbol/$stamp/$venue/${trade.encode()}"
+        return trade_identity(item.symbol, stamp, .Some(venue), trade.encode())
     } else { return .None }
     let key = "${item.kind}:$id"
     if key.len() > 512 { return .None }
     .Some(key)
+}
+
+priv fn accept_identity(mut s: Session, key: Option<str>) -> bool {
+    if key is .Some(id) {
+        if seen_before(s.recent, id) { return false }
+        remember(mut s.recent, id, s.capacity)
+    }
+    true
 }
 
 /// Pull-style consumption accepts all events returned to the caller.
@@ -255,45 +270,54 @@ pub fn Session.receive(mut s: Session, bytes: [u8]) -> Batch fails { alpaca.core
     let batch = inspect_frame(mut s, bytes)?
     let out = Batch { reply: batch.reply }
     for item in move batch.events {
-        if identity(item) is .Some(key) {
-            if seen_before(s.recent, key) { continue }
-            remember(mut s.recent, key, s.capacity)
-        }
-        out.events.push(move item)
+        if accept_identity(mut s, identity(item)) { out.events.push(move item) }
     }
     out
 }
 
-priv fn inspect_frame(mut s: Session, bytes: [u8]) -> Batch fails { alpaca.core.Error } {
+priv fn check_receiving(s: Session) fails { alpaca.core.Error } {
     if s.phase == .Cancelled { fail .Cancelled }
     if s.phase == .Offline { fail .Disconnected }
+}
+
+priv fn login_message(item: Event) -> bool {
+    item.kind == "success" || item.kind == "authorization"
+}
+
+// Login acknowledgments are consumed here. Only data proceeds to delivery.
+priv fn is_data(mut s: Session, item: Event, mut reply: Option<Vec<u8>>) -> bool fails { alpaca.core.Error } {
+    if item.kind == "error" {
+        let code = if item.payload.get_view("code") is .Some(n) { n.as_u64() ?? 0 } else { 0 }
+        fail .Stream { code }
+    }
+    if !login_message(item) {
+        if s.phase != .Ready { fail .Authentication }
+        return true
+    }
     let trading = s.feed == .TradeUpdates
-    let incoming = decode_frame(s.encoding, bytes, trading, s.capacity)?
+    if trading {
+        if alpaca.core.text(item.payload, "status")? != "authorized" { fail .Authentication }
+    } else {
+        let message = alpaca.core.text(item.payload, "msg")?
+        if message == "connected" { return false }
+        if message != "authenticated" { fail .Malformed }
+    }
+    if s.phase != .Authenticating { fail .Malformed }
+    s.phase = .Ready
+    if trading {
+        reply = .Some(listen_message(s.encoding, s.listening)?)
+    } else if !s.topics.is_empty() {
+        reply = .Some(subscription(s.encoding, s.topics, true)?)
+    }
+    false
+}
+
+priv fn inspect_frame(mut s: Session, bytes: [u8]) -> Batch fails { alpaca.core.Error } {
+    check_receiving(s)?
+    let incoming = decode_frame(s.encoding, bytes, s.feed == .TradeUpdates, s.capacity)?
     let out = Batch {}
     for item in move incoming {
-        if item.kind == "error" {
-            let code = if item.payload.get_view("code") is .Some(n) { n.as_u64() ?? 0 } else { 0 }
-            fail .Stream { code }
-        }
-        if item.kind == "success" || item.kind == "authorization" {
-            if trading {
-                if alpaca.core.text(item.payload, "status")? != "authorized" { fail .Authentication }
-            } else {
-                let message = alpaca.core.text(item.payload, "msg")?
-                if message == "connected" { continue }
-                if message != "authenticated" { fail .Malformed }
-            }
-            if s.phase != .Authenticating { fail .Malformed }
-            s.phase = .Ready
-            if trading {
-                out.reply = .Some(listen_message(s.encoding, s.listening)?)
-            } else if !s.topics.is_empty() {
-                out.reply = .Some(subscription(s.encoding, s.topics, true)?)
-            }
-        } else {
-            if s.phase != .Ready { fail .Authentication }
-            out.events.push(move item)
-        }
+        if is_data(mut s, item, mut out.reply)? { out.events.push(move item) }
     }
     out
 }

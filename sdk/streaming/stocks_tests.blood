@@ -1,0 +1,167 @@
+namespace alpaca.streaming
+
+test "US stock frames decode typed trades and retain other events" {
+    let events = decode_stock_frame(.MessagePack, [0x91, 0x82, 0xa1, 'i', 42, 0xa1, 'T', 0xa1, 't'], 1)?
+    assert events.len() == 1
+    assert events[0] is .Trade { symbol, trade } && symbol is .None && trade.i == .Some(42)
+}
+
+test "US stock frames agree with the general model for every trade field" {
+    let w = msgpack.Writer.new()
+    w.write_array_len(3)
+    w.write_map_len(11)
+    w.write_str("f")?
+    w.write_str("flag")?
+    w.write_str("x")?
+    w.write_str("X")?
+    w.write_str("u")?
+    w.write_str("condition")?
+    w.write_str("i")?
+    w.write_uint64(std.u64.MAX)
+    w.write_str("p")?
+    w.write_f32(3.125)
+    w.write_str("s")?
+    w.write_uint64(9007199254740993)
+    w.write_str("t")?
+    w.write_timestamp(msgpack.Timestamp.new(1, 123456789)?)
+    w.write_str("z")?
+    w.write_str("A")?
+    w.write_str("c")?
+    w.write_array_len(2)
+    w.write_str("@")?
+    w.write_str("東京")?
+    w.write_str("S")?
+    w.write_str("SYN")?
+    w.write_str("T")?
+    w.write_str("t")?
+    w.write_map_len(2)
+    w.write_str("T")?
+    w.write_str("q")?
+    w.write_str("bp")?
+    w.write_f64(100.125)
+    w.write_map_len(4)
+    w.write_str("T")?
+    w.write_str("t")?
+    w.write_str("i")?
+    w.write_nil()
+    w.write_str("extra")?
+    w.write_array_len(1)
+    w.write_bool(false)
+    w.write_str("p")?
+    w.write_uint64(std.u64.MAX)
+    let generic = decode_frame(.MessagePack, w.view_of(), false, 3)?
+    let typed = decode_stock_frame(.MessagePack, w.finish(), 3)?
+    assert typed.len() == 3
+    assert typed[1] is .Other(quote) && quote.payload == generic[1].payload
+    for i in [0u64, 2u64] {
+        let .Trade { symbol, trade } = typed[i] else { fail alpaca.core.Error.Malformed }
+        let .StockTrade(expected) = generic[i].message(.Sip)? else { fail alpaca.core.Error.Malformed }
+        assert symbol == generic[i].symbol && std.json.encode(trade) == std.json.encode(expected)
+    }
+    let .Trade { trade, .. } = typed[0] else { fail alpaca.core.Error.Malformed }
+    assert trade.i == .Some(std.u64.MAX) && trade.s == .Some(9007199254740993)
+    assert trade.t == .Some("1970-01-01T00:00:01.123456789Z")
+}
+
+test "US stock frames reject corrupt or excessive batches atomically" {
+    let valid: Vec<u8> = [0x91, 0x81, 0xa1, 'T', 0xa1, 't']
+    assert (try decode_stock_frame(.MessagePack, valid, 0)) is .Err(.Backpressure)
+    valid.push(0xc0)
+    assert (try decode_stock_frame(.MessagePack, valid, 1)) is .Err(.Malformed)
+    valid[0] = 0x92
+    assert (try decode_stock_frame(.MessagePack, valid, 1)) is .Err(.Backpressure)
+    assert (try decode_stock_frame(.MessagePack, valid, 2)) is .Err(.Malformed)
+    let prefix: Vec<u8> = [0x91, 0x82, 0xa1, 'T', 0xa1, 't', 0xa1, 'i']
+    for value in [0xffu8, 0xc3u8, 0xc1u8, 0xcfu8] {
+        let data = prefix.clone()
+        data.push(value)
+        assert (try decode_stock_frame(.MessagePack, data, 1)) is .Err(.Malformed)
+    }
+    prefix[7] = 'p'
+    for b in [0xcau8, 0x7fu8, 0x80u8, 0u8, 0u8] { prefix.push(b) }
+    assert (try decode_stock_frame(.MessagePack, prefix, 1)) is .Err(.Malformed)
+    let nested: Vec<u8> = [0x91, 0x82, 0xa1, 'T', 0xa1, 't', 0xa1, 'a']
+    for _ in 0..31 { nested.push(0x91) }
+    nested.push(0xc0)
+    assert (try decode_stock_frame(.MessagePack, nested, 1)) is .Err(.Malformed)
+}
+
+test "US stock frames share session authentication and replay with generic events" {
+    provide { Credentials("mock", "synthetic") } {
+        let s = Session.new(.Sip, .MessagePack, 4)?
+        let ack = s.encoding().control(std.json.Value.parse_bytes(auth_ok())?)?
+        let frame = s.encoding().control(std.json.Value.parse(r#"[{"T":"t","S":"SYN","t":"now","x":"Q"}]"#)?)?
+        assert (try s.receive_stocks(frame)) is .Err(.Disconnected)
+        let _ = s.change(.Trades, ["SYN"], true)?
+        let _ = s.begin()?
+        assert (try s.receive_stocks(frame)) is .Err(.Authentication)
+        assert s.receive_stocks(ack)?.reply is .Some(_)
+        assert s.receive_stocks(frame)?.events.len() == 1
+        assert s.receive_stocks(frame)?.events.len() == 1
+        let trade: Vec<u8> = [0x91, 0x83, 0xa1, 'T', 0xa1, 't', 0xa1, 'i', 42, 0xa1, 't', 0xa1, 'Z']
+        let failed = trade.clone()
+        failed[0] = 0x92
+        let error: Vec<u8> = [0x81, 0xa1, 'T', 0xa5, 'e', 'r', 'r', 'o', 'r']
+        for b in error { failed.push(b) }
+        assert (try s.receive_stocks(failed)) is .Err(.Stream { code: 0 })
+        assert s.receive_stocks(trade)?.events.len() == 1
+        s.disconnected()
+        let _ = s.begin()?
+        assert s.receive(ack)?.reply is .Some(_)
+        assert s.receive(trade)?.events.is_empty()
+        trade[8] = 43
+        assert s.receive(trade)?.events.len() == 1
+        assert s.receive_stocks(trade)?.events.is_empty()
+        s.cancel()
+        assert (try s.receive_stocks(frame)) is .Err(.Cancelled)
+        let other = Session.new(.CryptoUs, .Json, 4)?
+        let _ = other.begin()?
+        assert (try other.receive_stocks(auth_ok())) is .Err(.Invalid)
+    }
+}
+
+priv fn test_trade_bytes(id: u64, size: u64, rotation: u64) -> Vec<u8> fails { msgpack.Error } {
+    let w = msgpack.Writer.new()
+    w.write_array_len(1)
+    w.write_map_len(7)
+    for j in 0..7 {
+        match (rotation + j) % 7 {
+            0 => { w.write_str("T")?; w.write_str("t")? },
+            1 => { w.write_str("i")?; w.write_uint64(id) },
+            2 => { w.write_str("s")?; w.write_uint64(size) },
+            3 => { w.write_str("S")?; w.write_str("SYN")? },
+            4 => { w.write_str("p")?; w.write_uint64(size) },
+            5 => {
+                w.write_str("t")?
+                w.write_timestamp(msgpack.Timestamp.new(1767364200, (id % 1000000000).to_u32())?)
+            },
+            _ => { w.write_str("c")?; w.write_array_len(0) },
+        }
+    }
+    w.finish()
+}
+
+test "US stock frames match generic decoding across randomized field orders and integers" {
+    verify.property(seed: 3865, trials: 300) { mut trial =>
+        let id = trial.draw<u64>()
+        let size = trial.draw<u64>()
+        let .Ok(data) = try test_trade_bytes(id, size, trial.draw<u64>() % 7) else { return false }
+        let .Ok(batch) = try decode_stock_frame(.MessagePack, data, 1) else { return false }
+        let .Ok(events) = try decode_frame(.MessagePack, data, false, 1) else { return false }
+        let .Trade { symbol, trade } = batch[0] else { return false }
+        let .Ok(.StockTrade(reference)) = try events[0].message(.Iex) else { return false }
+        symbol == .Some("SYN") && trade.i == .Some(id) && trade.s == .Some(size)
+            && std.json.encode(trade) == std.json.encode(reference)
+    }
+}
+
+test "US stock frames retain unknown messages and handle repeated fields like the general decoder" {
+    let codec: Encoding = .MessagePack
+    let raw = std.json.Value.parse(r#"[{"T":"t","S":"A","S":"B","x":"Q"},{"T":"t","T":"future","key":["x"]}]"#)?
+    let messages = decode_stock_frame(codec, codec.control(raw)?, 2)?
+    assert messages.len() == 2
+    assert messages[0] is .Trade { symbol, trade } && symbol == .Some("B") && trade.x == .Some("Q")
+    assert messages[1] is .Other(item) && item.kind == "future" && item.payload == raw.at(1)?
+    let plain = decode_stock_frame(.Json, trade_frame(), 1)?
+    assert plain[0] is .Trade { symbol, trade } && symbol == .Some("SYN") && trade.i == .Some(std.u64.MAX)
+}

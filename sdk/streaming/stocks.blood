@@ -1,0 +1,131 @@
+namespace alpaca.streaming
+
+/// A US equity trade with its symbol, or the complete event for every other
+/// channel, including corrections, trade cancels, controls and feed errors.
+pub enum StockEvent {
+    Trade { symbol: Option<str>, trade: alpaca.models.market_data.StockTrade },
+    Other(Event),
+}
+
+priv fn stock_event(move item: Event) -> StockEvent fails { alpaca.core.Error } {
+    if item.kind != "t" { return .Other(move item) }
+    let trade = item.decode<alpaca.models.market_data.StockTrade>()?
+    .Trade { symbol: item.symbol, trade }
+}
+
+// Match only fields whose typed interpretation is unambiguous. Nulls, repeated
+// keys and future fields go through the ordinary event and derived JSON reader.
+priv fn read_trade(mut r: msgpack.Reader) -> Option<StockEvent> fails { msgpack.Error, alpaca.core.Error } {
+    let count = r.read_map_len()?
+    let trade = alpaca.models.market_data.StockTrade {}
+    let symbol: Option<str> = .None
+    let tagged = false
+    for _ in 0..count.to_u64() {
+        let key = r.read_str_bytes()?
+        if key.len != 1 { return .None }
+        match key[0] {
+            'T' if !tagged => {
+                let tag = r.read_str_bytes()?
+                if tag.len != 1 || tag[0] != 't' { return .None }
+                tagged = true
+            },
+            'S' if symbol is .None => { symbol = .Some(r.read_str()?) },
+            'i' if trade.i is .None => { trade.i = .Some(r.read_uint64()?) },
+            's' if trade.s is .None => { trade.s = .Some(r.read_uint64()?) },
+            'x' if trade.x is .None => { trade.x = .Some(r.read_str()?) },
+            'z' if trade.z is .None => { trade.z = .Some(r.read_str()?) },
+            'u' if trade.u is .None => { trade.u = .Some(r.read_str()?) },
+            'f' if trade.f is .None => { trade.f = .Some(r.read_str()?) },
+            'p' if trade.p is .None => {
+                let .Number(price) = unpack(mut r, 0)? else { return .None }
+                trade.p = .Some(price)
+            },
+            't' if trade.t is .None => {
+                let .Str(time) = unpack(mut r, 0)? else { return .None }
+                trade.t = .Some(time)
+            },
+            'c' if trade.c is .None => {
+                let n = r.read_array_len()?.to_u64()
+                let conditions: Vec<str> = []
+                if n <= 64 { conditions.reserve(n) }
+                for _ in 0..n { conditions.push(r.read_str()?) }
+                trade.c = .Some(conditions)
+            },
+            _ => return .None,
+        }
+    }
+    if !tagged { return .None }
+    .Some(.Trade { symbol, trade })
+}
+
+/// Decode one US stock market-data frame, in wire order. Capacity counts all
+/// events. No partial batch escapes on an invalid final item or trailing data.
+/// Use decode_frame for other feeds or for unmodeled fields on trade messages.
+pub fn decode_stock_frame(encoding: Encoding, bytes: [u8], capacity: u64) -> Vec<StockEvent> fails { alpaca.core.Error } {
+    let out: Vec<StockEvent> = []
+    if encoding == .Json {
+        let events = decode_frame(encoding, bytes, false, capacity)?
+        out.reserve(events.len())
+        for item in move events { out.push(stock_event(move item)?) }
+        return out
+    }
+    let opts = frame_limits()
+    if bytes.len > opts.max_bytes || capacity == 0 { fail .Backpressure }
+    let reader = msgpack.Reader.with_options(bytes, opts) catch { _ => fail .Malformed }
+    let count = reader.read_array_len() catch { _ => fail .Malformed }
+    if count.to_u64() > capacity { fail .Backpressure }
+    if count <= 1024 { out.reserve(count.to_u64()) }
+    for _ in 0..count.to_u64() {
+        // A Reader bookmark includes the element budget. Retry just this map.
+        let start = reader
+        let candidate = read_trade(mut reader) ?? .None
+        match move candidate {
+            .Some(item) => out.push(move item),
+            .None => {
+                reader = start
+                let value = unpack(mut reader, opts.max_depth - 1)?
+                out.push(stock_event(event(move value, false)?)?)
+            },
+        }
+    }
+    reader.expect_end() catch { _ => fail .Malformed }
+    out
+}
+
+pub struct StockBatch {
+    pub events: Vec<StockEvent> = [],
+    pub reply: Option<Vec<u8>> = .None,
+}
+
+priv fn stock_identity(item: StockEvent) -> Option<str> {
+    match item {
+        .Other(e) => identity(e),
+        .Trade { symbol, trade } => {
+            let .Some(id) = trade.i else { return .None }
+            let .Some(stamp) = trade.t else { return .None }
+            trade_identity(symbol, stamp, trade.x, "$id")
+        },
+    }
+}
+
+/// Pull-style US equity session. Shares login, subscription replies and the
+/// replay window with Session.receive. Send any returned reply to the socket.
+pub fn Session.receive_stocks(mut s: Session, bytes: [u8]) -> StockBatch fails { alpaca.core.Error } {
+    check_receiving(s)?
+    if !is_us_stock_feed(s.feed) { fail .Invalid }
+    let incoming = decode_stock_frame(s.encoding, bytes, s.capacity)?
+    let out = StockBatch {}
+    // Validate the entire frame before committing any identities to replay.
+    for item in incoming {
+        match item {
+            .Other(e) => { let _ = is_data(mut s, e, mut out.reply)? },
+            .Trade { .. } => { if s.phase != .Ready { fail .Authentication } },
+        }
+    }
+    out.events.reserve(incoming.len())
+    for item in move incoming {
+        if item is .Other(e) && login_message(e) { continue }
+        if accept_identity(mut s, stock_identity(item)) { out.events.push(move item) }
+    }
+    out
+}

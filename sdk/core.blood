@@ -1,0 +1,101 @@
+namespace alpaca.core
+
+@derive(Copy, Eq)
+pub enum Family { Trading, MarketData, Broker }
+
+@derive(Copy, Eq)
+pub enum Format { Json, Binary, Events, Empty }
+
+pub enum Error {
+    Invalid,
+    WrongEnvironment,
+    Authentication,
+    Malformed,
+    Cancelled,
+    Timeout,
+    Transport,
+    Disconnected,
+    Backpressure,
+    PageCycle,
+    PageLimit,
+    Remote { status: u16, code: Option<u64>, request_id: Option<str>, rate: Rate },
+}
+
+pub struct Rate {
+    pub limit: Option<u64> = .None,
+    pub remaining: Option<u64> = .None,
+    pub reset: Option<u64> = .None,
+    pub retry_after: Option<u64> = .None,
+}
+
+pub struct Pair {
+    pub name: str,
+    pub value: str,
+}
+
+/// A credential-free operation. Hosts and credentials are bound only at dispatch.
+pub struct Request {
+    pub family: Family,
+    pub method: http.Method,
+    pub path: str,
+    pub format: Format = .Json,
+    pub query: Vec<Pair> = [],
+    pub headers: Vec<Pair> = [],
+    pub body: Option<str> = .None,
+}
+
+pub fn Request.param(mut r: Request, name: str, value: str) {
+    r.query.push(Pair { name: name.clone(), value: value.clone() })
+}
+
+pub fn Request.header(mut r: Request, name: str, value: str) {
+    r.headers.push(Pair { name: name.clone(), value: value.clone() })
+}
+
+pub fn Request.target(r: Request) -> str {
+    let out = r.path.clone()
+    for i in 0..r.query.len() {
+        out.push(if i == 0 { "?" } else { "&" })
+        std.url.encode_component(mut out, r.query[i].name)
+        out.push("=")
+        std.url.encode_component(mut out, r.query[i].value)
+    }
+    out
+}
+
+pub fn segment(value: str) -> str fails { Error } {
+    if value == "" || value == "." || value == ".." { fail .Invalid }
+    let escaped: str = ""
+    std.url.encode_component(mut escaped, value)
+    escaped
+}
+
+pub struct Response {
+    pub status: u16,
+    pub request_id: Option<str>,
+    pub rate: Rate,
+    pub body: Vec<u8>,
+    pub headers: http.ClientHeaders,
+}
+
+pub fn Response.decode<T: std.Json>(r: Response) -> T fails { Error } {
+    std.json.decode_bytes<T>(r.body) catch { _ => fail .Malformed }
+}
+
+pub fn Response.json(r: Response) -> std.json.Value fails { Error } {
+    r.decode<std.json.Value>()?
+}
+
+/// Distinguish a missing property from explicit JSON null and an actual value.
+pub enum Field { Absent, Null, Present { value: std.json.Value } }
+
+pub fn field(v: std.json.Value, key: str) -> Field {
+    let .Some(x) = v.get_view(key) else { return .Absent }
+    if x.is_null() { .Null } else { .Present(x.to_owned()) }
+}
+
+pub fn text(v: std.json.Value, key: str) -> str fails { Error } {
+    let .Some(x) = v.get_view(key) else { fail .Malformed }
+    let .Some(s) = x.as_str() else { fail .Malformed }
+    s
+}

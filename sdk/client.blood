@@ -1,0 +1,73 @@
+namespace alpaca
+
+@derive(Copy, Eq)
+pub enum Environment { Paper, Live, Data, DataSandbox, BrokerSandbox, BrokerLive }
+
+pub fn Environment.base(env: Environment, family: alpaca.core.Family, format: alpaca.core.Format) -> str fails { alpaca.core.Error } {
+    match family {
+        .Trading => match env {
+            .Paper => "https://paper-api.alpaca.markets",
+            .Live => "https://api.alpaca.markets",
+            _ => fail .WrongEnvironment,
+        },
+        .Broker => match env {
+            .BrokerSandbox => "https://broker-api.sandbox.alpaca.markets",
+            .BrokerLive => "https://broker-api.alpaca.markets",
+            _ => fail .WrongEnvironment,
+        },
+        .MarketData => match env {
+            .Data => if format == .Events { "https://stream.data.alpaca.markets" } else { "https://data.alpaca.markets" },
+            .DataSandbox => if format == .Events { "https://stream.data.sandbox.alpaca.markets" } else { "https://data.sandbox.alpaca.markets" },
+            _ => fail .WrongEnvironment,
+        },
+    }
+}
+
+pub type Retries = u64 where self <= 5
+
+@derive(Copy)
+pub struct Client {
+    pub environment: Environment = .Paper,
+    pub retries: Retries = 2,
+    pub timeout_ms: u64 = 30000,
+    pub max_bytes: u64 = 33554432,
+    pub max_wait_ms: u64 = 30000,
+}
+
+/// The result contains secrets. Never print or persist it.
+pub fn Client.prepare(c: Client, op: alpaca.core.Request) -> http.ClientRequest
+    needs { alpaca.auth.Provider } fails { alpaca.core.Error } {
+    let host = c.environment.base(op.family, op.format)?
+    if !op.path.starts_with("/") || op.path.starts_with("//") || c.timeout_ms == 0 || c.max_bytes == 0 { fail .Invalid }
+    let req = http.ClientRequest.new(op.method, "$host${op.target()}")
+    req.timeout = http.ClientTimeout { total_ms: c.timeout_ms }
+    req.max_response_bytes = c.max_bytes
+    let accept = match op.format {
+        .Events => "text/event-stream",
+        .Binary => "*/*",
+        _ => "application/json",
+    }
+    req.headers.set("Accept", accept) catch { _ => fail .Invalid }
+    for h in op.headers {
+        if h.name != "Idempotency-Key" && h.name != "Last-Event-Id" && h.name != "End-User-Id" && h.name != "Accept" { fail .Invalid }
+        req.headers.set(h.name, h.value) catch { _ => fail .Invalid }
+    }
+    if op.body is .Some(body) {
+        req.headers.set("Content-Type", "application/json") catch { _ => fail .Invalid }
+        req.body = .Json(body.clone())
+    }
+    alpaca.auth.Provider.authorize(mut req.headers, op.family)?
+    req
+}
+
+pub fn Client.send(c: Client, op: alpaca.core.Request) -> alpaca.core.Response
+    needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
+    if op.format == .Events { fail .Invalid }
+    let req = c.prepare(op)?
+    alpaca.transport.execute(c, req)?
+}
+
+pub fn Client.json(c: Client, op: alpaca.core.Request) -> std.json.Value
+    needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
+    c.send(op)?.json()?
+}

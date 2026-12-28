@@ -1,0 +1,39 @@
+namespace alpaca.auth
+
+/// Bound by the caller. Implement this service to supply rotating credentials.
+pub service Provider {
+    fn authorize(mut headers: http.ClientHeaders, family: alpaca.core.Family) fails { alpaca.core.Error }
+}
+
+priv fn check(value: str) fails { alpaca.core.Error } {
+    if value.trim().is_empty() || value.contains("\n") || value.contains("\r") {
+        fail .Authentication
+    }
+}
+
+pub layer Keys(id: str, secret: str): Provider {
+    fn authorize(mut headers: http.ClientHeaders, family: alpaca.core.Family) fails { alpaca.core.Error } {
+        check(id)?
+        check(secret)?
+        if family == .Broker { fail .Authentication }
+        headers.set("APCA-API-KEY-ID", id) catch { _ => fail .Authentication }
+        headers.set("APCA-API-SECRET-KEY", secret) catch { _ => fail .Authentication }
+    }
+}
+
+pub layer Basic(id: str, secret: str): Provider {
+    fn authorize(mut headers: http.ClientHeaders, family: alpaca.core.Family) fails { alpaca.core.Error } {
+        check(id)?
+        check(secret)?
+        if id.contains(":") { fail .Authentication }
+        let token = std.enc.base64_str(std.bytes.of_str("$id:$secret"), .Standard)
+        headers.set("Authorization", "Basic $token") catch { _ => fail .Authentication }
+    }
+}
+
+pub layer Bearer(token: str): Provider {
+    fn authorize(mut headers: http.ClientHeaders, family: alpaca.core.Family) fails { alpaca.core.Error } {
+        check(token)?
+        headers.set("Authorization", "Bearer $token") catch { _ => fail .Authentication }
+    }
+}

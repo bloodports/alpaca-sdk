@@ -1,0 +1,48 @@
+namespace alpaca
+
+test "status retry exhausts GET budget but never repeats POST" {
+    provide { http.Client.Stub(.empty()), alpaca.transport.Offline, alpaca.auth.Keys("example", "synthetic") } {
+        http.ClientStubCtrl.on_get("/v2/orders", 429, r#"{"code":42910000}"#)
+        http.ClientStubCtrl.on_post("/v2/orders", 503, "unavailable")
+        let op = alpaca.core.Request { family: .Trading, method: .Get, path: "/v2/orders" }
+        let c = Client {}
+        let result = try c.send(op)
+        assert result is .Err(.Remote { status: 429, code: .Some(42910000), .. })
+        assert http.ClientStubCtrl.request_count() == 3
+        op.method = .Post
+        op.body = .Some(r#"{"client_order_id":"offline"}"#)
+        assert (try c.send(op)) is .Err(.Remote { status: 503, .. })
+        assert http.ClientStubCtrl.request_count() == 4
+        let seen = http.ClientStubCtrl.requests()
+        assert seen[3].url == "https://paper-api.alpaca.markets/v2/orders"
+        assert seen[3].headers.get("APCA-API-KEY-ID") == .Some("example")
+        assert seen[3].headers.get("Content-Type") == .Some("application/json")
+    }
+}
+
+test "environment and credential isolation" {
+    let op = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/accounts" }
+    let c = Client { environment: .BrokerSandbox }
+    provide { alpaca.auth.Keys("example", "synthetic") } {
+        assert (try Client {}.prepare(op)) is .Err(.WrongEnvironment)
+        assert (try c.prepare(op)) is .Err(.Authentication)
+    }
+    provide { alpaca.auth.Basic("user", "pass") } {
+        let req = c.prepare(op)?
+        assert req.headers.get("Authorization") == .Some("Basic dXNlcjpwYXNz")
+        assert req.url == "https://broker-api.sandbox.alpaca.markets/v1/accounts"
+    }
+    provide { alpaca.auth.Bearer("synthetic") } {
+        assert c.prepare(op)?.headers.get("Authorization") == .Some("Bearer synthetic")
+    }
+}
+
+test "respect the later rate reset and retry hint without truncation" {
+    let resp = http.ClientResponse { status: 429 }
+    resp.headers.set("Retry-After", "5")?
+    resp.headers.set("X-RateLimit-Reset", "109")?
+    assert alpaca.transport.delay(resp, 100, 250, 10000) == .Some(9000)
+    assert alpaca.transport.delay(resp, 100, 250, 8000) is .None
+    resp.headers.set("Retry-After", "18446744073709551615")?
+    assert alpaca.transport.delay(resp, 100, 250, 8000) is .None
+}

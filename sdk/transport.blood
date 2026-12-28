@@ -1,0 +1,105 @@
+namespace alpaca.transport
+
+pub service Timing {
+    fn epoch() -> u64
+    fn jitter() -> u8
+    fn pause(ms: u64) fails { alpaca.core.Error }
+}
+
+pub layer Offline: Timing {
+    fn epoch() -> u64 { 0 }
+    fn jitter() -> u8 { 0 }
+    fn pause(ms: u64) {}
+}
+
+pub layer System: Timing needs { std.sys.Clock, std.sys.Random, std.tasks.Tasks } {
+    fn epoch() -> u64 {
+        let ns = std.sys.Clock.wall().ns
+        if ns < 0 { 0 } else { ns.to_u64() / 1000000000 }
+    }
+    fn jitter() -> u8 {
+        let data = std.sys.Random.bytes(1) catch { _ => return 0 }
+        data[0]
+    }
+    fn pause(ms: u64) fails { alpaca.core.Error } {
+        scope {
+            if std.tasks.scope_token().is_cancelled() { fail .Cancelled }
+            std.tasks.sleep(std.time.millis(ms.to_i64())) catch { _ => fail .Cancelled }
+        }
+    }
+}
+
+priv fn unsigned(headers: http.ClientHeaders, key: str) -> Option<u64> {
+    let .Some(s) = headers.get(key) else { return .None }
+    .Some(std.num.parse_u64(s) catch { _ => return .None })
+}
+
+pub fn limits(resp: http.ClientResponse) -> alpaca.core.Rate {
+    alpaca.core.Rate {
+        limit: unsigned(resp.headers, "X-RateLimit-Limit"),
+        remaining: unsigned(resp.headers, "X-RateLimit-Remaining"),
+        reset: unsigned(resp.headers, "X-RateLimit-Reset"),
+        retry_after: resp.retry_after_secs(),
+    }
+}
+
+priv fn retryable(status: u16) -> bool {
+    status == 408 || status == 425 || status == 429 || status == 500 ||
+        status == 502 || status == 503 || status == 504
+}
+
+pub fn delay(resp: http.ClientResponse, now: u64, backoff: u64, maximum: u64) -> Option<u64> {
+    let rate = limits(resp)
+    // Unknown Retry-After formats must not lead to an early replay.
+    if resp.headers.get("Retry-After") is .Some(_) && rate.retry_after is .None { return .None }
+    let seconds = rate.retry_after ?? 0
+    if resp.status == 429 || rate.remaining == .Some(0) {
+        let reset = rate.reset ?? 0
+        if reset > now && reset - now > seconds { seconds = reset - now }
+    }
+    if seconds > maximum / 1000 || backoff > maximum { return .None }
+    .Some(std.num.max(seconds * 1000, backoff))
+}
+
+pub fn finish(move resp: http.ClientResponse) -> alpaca.core.Response fails { alpaca.core.Error } {
+    let rate = limits(resp)
+    let request_id = resp.headers.get("X-Request-ID")
+    if !resp.is_ok() {
+        let code: Option<u64> = .None
+        if (try std.json.Value.parse_bytes(resp.body)) is .Ok(v) {
+            if v.get_view("code") is .Some(value) { code = value.as_u64() }
+        }
+        fail .Remote { status: resp.status, code, request_id, rate }
+    }
+    alpaca.core.Response { status: resp.status, request_id, rate, body: resp.body, headers: resp.headers }
+}
+
+priv fn once(req: http.ClientRequest) -> http.ClientResponse needs { http.Client } fails { alpaca.core.Error } {
+    http.Client.execute(req) catch {
+        http.ClientError.Request { kind: .Cancelled, .. } => fail .Cancelled,
+        http.ClientError.Request { kind: .Timeout(_), .. } => fail .Timeout,
+        _ => fail .Transport,
+    }
+}
+
+pub fn execute(c: alpaca.Client, req: http.ClientRequest) -> alpaca.core.Response
+    needs { Timing, http.Client } fails { alpaca.core.Error } {
+    let remaining: u64 = if req.method is .Get { c.retries } else { 0 }
+    let backoff: u64 = 250
+    loop {
+        let later = backoff + Timing.jitter().to_u64()
+        match try once(req) {
+            .Ok(resp) => {
+                if remaining == 0 || !retryable(resp.status) { return finish(move resp)? }
+                let .Some(ms) = delay(resp, Timing.epoch(), later, c.max_wait_ms) else { return finish(move resp)? }
+                Timing.pause(ms)?
+            },
+            .Err(e) => {
+                if remaining == 0 || e is .Cancelled || later > c.max_wait_ms { fail e }
+                Timing.pause(later)?
+            },
+        }
+        remaining -= 1
+        backoff *= 2
+    }
+}

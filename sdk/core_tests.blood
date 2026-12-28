@@ -1,0 +1,15 @@
+namespace alpaca.core
+
+test "paths and opaque tokens escape once" {
+    let req = Request { family: .MarketData, method: .Get, path: "/${segment("BTC/USD")?}" }
+    req.param("page_token", "a+b =/&?")
+    assert req.target() == "/BTC%2FUSD?page_token=a%2Bb%20%3D%2F%26%3F"
+    assert (try segment("..")) is .Err(_)
+}
+
+test "null absent and exact number" {
+    let v = std.json.Value.parse(r#"{"qty":1.0000000000000000001,"side":null}"#)?
+    assert field(v, "side") is .Null
+    assert field(v, "missing") is .Absent
+    assert v.get("qty")?.encode() == "1.0000000000000000001"
+}

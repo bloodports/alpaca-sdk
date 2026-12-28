@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 os.chdir(ROOT)
 BENCHMARKS = ROOT / "benchmarks"
 UNITS = {"json": 2048, "request": 256, "pages": 16384, "stream": 1024}
+BLOOD_UNITS = {**UNITS, "typed_stream": UNITS["stream"]}
 
 
 def call(*argv):
@@ -72,11 +73,12 @@ def compare(wire, projection):
     assert not order.get("notional") and not order.get("extended_hours")
 
 
-def validate(lines):
+def validate(lines, name):
     wire, projection = lines[:2]
     compare(wire, projection)
-    samples = {k: [] for k in UNITS}
+    samples = {k: [] for k in (BLOOD_UNITS if name == "Blood" else UNITS)}
     checks = dict(json=2048, pages=16384, stream=16 * sum(range(1000, 1064)), request=len(wire) * 256)
+    checks["typed_stream"] = checks["stream"]
     for line in lines[2:]:
         kind, ns, checksum = line.split()
         assert int(checksum) == checks[kind] and int(ns) > 0, line
@@ -108,7 +110,7 @@ def measure(raw, refs, rounds):
     files = [Path("build/pages.ndjson"), *sorted(Path("benchmarks/fixtures").glob("*"))]
     result = dict(host=host, rounds=rounds, commit=os.environ.get("GITHUB_SHA"),
                   measured_at=datetime.now(timezone.utc).isoformat(), blood_source_sha256=source_digest(), blood_build="--release --frozen",
-                  units_per_sample=UNITS, warmups=5, samples=25,
+                  units_per_sample=BLOOD_UNITS, warmups=5, samples=25,
                   sha256={str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in files}, runs=[])
     for i in range(rounds):
         names = list(runners)
@@ -117,7 +119,7 @@ def measure(raw, refs, rounds):
             cmd = runners[name]
             _, startup, _ = child(cmd + ["startup"], refs)
             lines, _, rss = child(cmd, refs)
-            wire, projection, samples = validate(lines)
+            wire, projection, samples = validate(lines, name)
             result["runs"].append(dict(run=i+1, sdk=name, startup_ns=startup,
                                        peak_rss_kib=rss, order=wire, projection=projection, elapsed_ns=samples))
     raw.write_text(json.dumps(result, indent=2) + "\n")
@@ -128,14 +130,19 @@ def summarize(raw, check):
     baseline = raw.parent == BENCHMARKS
     rounds = data.get("rounds", 5)  # Original baseline predates the rounds field.
     assert rounds in (5, 15) and (not baseline or rounds == 5)
-    assert data["units_per_sample"] == UNITS and data["samples"] == 25 and data["warmups"] == 5
+    blood_units = data["units_per_sample"]
+    # Reports before the dedicated stock dispatcher measured only generic events.
+    assert blood_units in (UNITS, BLOOD_UNITS)
+    assert data["samples"] == 25 and data["warmups"] == 5
     pins = json.loads(Path("docs/upstream.json").read_text())["references"]
     assert len(data["host"]["refs"]) == 3 and all(pins[k] == v for k, v in data["host"]["refs"].items())
     assert len(data["runs"]) == rounds * 4
     for run in data["runs"]:
         compare(run["order"], run["projection"])
         assert run["peak_rss_kib"] > 0 and run["startup_ns"] > 0
-        for kind in UNITS:
+        expected = blood_units if run["sdk"] == "Blood" else UNITS
+        assert run["elapsed_ns"].keys() == expected.keys()
+        for kind in expected:
             samples = run["elapsed_ns"][kind]
             assert len(samples) == data["samples"] and all(isinstance(n, int) and n > 0 for n in samples)
     host = data["host"]
@@ -148,11 +155,11 @@ def summarize(raw, check):
             "| SDK | Batch | Items | p50 ms | p95 ms | Median items/s | Process range (items/s) | Overall items/s |",
             "|---|---|---:|---:|---:|---:|---:|---:|"]
     resources = ["| SDK | Median startup ms | Median peak RSS MiB |", "|---|---:|---:|"]
-    rates = {kind: [] for kind in UNITS}
+    rates = {kind: [] for kind in blood_units}
     for name in ("Blood", "alpaca-py", "TypeScript", "Go"):
         runs = [r for r in data["runs"] if r["sdk"] == name]
         assert sorted(r["run"] for r in runs) == list(range(1, rounds + 1))
-        for kind, n in UNITS.items():
+        for kind, n in (blood_units if name == "Blood" else UNITS).items():
             values = sorted(ns for r in runs for ns in r["elapsed_ns"][kind])
             median = statistics.median(values)
             p95 = values[math.ceil(.95 * len(values))-1]
@@ -165,6 +172,9 @@ def summarize(raw, check):
         rss = statistics.median(r["peak_rss_kib"] for r in runs)
         resources.append(f"| {name} | {startup/1e6:.3f} | {rss/1024:.2f} |")
     details = ["", "Synthetic fixtures only. These rates exclude network and order execution time."]
+    if "typed_stream" in blood_units:
+        details += ["", "Blood `stream` returns generic events. `typed_stream` returns US stock trades "
+                    "from the same frames. Compare the latter with the other SDKs’ trade dispatchers."]
     if baseline:
         details += ["", "See [method and limitations](README.md) and [raw samples](results.json)."]
     else:
@@ -191,8 +201,13 @@ def summarize(raw, check):
         return
     labels = ["JSON bars/s", "Orders serialized/s", "Paginated bars/s", "MessagePack trades/s"]
     table = ["| Workload | Blood | alpaca-py | TypeScript | Go |", "|---|---:|---:|---:|---:|"]
-    for label, scores in zip(labels, rates.values(), strict=True):
+    for label, kind in zip(labels, UNITS, strict=True):
+        scores = rates[kind]
+        if kind == "stream" and "typed_stream" in rates:
+            scores = rates["typed_stream"] + scores[1:]
         table.append("| " + label + " | " + " | ".join(scores) + " |")
+    if "typed_stream" in rates:
+        table.append(f'| MessagePack trades/s (generic Blood events) | {rates["stream"][0]} | — | — | — |')
     readme = ROOT / "README.md"
     start, end = "<!-- benchmark-table -->", "<!-- /benchmark-table -->"
     prefix, rest = readme.read_text().split(start)

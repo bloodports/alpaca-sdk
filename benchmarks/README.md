@@ -14,9 +14,9 @@ We compared [9ab48a9](https://github.com/bloodports/alpaca-sdk/actions/runs/5233
 | Paginated bars/s | 2,795,965 | 4,527,667 | +61.9% |
 | MessagePack trades/s | 1,312,331 | 3,120,467 | +137.8% |
 
-The compact reader accepts numeric stock, crypto and option bars in any key order. It uses Blood’s string and number readers and falls back to derived decoding for other shapes. The benchmark measures stock bars only. MessagePack now goes directly from a bounded reader to the event payload. Go still led on streams at 4,262,564 trades/s. Its callback receives a typed trade, while Blood builds an owned event with a JSON payload and formats timestamp extensions as RFC 3339.
+The compact bar reader accepts numeric stock, crypto and option bars in any key order. It uses Blood’s string and number readers and falls back to derived decoding for other shapes. The benchmark measures stock bars only. MessagePack now goes directly from a bounded reader to the event payload. In that run Go led on streams at 4,262,564 trades/s. Its callback receives a typed trade, while Blood builds an owned event with a JSON payload and formats timestamp extensions as RFC 3339.
 
-The unchanged order builder also measured 7.5% faster across runs. The changes can include runner variation. Within the new run, the range of Blood process medians for both bar workloads was entirely above TypeScript’s, and the stream range was entirely below Go’s.
+The unchanged order builder also measured 7.5% faster across runs. The changes can include runner variation. In the second run, the range of Blood process medians for both bar workloads was entirely above TypeScript’s, and the stream range was entirely below Go’s.
 
 ## Run on GitHub
 
@@ -28,7 +28,7 @@ gh workflow run benchmark.yml --repo bloodports/alpaca-sdk --ref main -f rounds=
 
 The manual job uses one `blacksmith-2vcpu-ubuntu-2404` runner. The organization must enable the [Blacksmith GitHub app](https://docs.blacksmith.sh/introduction/quickstart) for this repository. The job fetches the pinned compiler, runtimes, SDKs and dependencies before measuring. The timed workloads use only synthetic data. No Alpaca credentials are needed.
 
-Read the **Summary** tab and download the `sdk-benchmarks-…` artifact within 30 days. It contains `RESULTS.md` and `results.json` with the commit, UTC timestamp, host, tool versions, checksums and all 2,000 or 6,000 timed batches. The workflow has read-only repository permissions and leaves the baseline alone. Push and PR checks validate the saved benchmark and compile the Blood harness. They never run the four-way timing suite.
+Read the **Summary** tab and download the `sdk-benchmarks-…` artifact within 30 days. It contains `RESULTS.md` and `results.json` with the commit, UTC timestamp, host, tool versions, checksums and all 2,125 or 6,375 timed batches. The workflow has read-only repository permissions and leaves the baseline alone. Push and PR checks validate the saved benchmark and compile the Blood harness. They never run the four-way timing suite.
 
 Compare runs on the same runner class and check the CPU model. Each row reports the fastest and slowest process medians alongside the pooled rate. Wide ranges can make small differences inconclusive. Overall throughput includes every timed batch, so occasional stalls can lower it even when p50 stays flat. The runner can vary between jobs.
 
@@ -59,7 +59,10 @@ The online step fetches the three commits into scratch. Python packages are pinn
 | json | Decode the first 256-bar page eight times and count rows for four symbols. |
 | request | Construct and serialize 256 equivalent day limit orders with a stable client ID. No transmission. |
 | pages | Decode 64 successive 256-bar responses, validate each next token including the terminal null, and count 16,384 bars. No HTTP or page accumulation. |
-| stream | Decode 16 copies of a MessagePack batch of 64 trades with timestamp extensions, dispatch trades by type and sum the IDs. |
+| stream | Decode 16 copies of a MessagePack batch of 64 trades with timestamp extensions, dispatch trades by type and sum the IDs. Blood uses its original generic event decoder. |
+| typed_stream | Repeat the same workload in Blood with `decode_stock_frame`. The other three SDKs already dispatch mapped trades in `stream`. |
+
+Each Blood process measures both stream paths. Before timing, the harness compares all modeled fields and symbols for all 64 trades between the two paths. The typed path reads US equity trades into the same owned `StockTrade` records returned by `Event.message`. It avoids building a JSON object for each ordinary trade. Both paths format timestamps as RFC 3339 and preserve numeric text. The timed loops exclude session login, replay detection and socket I/O.
 
 `fixtures.py` materializes the checked-in first page and frame and the larger ignored NDJSON file. Their SHA-256 values are recorded. The raw file also records a digest of the SDK and Blood runner sources, workspace and lockfile. `python3 benchmarks/run.py --check` rechecks all recorded projections, run counts, fixture digests and summaries offline. It flags an older source digest without altering the recorded measurements. Blood uses the generated StockBarsResp, exact numbers, the validated order builder and normalized stream events. Python uses BarSet, LimitOrderRequest and DataStream._cast. TypeScript uses StockBarsRespFromJSON, orders.buildLimitOrder plus CreateOrderRequestToJSON, and mapTrade with its MessagePack dependency. Go uses encoding/json with marketdata.Bar, PlaceOrderRequest with decimal values and the SDK's own stream decoder and callback.
 

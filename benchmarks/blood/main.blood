@@ -33,6 +33,18 @@ priv fn dispatch(bytes: [u8]) -> u64 fails { alpaca.core.Error } {
     sum
 }
 
+priv fn dispatch_typed(bytes: [u8]) -> u64 fails { alpaca.core.Error } {
+    let batch = alpaca.streaming.decode_stock_frame(.MessagePack, bytes, 128)?
+    let sum: u64 = 0
+    for item in batch {
+        if item is .Trade { trade, .. } {
+            let .Some(id) = trade.i else { fail .Malformed }
+            sum += id
+        }
+    }
+    sum
+}
+
 priv fn work(kind: str, pages: Vec<str>, frame: [u8]) -> u64 fails { alpaca.core.Error } {
     let sum: u64 = 0
     match kind {
@@ -40,6 +52,7 @@ priv fn work(kind: str, pages: Vec<str>, frame: [u8]) -> u64 fails { alpaca.core
         "pages" => for i in 0..64 { sum += page(pages[i], i)? },
         "request" => for _ in 0..256 { sum += order()?.len() },
         "stream" => for _ in 0..16 { sum += dispatch(frame)? },
+        "typed_stream" => for _ in 0..16 { sum += dispatch_typed(frame)? },
         _ => fail .Invalid,
     }
     sum
@@ -51,11 +64,18 @@ priv fn projection(raw: str, frame: [u8]) -> str fails { alpaca.core.Error } {
     let .Some(bars) = data.bars else { fail .Malformed }
     let .Some(rows) = bars.get_view("SYN") else { fail .Malformed }
     let events = alpaca.streaming.decode_frame(.MessagePack, frame, false, 128)?
-    let .StockTrade(trade) = events[0].message(.Sip)? else { fail .Malformed }
+    let typed = alpaca.streaming.decode_stock_frame(.MessagePack, frame, 128)?
+    assert typed.len() == events.len() && typed.len() == 64
+    for i in 0..typed.len() {
+        let .Trade { symbol, trade } = typed[i] else { fail .Malformed }
+        let .StockTrade(reference) = events[i].message(.Sip)? else { fail .Malformed }
+        assert symbol == events[i].symbol && std.json.encode(trade) == std.json.encode(reference)
+    }
+    let .Trade { symbol, trade } = typed[0] else { fail .Malformed }
     let sample = std.json.object()
     sample.push("bar", std.json.Value.parse(std.json.encode(rows[0])) catch { _ => fail .Malformed })
     sample.push("trade", std.json.Value.parse(std.json.encode(trade)) catch { _ => fail .Malformed })
-    sample.push("symbol", .Str(events[0].symbol.clone() ?? ""))
+    sample.push("symbol", .Str(symbol.clone() ?? ""))
     sample.finish().encode()
 }
 
@@ -67,7 +87,7 @@ pub fn main() fails { std.sys.IoError, std.Malformed, alpaca.core.Error } {
         assert pages.len() == 64
         std.sys.Stdio.write_out("${order()?}\n")?
         std.sys.Stdio.write_out("${projection(pages[0], frame)?}\n")?
-        for kind in ["json", "request", "pages", "stream"] {
+        for kind in ["json", "request", "pages", "stream", "typed_stream"] {
             for i in 0..30 {
                 let start = std.perf.now_ns()
                 let total = work(kind, pages, frame)?

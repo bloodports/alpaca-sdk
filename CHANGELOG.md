@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+* Add direct MessagePack dispatch for US stock trades via `decode_stock_frame` and `Session.receive_stocks`. Measure typed and generic dispatch separately on the same fixtures.
 * Speed up stock, crypto and option bar decoding while preserving original number text and the standard JSON fallback.
 * Build stream payloads directly from a bounded MessagePack reader and move events through dispatch without deep copies.
 * Move CI to Blacksmith and add manual four-SDK benchmarks with downloadable samples, process ranges and overall throughput.

@@ -1,0 +1,97 @@
+namespace alpaca
+
+test "public quote, snapshot, news and chain lookups use the data client" {
+    provide { http.Client.Stub(.empty()), alpaca.auth.Keys("mock", "only"), alpaca.transport.Offline } {
+        let client = Client.data()
+        http.ClientStubCtrl.on_get("/v2/stocks/SYN/quotes/latest", 200, r#"{"quote":{"bp":15.0001}}"#)
+        http.ClientStubCtrl.on_get("/v2/stocks/SYN/bars/latest", 200, r#"{"bar":{"c":15.0050}}"#)
+        http.ClientStubCtrl.on_get("/v2/stocks/SYN/snapshot", 200, r#"{"latestTrade":{"i":9007199254740993}}"#)
+        http.ClientStubCtrl.on_get("/v1beta3/crypto/us/snapshots", 200, r#"{"snapshots":{"BTC/USD":{}}}"#)
+        http.ClientStubCtrl.on_get("/v1beta1/options/snapshots/SYN", 200, r#"{"snapshots":{},"next_page_token":"more"}"#)
+        http.ClientStubCtrl.on_get("/v1beta1/news", 200, r#"{"news":[{"headline":"Example"}]}"#)
+        assert client.latest_quote("SYN")?.bp is .Some(bp) && bp.text == "15.0001"
+        assert client.latest_bar("SYN")?.c is .Some(c) && c.text == "15.0050"
+        assert client.snapshot("SYN")?.latest_trade is .Some(t) && t.i == .Some(9007199254740993)
+        assert client.crypto_snapshots("us", ["BTC/USD"])?.snapshots is .Some(snaps) && snaps.contains("BTC/USD")
+        assert client.option_chain("SYN")?.next_page_token == .Some("more")
+        assert client.news(["SYN", "XYZ"])?.news is .Some(items) && items[0].headline == .Some("Example")
+        let requests = http.ClientStubCtrl.requests()
+        assert requests[3].url.ends_with("symbols=BTC%2FUSD")
+        assert requests[5].url.ends_with("symbols=SYN%2CXYZ")
+        assert (try Client.paper().latest_quote("SYN")) is .Err(.WrongEnvironment)
+        assert http.ClientStubCtrl.request_count() == 6
+    }
+}
+
+test "public trading lookups preserve unknown statuses and exact portfolio amounts" {
+    provide { http.Client.Stub(.empty()), alpaca.auth.Keys("mock", "only"), alpaca.transport.Offline } {
+        let c = Client.paper()
+        http.ClientStubCtrl.on_get("/v2/assets/SYN", 200, r#"{"class":"future_equity"}"#)
+        http.ClientStubCtrl.on_get("/v2/positions/SYN", 200, r#"{"qty":"1.000000001"}"#)
+        http.ClientStubCtrl.on_get("/v2/options/contracts/SYN", 200, r#"{"id":"local"}"#)
+        http.ClientStubCtrl.on_get("/v3/clock", 200, r#"{"clocks":[{"phase":"future_phase"}]}"#)
+        http.ClientStubCtrl.on_get("/v3/calendar/XNYS", 200, r#"{"calendar":[]}"#)
+        http.ClientStubCtrl.on_get("/v2/watchlists", 200, r#"[{"name":"example"}]"#)
+        http.ClientStubCtrl.on_get("/v2/account/portfolio/history", 200, r#"{"equity":[9007199254740993.5001]}"#)
+        http.ClientStubCtrl.on_get("/v2/orders", 200, r#"[{"status":"new_state"}]"#)
+        http.ClientStubCtrl.on_get("/v2/orders/id", 200, r#"{"client_order_id":"local"}"#)
+        assert c.asset("SYN")?.class == .Some("future_equity")
+        assert c.position("SYN")?.qty == .Some("1.000000001")
+        assert c.option_contract("SYN")?.id == .Some("local")
+        assert c.clock()?.clocks is .Some(clocks) && clocks[0].phase == .Some("future_phase")
+        assert c.calendar("XNYS", "2026-01-01", "2026-01-02")?.calendar is .Some(days) && days.is_empty()
+        assert c.watchlists()?[0].name == .Some("example")
+        assert c.portfolio_history("1M", "1D")?.equity is .Some(values) && values[0].text == "9007199254740993.5001"
+        assert c.open_orders()?[0].status == .Some("new_state")
+        assert c.order("id")?.client_order_id == .Some("local")
+    }
+}
+
+test "Broker account views consistently scope account paths and filters" {
+    assert (try Client.paper().for_account("managed")) is .Err(.WrongEnvironment)
+    assert (try Client.broker_live().for_account("..")) is .Err(.Invalid)
+    let account = Client.broker_sandbox().for_account("managed")?
+    assert account.activities(3)?.current()?.target() == "/v1/accounts/activities?account_id=managed"
+    provide { http.Client.Stub(.empty()), alpaca.auth.Basic("mock", "only"), alpaca.transport.Offline } {
+        http.ClientStubCtrl.on_get("/v1/accounts/managed", 200, r#"{"id":"managed"}"#)
+        http.ClientStubCtrl.on_get("/v1/trading/accounts/managed/account", 200, r#"{"cash":"11.0020"}"#)
+        http.ClientStubCtrl.on_get("/v1/accounts/managed/documents", 200, "[]")
+        http.ClientStubCtrl.on_get("/v1/trading/accounts/managed/positions", 200, "[]")
+        http.ClientStubCtrl.on_get("/v1/trading/accounts/managed/orders", 200, "[]")
+        http.ClientStubCtrl.on_get("/v1/trading/accounts/managed/orders/oid", 200, r#"{"id":"oid"}"#)
+        http.ClientStubCtrl.on_get("/v1/trading/accounts/managed/orders:by_client_order_id", 200, r#"{"id":"oid"}"#)
+        assert account.profile()?.id == .Some("managed")
+        assert account.balances()?.cash == .Some("11.0020")
+        assert account.documents()?.is_empty() && account.positions()?.is_empty()
+        assert account.open_orders()?.is_empty()
+        assert account.order("oid")?.id == .Some("oid")
+        assert account.order_by_client_id("my+id")?.id == .Some("oid")
+        let sent = http.ClientStubCtrl.requests()
+        assert sent[6].url.ends_with("client_order_id=my%2Bid")
+        for req in sent {
+            assert req.url.starts_with("https://broker-api.sandbox.alpaca.markets/v1/")
+            assert req.headers.get("APCA-API-KEY-ID") is .None
+        }
+    }
+}
+
+test "public order helpers stop at one ambiguous attempt per stubbed mutation" {
+    provide { http.Client.Stub(.empty()), alpaca.auth.Basic("mock", "only"), alpaca.transport.Offline } {
+        let trade = alpaca.trading.Order {
+            symbol: "SYN", side: .Buy, amount: .Quantity("1"), kind: .Market, client_order_id: .Some("stable"),
+        }
+        let c = Client.paper()
+        let account = Client.broker_sandbox().for_account("managed")?
+        http.ClientStubCtrl.set_default_reply(.Some(.Err(.Timeout(.Total))))
+        assert (try c.submit_order(trade)) is .Err(.Timeout)
+        assert (try c.replace_order("oid", alpaca.models.trading.PatchOrderRequest { qty: .Some("2") })) is .Err(.Timeout)
+        assert (try c.cancel_order("oid")) is .Err(.Timeout)
+        assert (try account.submit_order(trade)) is .Err(.Timeout)
+        assert (try account.cancel_order("oid")) is .Err(.Timeout)
+        let calls = http.ClientStubCtrl.requests()
+        assert calls.len() == 5
+        assert calls[0].body is .Json(order) && order.contains(r#""client_order_id":"stable""#)
+        assert calls[3].url.ends_with("/v1/trading/accounts/managed/orders")
+        assert calls[4].method is .Delete
+    }
+}

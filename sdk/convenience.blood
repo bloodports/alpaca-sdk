@@ -37,3 +37,105 @@ pub fn Client.broker_account(c: Client, account_id: str) -> alpaca.models.broker
     needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
     alpaca.broker.wire.GetAccount { account_id: account_id.clone() }.execute(c)?
 }
+
+pub fn Client.live() -> Client { Client { environment: .Live } }
+pub fn Client.data_sandbox() -> Client { Client { environment: .DataSandbox } }
+pub fn Client.broker_live() -> Client { Client { environment: .BrokerLive } }
+
+pub fn Client.asset(c: Client, symbol: str) -> alpaca.models.trading.Assets
+    needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
+    alpaca.trading.wire.GetV2AssetsSymbolOrAssetId { symbol_or_asset_id: symbol.clone() }.execute(c)?
+}
+
+pub fn Client.position(c: Client, symbol: str) -> alpaca.models.trading.Position
+    needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
+    alpaca.trading.wire.GetOpenPosition { symbol_or_asset_id: symbol.clone() }.execute(c)?
+}
+
+pub fn Client.option_contract(c: Client, symbol: str) -> alpaca.models.trading.OptionContract
+    needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
+    alpaca.trading.wire.GetOptionContractSymbolOrId { symbol_or_id: symbol.clone() }.execute(c)?
+}
+
+pub fn Client.clock(c: Client) -> alpaca.models.trading.ClockResp
+    needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
+    alpaca.trading.wire.Clock {}.execute(c)?
+}
+
+pub fn Client.calendar(c: Client, market: str, start: str, end: str) -> alpaca.models.trading.PublicCalendarResp
+    needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
+    alpaca.trading.wire.Calendar { market: market.clone(), start: .Some(start.clone()), end: .Some(end.clone()) }.execute(c)?
+}
+
+pub fn Client.watchlists(c: Client) -> Vec<alpaca.models.trading.WatchlistWithoutAsset>
+    needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
+    alpaca.trading.wire.GetWatchlists {}.execute(c)?
+}
+
+pub fn Client.portfolio_history(c: Client, period: str, interval: str) -> alpaca.models.trading.PortfolioHistory
+    needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
+    alpaca.trading.wire.GetAccountPortfolioHistory {
+        period: .Some(period.clone()), timeframe: .Some(interval.clone()),
+    }.execute(c)?
+}
+
+pub fn Client.order(c: Client, id: str) -> alpaca.models.trading.Order
+    needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
+    alpaca.trading.wire.GetOrderByOrderId { order_id: id.clone() }.execute(c)?
+}
+
+pub fn Client.open_orders(c: Client) -> Vec<alpaca.models.trading.Order>
+    needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
+    alpaca.trading.wire.GetAllOrders { status: .Some("open") }.execute(c)?
+}
+
+/// Sends one validated order. A timeout is ambiguous. Reconcile by client_order_id.
+pub fn Client.submit_order(c: Client, order: alpaca.trading.Order) -> alpaca.models.trading.Order
+    needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
+    alpaca.trading.wire.PostOrder.decode(c.send(order.request()?)?)?
+}
+
+pub fn Client.replace_order(c: Client, id: str, changes: alpaca.models.trading.PatchOrderRequest) -> alpaca.models.trading.Order
+    needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
+    alpaca.trading.wire.PatchOrderByOrderId.decode(c.send(alpaca.trading.replace(id, changes)?)?)?
+}
+
+pub fn Client.cancel_order(c: Client, id: str) -> alpaca.core.Response
+    needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
+    c.send(alpaca.trading.cancel(id)?)?
+}
+
+pub fn Client.latest_bar(c: Client, symbol: str) -> alpaca.models.market_data.StockBar
+    needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
+    let result = alpaca.market_data.wire.StockLatestBarSingle { symbol: symbol.clone() }.execute(c)?
+    let .Some(bar) = result.bar else { fail .Malformed }
+    bar
+}
+
+pub fn Client.latest_quote(c: Client, symbol: str) -> alpaca.models.market_data.StockQuote
+    needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
+    let result = alpaca.market_data.wire.StockLatestQuoteSingle { symbol: symbol.clone() }.execute(c)?
+    let .Some(quote) = result.quote else { fail .Malformed }
+    quote
+}
+
+pub fn Client.snapshot(c: Client, symbol: str) -> alpaca.models.market_data.StockSnapshotsRespSingle
+    needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
+    alpaca.market_data.wire.StockSnapshotSingle { symbol: symbol.clone() }.execute(c)?
+}
+
+pub fn Client.crypto_snapshots(c: Client, location: str, symbols: Vec<str>) -> alpaca.models.market_data.CryptoSnapshotsResp
+    needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
+    alpaca.market_data.wire.CryptoSnapshots { loc: location.clone(), symbols: alpaca.market_data.symbols(symbols)? }.execute(c)?
+}
+
+pub fn Client.option_chain(c: Client, underlying: str) -> alpaca.models.market_data.OptionSnapshotsResp
+    needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
+    alpaca.market_data.wire.OptionChain { underlying_symbol: underlying.clone() }.execute(c)?
+}
+
+pub fn Client.news(c: Client, symbols: Vec<str>) -> alpaca.models.market_data.NewsResp
+    needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
+    let filter: Option<str> = if symbols.is_empty() { .None } else { .Some(alpaca.market_data.symbols(symbols)?) }
+    alpaca.market_data.wire.News { symbols: filter }.execute(c)?
+}

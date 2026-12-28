@@ -1,0 +1,64 @@
+namespace alpaca
+
+/// A Broker environment and account, without a stored credential or shared session.
+pub struct ManagedAccount {
+    priv client: Client,
+    priv id: str,
+}
+
+pub fn Client.for_account(c: Client, id: str) -> ManagedAccount fails { alpaca.core.Error } {
+    let _ = c.environment.base(.Broker, .Json)?
+    let _ = alpaca.core.segment(id)?
+    ManagedAccount { client: c, id: id.clone() }
+}
+
+pub fn ManagedAccount.profile(a: ManagedAccount) -> alpaca.models.broker.AccountExtended
+    needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
+    a.client.broker_account(a.id)?
+}
+
+pub fn ManagedAccount.balances(a: ManagedAccount) -> alpaca.models.broker.TradeAccount
+    needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
+    alpaca.broker.wire.GetTradingAccount { account_id: a.id.clone() }.execute(a.client)?
+}
+
+pub fn ManagedAccount.documents(a: ManagedAccount) -> Vec<alpaca.models.broker.AccountDocument>
+    needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
+    alpaca.broker.wire.GetDocsForAccount { account_id: a.id.clone() }.execute(a.client)?
+}
+
+pub fn ManagedAccount.positions(a: ManagedAccount) -> Vec<alpaca.models.broker.Position>
+    needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
+    alpaca.broker.wire.GetPositionsForAccount { account_id: a.id.clone() }.execute(a.client)?
+}
+
+pub fn ManagedAccount.activities(a: ManagedAccount, maximum: u64) -> Pages fails { alpaca.core.Error } {
+    alpaca.broker.wire.GetAccountActivities { account_id: .Some(a.id.clone()) }.pages(maximum)?
+}
+
+pub fn ManagedAccount.order(a: ManagedAccount, id: str) -> alpaca.models.broker.Order
+    needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
+    alpaca.broker.wire.GetOrderForAccount { account_id: a.id.clone(), order_id: id.clone() }.execute(a.client)?
+}
+
+pub fn ManagedAccount.order_by_client_id(a: ManagedAccount, id: str) -> alpaca.models.broker.Order
+    needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
+    alpaca.broker.wire.GetOrderByClientOrderIdForAccount {
+        account_id: a.id.clone(), client_order_id: id.clone(),
+    }.execute(a.client)?
+}
+
+pub fn ManagedAccount.open_orders(a: ManagedAccount) -> Vec<alpaca.models.broker.Order>
+    needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
+    alpaca.broker.wire.GetAllOrdersForAccount { account_id: a.id.clone(), status: .Some("open") }.execute(a.client)?
+}
+
+pub fn ManagedAccount.submit_order(a: ManagedAccount, order: alpaca.trading.Order) -> alpaca.models.broker.Order
+    needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
+    alpaca.broker.wire.CreateOrderForAccount.decode(a.client.send(alpaca.broker.order(a.id, order)?)?)?
+}
+
+pub fn ManagedAccount.cancel_order(a: ManagedAccount, id: str) -> alpaca.core.Response
+    needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
+    alpaca.broker.wire.DeleteOrderForAccount { account_id: a.id.clone(), order_id: id.clone() }.execute(a.client)?
+}

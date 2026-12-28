@@ -38,7 +38,7 @@ pub struct Events {
     priv operation: alpaca.core.Request,
     priv end: Bound,
     priv parser: http.SseParser = http.SseParser.new(),
-    priv recent: Vec<str> = [],
+    priv recent: Recent = Recent {},
     priv checkpoint: Option<alpaca.core.Pair> = .None,
     priv stopped: bool = false,
     priv sink_failed: bool = false,
@@ -117,19 +117,14 @@ priv fn Events.dispatch(mut s: Events, raw: http.SseEvent) -> bool needs { Sink 
             identity = .Some("ref_id/$id")
         }
     }
-    if identity is .Some(id) && s.recent.contains(id) { return true }
+    if identity is .Some(id) && seen_before(s.recent, id) { return true }
     let keep = Sink.accept(Event { kind: raw.event.clone(), symbol: .None, payload, cursor: cursor.clone() }) catch {
         e => {
             s.sink_failed = true
             fail e
         },
     }
-    if identity is .Some(id) {
-        if s.recent.len() == 256 {
-            let _ = s.recent.remove(0) catch { _ => fail .Invalid }
-        }
-        s.recent.push(id.clone())
-    }
+    if identity is .Some(id) { remember(mut s.recent, id, 256) }
     if cursor is .Some(key) { s.checkpoint = .Some(key.clone()) }
     if !keep { s.stopped = true }
     keep

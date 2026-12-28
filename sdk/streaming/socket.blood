@@ -40,14 +40,14 @@ priv fn deliver(mut s: Session, batch: Batch) -> bool needs { Sink } fails { alp
     for item in batch.events {
         if Sink.stopped() { fail .Cancelled }
         let key = identity(item)
-        if key is .Some(id) && s.recent.contains(id) { continue }
+        if key is .Some(id) && seen_before(s.recent, id) { continue }
         let keep = Sink.accept(item) catch {
             e => {
                 s.sink_failed = true
                 fail e
             },
         }
-        if key is .Some(id) { remember(mut s, id) }
+        if key is .Some(id) { remember(mut s.recent, id, s.capacity) }
         if !keep { return false }
     }
     true

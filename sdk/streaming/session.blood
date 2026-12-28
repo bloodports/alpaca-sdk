@@ -115,7 +115,7 @@ pub struct Session {
     priv topics: Vec<Topic> = [],
     priv listening: bool = true,
     priv capacity: u64,
-    priv recent: Vec<str> = [],
+    priv recent: Recent = Recent {},
     priv sink_failed: bool = false,
 }
 
@@ -131,7 +131,7 @@ pub fn Session.url(s: Session, env: alpaca.Environment) -> str fails { alpaca.co
 pub fn Session.cancel(mut s: Session) {
     s.phase = .Cancelled
     s.topics.clear()
-    s.recent.clear()
+    s.recent = Recent {}
 }
 
 pub fn Session.disconnected(mut s: Session) {
@@ -250,21 +250,14 @@ priv fn identity(item: Event) -> Option<str> {
     .Some(key)
 }
 
-priv fn remember(mut s: Session, key: str) {
-    if s.recent.len() >= s.capacity {
-        let .Ok(_) = try s.recent.remove(0) else { return }
-    }
-    s.recent.push(key.clone())
-}
-
 /// Pull-style consumption accepts all events returned to the caller.
 pub fn Session.receive(mut s: Session, bytes: [u8]) -> Batch fails { alpaca.core.Error } {
     let batch = inspect_frame(mut s, bytes)?
     let out = Batch { reply: batch.reply }
     for item in batch.events {
         if identity(item) is .Some(key) {
-            if s.recent.contains(key) { continue }
-            remember(mut s, key)
+            if seen_before(s.recent, key) { continue }
+            remember(mut s.recent, key, s.capacity)
         }
         out.events.push(item.clone())
     }

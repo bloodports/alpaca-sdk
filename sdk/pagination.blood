@@ -7,13 +7,13 @@ pub struct Pages {
     priv offset: u64 = 0,
     priv size: Option<u64> = .None,
     priv ascending: bool = false,
-    priv seen: Vec<str> = [],
+    priv seen: std.BTreeSet<str> = std.BTreeSet.new<str>(),
     priv done: bool = false,
 }
 
 pub fn Pages.new(move op: alpaca.core.Request, maximum: u64) -> Pages fails { alpaca.core.Error } {
     if !(op.method is .Get) || op.format != .Json || maximum == 0 { fail .Invalid }
-    let seen: Vec<str> = []
+    let seen: std.BTreeSet<str> = std.BTreeSet.new<str>()
     if op.pagination == .None { fail .Invalid }
     let offset: u64 = 0
     let size: Option<u64> = .None
@@ -30,7 +30,7 @@ pub fn Pages.new(move op: alpaca.core.Request, maximum: u64) -> Pages fails { al
             if pair.name == "before_order_id" || pair.name == "after_order_id" {
                 if pair.value.is_empty() { fail .Invalid }
                 if pair.name == "before_order_id" { before = true } else { after = true }
-                seen.push(pair.value.clone())
+                let _ = seen.insert(pair.value.clone())
             }
         }
         if pair.name == "offset" || pair.name == "page" ||
@@ -42,7 +42,7 @@ pub fn Pages.new(move op: alpaca.core.Request, maximum: u64) -> Pages fails { al
             if n == 0 { fail .Invalid }
             size = .Some(n)
         }
-        if pair.name == "page_token" { seen.push(pair.value.clone()) }
+        if pair.name == "page_token" { let _ = seen.insert(pair.value.clone()) }
     }
     if (ascending && before) || (!ascending && after) { fail .Invalid }
     Pages { op, remaining: maximum, offset, size, seen, ascending }
@@ -85,7 +85,7 @@ pub fn Pages.advance(mut p: Pages, token: Option<str>) fails { alpaca.core.Error
             fail .PageLimit
         }
         p.offset = n
-    } else { p.seen.push(next.clone()) }
+    } else { let _ = p.seen.insert(next.clone()) }
     for pair in mut p.op.query {
         if pair.name == name {
             pair.value = next.clone()

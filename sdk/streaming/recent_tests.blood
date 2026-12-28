@@ -1,0 +1,34 @@
+namespace alpaca.streaming
+
+test "replay window evicts by arrival and duplicate frames do not refresh a slot" {
+    let session = Session.new(.Sip, .Json, 2)?
+    provide { Credentials("mock", "only") } {
+        let _ = session.begin()?
+        let _ = session.receive(auth_ok())?
+        let first = std.bytes.of_str(r#"[{"T":"t","S":"SYN","i":1,"t":"stamp"}]"#)
+        let second = std.bytes.of_str(r#"[{"T":"t","S":"SYN","i":2,"t":"stamp"}]"#)
+        let third = std.bytes.of_str(r#"[{"T":"t","S":"SYN","i":3,"t":"stamp"}]"#)
+        assert session.receive(first)?.events.len() == 1
+        assert session.receive(second)?.events.len() == 1
+        assert session.receive(first)?.events.is_empty()
+        assert session.receive(third)?.events.len() == 1
+        assert session.receive(second)?.events.is_empty()
+        assert session.receive(first)?.events.len() == 1
+        assert session.receive(third)?.events.is_empty()
+    }
+}
+
+test "replay index and ring stay bounded over repeated wraparound" {
+    let window = Recent {}
+    for i in 0..2048u64 {
+        let id = "long-synthetic-event-name-$i"
+        remember(mut window, id, 257)
+        remember(mut window, id, 257)
+        assert seen_before(window, id)
+        if i >= 257 {
+            assert !seen_before(window, "long-synthetic-event-name-${i-257}")
+            assert seen_before(window, "long-synthetic-event-name-${i-256}")
+            assert window.order.len() == 257 && window.index.len() == 257
+        }
+    }
+}

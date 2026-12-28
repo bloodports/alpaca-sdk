@@ -1,0 +1,23 @@
+namespace alpaca.streaming
+
+/// FIFO by accepted identity. A balanced tree bounds lookup cost even for
+/// external keys. The circular slots avoid shifting the window on each event.
+priv struct Recent {
+    index: std.BTreeSet<str> = std.BTreeSet.new<str>(),
+    order: Vec<str> = [],
+    next: u64 = 0,
+}
+
+priv fn seen_before(r: Recent, id: str) -> bool { r.index.contains(id) }
+
+/// Both callers pass a fixed, positive capacity for the lifetime of a stream.
+priv fn remember(mut r: Recent, id: str, capacity: u64) {
+    if !r.index.insert(id.clone()) { return }
+    if r.order.len() < capacity {
+        r.order.push(id.clone())
+        return
+    }
+    let _ = r.index.remove(r.order[r.next])
+    r.order[r.next] = id.clone()
+    r.next = (r.next + 1) % capacity
+}

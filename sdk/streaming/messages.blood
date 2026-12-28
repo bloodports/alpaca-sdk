@@ -1,0 +1,68 @@
+namespace alpaca.streaming
+
+/// Trade updates are distinct from market trades. Keep future event names intact.
+@derive(std.Json)
+pub struct TradeUpdate {
+    pub event: str,
+    pub event_id: Option<str>,
+    pub execution_id: Option<str>,
+    pub timestamp: Option<str>,
+    pub order: Option<alpaca.models.trading.Order>,
+    pub position_qty: Option<str>,
+    pub position_qtys: Option<Map<str, str>>,
+    pub price: Option<str>,
+    pub qty: Option<str>,
+    pub reason: Option<str>,
+    pub legs: Option<Vec<std.json.Value>>,
+}
+
+/// The source event still contains the complete payload including unknown fields.
+pub enum Message {
+    StockTrade(alpaca.models.market_data.StockTrade),
+    StockQuote(alpaca.models.market_data.StockQuote),
+    StockBar(alpaca.models.market_data.StockBar),
+    InternationalTrade(alpaca.models.market_data.StockV3Trade),
+    InternationalQuote(alpaca.models.market_data.StockV3Quote),
+    InternationalBar(alpaca.models.market_data.StockV3Bar),
+    CryptoTrade(alpaca.models.market_data.CryptoTrade),
+    CryptoQuote(alpaca.models.market_data.CryptoQuote),
+    CryptoBar(alpaca.models.market_data.CryptoBar),
+    Orderbook(alpaca.models.market_data.CryptoOrderbook),
+    OptionTrade(alpaca.models.market_data.OptionTrade),
+    OptionQuote(alpaca.models.market_data.OptionQuote),
+    IndexValue(alpaca.models.market_data.IndexValue),
+    IndexBar(alpaca.models.market_data.IndexBar),
+    ContractTrade(alpaca.models.market_data.EventContractTrade),
+    ContractQuote(alpaca.models.market_data.EventContractQuote),
+    Article(alpaca.models.market_data.News),
+    Update(TradeUpdate),
+    Other(std.json.Value),
+}
+
+pub fn Event.message(e: Event, feed: Feed) -> Message fails { alpaca.core.Error } {
+    let crypto = feed == .CryptoUs || feed == .KrakenUs || feed == .KrakenEu
+    let international = feed == .EuroCtp || feed == .Xetr || feed == .Xhkg || feed == .Xlon || feed == .Xsau
+    match e.kind {
+        "trade_updates" => .Update(e.decode<TradeUpdate>()?),
+        "n" => .Article(e.decode<alpaca.models.market_data.News>()?),
+        "v" => .IndexValue(e.decode<alpaca.models.market_data.IndexValue>()?),
+        "o" => .Orderbook(e.decode<alpaca.models.market_data.CryptoOrderbook>()?),
+        "t" if crypto => .CryptoTrade(e.decode<alpaca.models.market_data.CryptoTrade>()?),
+        "q" if crypto => .CryptoQuote(e.decode<alpaca.models.market_data.CryptoQuote>()?),
+        "t" if international => .InternationalTrade(e.decode<alpaca.models.market_data.StockV3Trade>()?),
+        "q" if international => .InternationalQuote(e.decode<alpaca.models.market_data.StockV3Quote>()?),
+        "t" if feed.options() => .OptionTrade(e.decode<alpaca.models.market_data.OptionTrade>()?),
+        "q" if feed.options() => .OptionQuote(e.decode<alpaca.models.market_data.OptionQuote>()?),
+        "t" if feed == .Kalshi => .ContractTrade(e.decode<alpaca.models.market_data.EventContractTrade>()?),
+        "q" if feed == .Kalshi => .ContractQuote(e.decode<alpaca.models.market_data.EventContractQuote>()?),
+        "t" => .StockTrade(e.decode<alpaca.models.market_data.StockTrade>()?),
+        "q" => .StockQuote(e.decode<alpaca.models.market_data.StockQuote>()?),
+        "b" | "d" | "u" => {
+            if crypto { return .CryptoBar(e.decode<alpaca.models.market_data.CryptoBar>()?) }
+            if international { return .InternationalBar(e.decode<alpaca.models.market_data.StockV3Bar>()?) }
+            if feed == .Indices { return .IndexBar(e.decode<alpaca.models.market_data.IndexBar>()?) }
+            .StockBar(e.decode<alpaca.models.market_data.StockBar>()?)
+        },
+        _ => .Other(e.payload.clone()),
+    }
+}

@@ -186,3 +186,17 @@ test "v3 equity, index and event contract routes and channel restrictions" {
         assert std.text.from_utf8(reply)? == r#"{"action":"subscribe","values":["SPX"]}"#
     }
 }
+
+test "feed-aware dispatch retains decimal strings, unsigned IDs and unknown events" {
+    let bytes = std.bytes.of_str(r#"[{"T":"t","i":"000123","p":"9007199254740993.0001","S":"SYN:XETR"},{"T":"t","i":123,"p":10.2500},{"T":"new","x":1},{"T":"n","headline":"Example"},{"T":"o","a":[]},{"T":"v","v":12.3456}]"#)
+    let events = decode_frame(.Json, bytes, false, 6)?
+    assert events[0].message(.Xetr)? is .InternationalTrade(t) && t.i == .Some("000123") && t.p == .Some("9007199254740993.0001")
+    assert events[1].message(.Sip)? is .StockTrade(t) && t.i == .Some(123)
+    assert events[2].message(.Iex)? is .Other(raw) && raw.get("x")?.as_u64() == .Some(1)
+    assert events[3].message(.News)? is .Article(article) && article.headline == .Some("Example")
+    assert events[4].message(.CryptoUs)? is .Orderbook(_)
+    assert events[5].message(.Indices)? is .IndexValue(_)
+    let update = std.bytes.of_str(r#"{"stream":"trade_updates","data":{"event":"fill","price":"1.0100","qty":"1","order":{"client_order_id":"local"}}}"#)
+    let frame = decode_frame(.Json, update, true, 1)?
+    assert frame[0].message(.TradeUpdates)? is .Update(u) && u.price == .Some("1.0100")
+}

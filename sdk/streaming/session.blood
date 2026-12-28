@@ -35,7 +35,7 @@ pub fn Feed.url(feed: Feed, env: alpaca.Environment) -> str fails { alpaca.core.
     "$base/$route"
 }
 
-priv fn Feed.options(f: Feed) -> bool { f == .Opra || f == .Indicative }
+pub fn Feed.options(f: Feed) -> bool { f == .Opra || f == .Indicative }
 
 @derive(Copy, Eq)
 pub enum Channel { Trades, Quotes, Bars, DailyBars, UpdatedBars, Orderbooks, News, Statuses, Lulds, Imbalances, Values }

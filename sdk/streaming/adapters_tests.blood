@@ -18,3 +18,39 @@ test "native adapters honor cancellation before opening sockets" {
         assert (try events.run(alpaca.Client.broker_sandbox())) is .Err(.Cancelled)
     }
 }
+
+priv service LookupCount { fn calls() -> u64 }
+
+/// An intentionally terminal name lookup. No DNS query or socket is possible.
+priv layer RefuseStreamAddress(expected: str): http.HostLookup, LookupCount {
+    let attempts: std.sync.Atomic<u64> = std.sync.Atomic.new<u64>(0)
+    fn calls() -> u64 { attempts.load(std.sync.Ordering.Acquire) }
+    fn resolve(host: str) -> Vec<str> fails { http.FetchError } {
+        let _ = attempts.fetch_add(1, std.sync.Ordering.AcqRel)
+        assert host == expected
+        fail http.FetchError.NoAddress { host: host.clone() }
+    }
+}
+
+test "native websocket and SSE attempts are isolated behind the supplied resolver" {
+    provide {
+        std.sys.Host, RefuseStreamAddress("stream.data.alpaca.markets"), std.tasks.PoolTasks,
+        Credentials("mock", "only"), StopAtEnd, alpaca.transport.System, NativeSocket,
+    } {
+        let session = Session.new(.Opra, .Json, 8)?
+        let _ = session.change(.Trades, ["SYN"], true)?
+        assert (try session.run(alpaca.Client { environment: .Data, retries: 0 })) is .Err(.Disconnected)
+        assert LookupCount.calls() == 1
+        assert session.phase() == .Offline
+    }
+    provide {
+        std.sys.Host, RefuseStreamAddress("broker-api.sandbox.alpaca.markets"), std.tasks.PoolTasks,
+        http.tls.Live, alpaca.auth.Basic("mock", "only"), StopAtEnd, alpaca.transport.System, NativeEvents,
+    } {
+        let events = alpaca.broker.wire.SubscribeToAccountStatusSse {}.events()?
+        let outcome = try events.run(alpaca.Client { environment: .BrokerSandbox, retries: 0 })
+        assert LookupCount.calls() == 1
+        assert outcome is .Err(.Disconnected)
+        assert events.checkpoint() is .None
+    }
+}

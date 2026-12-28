@@ -73,7 +73,7 @@ priv fn socket_error(err: http.WsConnError) -> alpaca.core.Error {
     match err {
         .Transport(.Timeout {}) => .Timeout,
         .Transport(.Cancelled {}) => .Cancelled,
-        .Transport(.Network { .. }) | .Transport(.Short {}) => .Disconnected,
+        .Transport(.Network { .. }) | .Transport(.NoAddress { .. }) | .Transport(.Short {}) => .Disconnected,
         .Protocol(_) => .Malformed,
         _ => .Transport,
     }

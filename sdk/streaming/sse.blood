@@ -163,8 +163,7 @@ priv fn read_error(e: http.ClientError) -> alpaca.core.Error {
     match e {
         .Request { kind: .Cancelled, .. } => .Cancelled,
         .Request { kind: .Timeout(_), .. } => .Timeout,
-        .Request { kind: .Transport { .. }, .. } | .Request { kind: .BodyRead { .. }, .. } => .Disconnected,
-        _ => .Transport,
+        _ => if e.is_retryable() { .Disconnected } else { .Transport },
     }
 }
 
@@ -213,6 +212,8 @@ pub fn Events.run(mut events: Events, c: alpaca.Client)
     let wait: u64 = 250
     loop {
         let req = c.prepare(events.resume()?)?
+        req.timeout.connect_ms = std.num.min(req.timeout.connect_ms, c.timeout_ms)
+        req.timeout.headers_ms = std.num.min(req.timeout.headers_ms, c.timeout_ms)
         req.timeout.total_ms = 0
         req.timeout.idle_ms = c.timeout_ms
         // Keep a server's reconnection time across connections, discard partial records.

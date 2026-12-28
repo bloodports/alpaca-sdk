@@ -81,7 +81,7 @@ priv fn check_page(op: alpaca.core.Request) fails { alpaca.core.Error } {
     let data = match op.pagination {
         .Token => r#"{"next_page_token":"next+/"}"#,
         .Acats => r#"{"page_token_next":"next+/"}"#,
-        .Activities => r#"[{},{},{},{},{},{},{"id":"next+/"}]"#,
+        .Activities | .Orders => r#"[{},{},{},{},{},{},{"id":"next+/"}]"#,
         .Offset => "[{},{},{},{},{},{},{}]",
         .NumericToken => r#"{"next_page_token":14}"#,
         .PageNumber => r#"{"vasps":[{}],"page":7,"pages":9}"#,
@@ -90,6 +90,7 @@ priv fn check_page(op: alpaca.core.Request) fails { alpaca.core.Error } {
     pages.observe(fixture(data))?
     let url = pages.current()?.target()
     if op.pagination == .Offset { assert url.contains("offset=14") }
+    else if op.pagination == .Orders { assert url.contains("after_order_id=next%2B%2F") }
     else if op.pagination == .NumericToken { assert url.contains("page_token=14") }
     else if op.pagination == .PageNumber { assert url.contains("page=8") }
     else { assert url.contains("page_token=next%2B%2F") }
@@ -186,4 +187,30 @@ test "cash and securities journal variants and inline entries have typed amounts
 priv fn event_sample(text: str) -> alpaca.streaming.Event fails { alpaca.core.Error } {
     let payload = std.json.Value.parse(text) catch { _ => fail .Malformed }
     alpaca.streaming.Event { kind: "message", symbol: .None, payload }
+}
+
+test "order pages advance by ID in the chosen direction even at equal timestamps" {
+    let reply = fixture(r#"[{"id":"new","submitted_at":"2026-03-10T15:30:00Z"},{"id":"older+/","submitted_at":"2026-03-10T15:30:00Z"}]"#)
+    let orders = alpaca.trading.wire.GetAllOrders { status: .Some("all"), limit: .Some(2) }
+    let pages = orders.pages(3)?
+    pages.observe(reply)?
+    assert pages.current()?.target() == "/v2/orders?status=all&limit=2&before_order_id=older%2B%2F"
+    assert (try pages.observe(reply)) is .Err(.PageCycle)
+    orders.direction = .Some("asc")
+    orders.after_order_id = .Some("initial")
+    let forward = orders.pages(2)?
+    forward.observe(reply)?
+    assert forward.current()?.target().ends_with("direction=asc&after_order_id=older%2B%2F")
+    forward.observe(fixture(r#"[{"id":"terminal"}]"#))?
+    assert (try forward.current()) is .Err(.PageLimit)
+    orders.before_order_id = .Some("other")
+    assert (try orders.request()) is .Err(.Invalid)
+    orders.before_order_id = .None
+    orders.until = .Some("2026-03-10")
+    assert (try orders.request()) is .Err(.Invalid)
+    orders.after_order_id = .None
+    assert orders.request()?.target().contains("until=2026-03-10")
+    assert (try orders.pages(3)) is .Err(.Invalid)
+    orders.limit = .Some(501)
+    assert (try orders.request()) is .Err(.Invalid)
 }

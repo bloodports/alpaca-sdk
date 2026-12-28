@@ -283,7 +283,9 @@ def generate(op):
         content = {"application/json": {"ref": entity}} if entity else {"image/*": {}}
         op["notes"].append("No OpenAPI content declaration. " + note)
     paging = "None"
-    if "page" in params and "per_page" in params:
+    if "before_order_id" in params and "after_order_id" in params:
+        paging = "Orders"
+    elif "page" in params and "per_page" in params:
         paging = "PageNumber"
     elif "page_token" in params and parameter(params["page_token"]) == "i64":
         paging = "NumericToken"
@@ -297,6 +299,16 @@ def generate(op):
     args = []
     path = op["path"]
     expected = path
+    if name in ("GetAllOrders", "GetAllOrdersForAccount"):
+        # The upper bound and default are documented in the parameter prose.
+        params["limit"].update(maximum=500)
+        op["notes"].append("Order list limit defaults to 50 with maximum 500, per parameter description.")
+    if paging == "Orders":
+        steps.extend([
+            "    if p.before_order_id is .Some(_) && p.after_order_id is .Some(_) { fail .Invalid }",
+            "    if (p.before_order_id is .Some(_) || p.after_order_id is .Some(_)) &&",
+            "        (p.after is .Some(_) || p.until is .Some(_)) { fail .Invalid }",
+        ])
     query = []
     headers = []
     for key, s in params.items():
@@ -310,8 +322,12 @@ def generate(op):
             example = "event-7"
         if base(expanded(s)) == "number":
             example = "1.25"
+        if paging == "Orders" and key == "direction":
+            example = "asc"
+        include = not (paging == "Orders" and key in ("before_order_id", "after", "until"))
         lit = json.dumps(example)
-        args.append(f"{attr}: " + (lit if required else f".Some({lit})"))
+        if include:
+            args.append(f"{attr}: " + (lit if required else f".Some({lit})"))
         if s["location"] == "path":
             path = path.replace("{" + key + "}", "${alpaca.core.segment(p." + attr + ")?}")
             expected = expected.replace("{" + key + "}", urllib.parse.quote(example, safe=""))
@@ -328,7 +344,7 @@ def generate(op):
             statement = f'for item in {arg} {{ r.param("{key}", item) }}'
         if action == "header":
             headers.append((key, example))
-        else:
+        elif include:
             for item in example if isinstance(example, list) else [example]:
                 query.append((key, str(item).lower() if typ == "bool" else str(item)))
         conditions = []
@@ -436,7 +452,7 @@ def generate(op):
                success=list(k for k in op["responses"] if k.startswith("2") or k == "301"),
                media=list(content),
                status="implemented", notes=op["notes"],
-               automatic_pagination=paging, pagination=[k for k in params if k in ("page_token", "page", "offset", "after", "before", "cursor", "since")],
+               automatic_pagination=paging, pagination=[k for k in params if k in ("page_token", "page", "offset", "after", "before", "cursor", "since", "before_order_id", "after_order_id")],
                limits={k: v for k, v in params.items() if "maximum" in v or "minimum" in v})
     if kind == "Events":
         row.update(event_info)
@@ -453,6 +469,8 @@ def generate(op):
     if overlay:
         row["openapi_media"] = []
         row["response_inferred"] = True
+    if paging == "Orders":
+        row["notes"].append("Use before_order_id descending or after_order_id ascending. ID cursors exclude time filters.")
     if paging == "NumericToken":
         row["notes"].append("next_page_token is an integer offset. Accepts null at the end.")
     if paging == "PageNumber":

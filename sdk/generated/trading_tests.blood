@@ -268,13 +268,14 @@ test "trading deleteAllOrders wire" {
 }
 
 test "trading getAllOrders wire" {
-    let op = alpaca.trading.wire.GetAllOrders { status: .Some("a/b +"), limit: .Some(7), after: .Some("a/b +"), until: .Some("a/b +"), direction: .Some("a/b +"), nested: .Some(true), symbols: .Some("a/b +"), side: .Some("a/b +"), asset_class: .Some(["a", "b"]), before_order_id: .Some("a/b +"), after_order_id: .Some("a/b +") }.request()?
+    let op = alpaca.trading.wire.GetAllOrders { status: .Some("a/b +"), limit: .Some(7), direction: .Some("asc"), nested: .Some(true), symbols: .Some("a/b +"), side: .Some("a/b +"), asset_class: .Some(["a", "b"]), after_order_id: .Some("a/b +") }.request()?
     assert op.method is .Get
     assert op.family == .Trading
-    assert op.target() == "/v2/orders?status=a%2Fb%20%2B&limit=7&after=a%2Fb%20%2B&until=a%2Fb%20%2B&direction=a%2Fb%20%2B&nested=true&symbols=a%2Fb%20%2B&side=a%2Fb%20%2B&asset_class=a&asset_class=b&before_order_id=a%2Fb%20%2B&after_order_id=a%2Fb%20%2B"
+    assert op.target() == "/v2/orders?status=a%2Fb%20%2B&limit=7&direction=asc&nested=true&symbols=a%2Fb%20%2B&side=a%2Fb%20%2B&asset_class=a&asset_class=b&after_order_id=a%2Fb%20%2B"
     assert op.format == .Json
     assert op.body is .None
-    assert op.pagination == .None
+    assert op.pagination == .Orders
+    check_page(op)?
     verify(op, 200)?
     let _ = alpaca.trading.wire.GetAllOrders.decode(fixture(r#"[{"asset_class":"synthetic","asset_id":"synthetic","broker_reason":"synthetic","canceled_at":"synthetic","client_order_id":"synthetic","created_at":"synthetic","event_outcome":"synthetic","expired_at":"synthetic","expires_at":"synthetic","extended_hours":true,"failed_at":"synthetic","filled_at":"synthetic","filled_avg_price":"synthetic","filled_qty":"synthetic","group_id":"synthetic","group_role":"synthetic","hwm":"synthetic","id":"synthetic","legs":[{}],"limit_price":"synthetic","notional":"synthetic","order_class":"synthetic","order_type":"synthetic","origin":"synthetic","position_intent":"synthetic","qty":"synthetic","ratio_qty":"synthetic","replaced_at":"synthetic","replaced_by":"synthetic","replaces":"synthetic","side":"synthetic","status":"synthetic","stop_price":"synthetic","submitted_at":"synthetic","symbol":"synthetic","time_in_force":"synthetic","trail_percent":"synthetic","trail_price":"synthetic","type":"synthetic"}]"#))?
     assert (try alpaca.trading.wire.GetAllOrders.decode(fixture("["))) is .Err(.Malformed)

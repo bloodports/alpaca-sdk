@@ -6,6 +6,7 @@ pub struct Pages {
     priv remaining: u64,
     priv offset: u64 = 0,
     priv size: Option<u64> = .None,
+    priv ascending: bool = false,
     priv seen: Vec<str> = [],
     priv done: bool = false,
 }
@@ -16,7 +17,22 @@ pub fn Pages.new(move op: alpaca.core.Request, maximum: u64) -> Pages fails { al
     if op.pagination == .None { fail .Invalid }
     let offset: u64 = 0
     let size: Option<u64> = .None
+    let ascending = false
+    let before = false
+    let after = false
     for pair in op.query {
+        if op.pagination == .Orders {
+            if pair.name == "after" || pair.name == "until" { fail .Invalid }
+            if pair.name == "direction" {
+                if pair.value != "asc" && pair.value != "desc" { fail .Invalid }
+                ascending = pair.value == "asc"
+            }
+            if pair.name == "before_order_id" || pair.name == "after_order_id" {
+                if pair.value.is_empty() { fail .Invalid }
+                if pair.name == "before_order_id" { before = true } else { after = true }
+                seen.push(pair.value.clone())
+            }
+        }
         if pair.name == "offset" || pair.name == "page" ||
             (pair.name == "page_token" && op.pagination == .NumericToken) {
             offset = std.num.parse_u64(pair.value) catch { _ => fail .Invalid }
@@ -28,7 +44,8 @@ pub fn Pages.new(move op: alpaca.core.Request, maximum: u64) -> Pages fails { al
         }
         if pair.name == "page_token" { seen.push(pair.value.clone()) }
     }
-    Pages { op, remaining: maximum, offset, size, seen }
+    if (ascending && before) || (!ascending && after) { fail .Invalid }
+    Pages { op, remaining: maximum, offset, size, seen, ascending }
 }
 
 pub fn Pages.current(p: Pages) -> alpaca.core.Request fails { alpaca.core.Error } {
@@ -54,6 +71,7 @@ pub fn Pages.advance(mut p: Pages, token: Option<str>) fails { alpaca.core.Error
     let name = match p.op.pagination {
         .Offset => "offset",
         .PageNumber => "page",
+        .Orders => if p.ascending { "after_order_id" } else { "before_order_id" },
         _ => "page_token",
     }
     if p.op.pagination == .Offset || p.op.pagination == .NumericToken || p.op.pagination == .PageNumber {
@@ -104,16 +122,19 @@ priv fn Pages.cursor(p: Pages, reply: alpaca.core.Response) -> Option<str> fails
             } else if page.vasps.len() < (p.size ?? 10) { return .None }
             .Some("$next")
         },
-        .Activities | .Offset => {
+        .Orders | .Activities | .Offset => {
             let values = reply.json()?
             if !values.is_array() { fail .Malformed }
             let n = values.len()
             if n == 0 { return .None }
             if p.size is .Some(size) && n < size { return .None }
-            if p.op.pagination == .Activities {
-                if p.size is .None && n < 100 { return .None }
+            if p.op.pagination == .Activities || p.op.pagination == .Orders {
+                let default_size: u64 = if p.op.pagination == .Orders { 50 } else { 100 }
+                if p.size is .None && n < default_size { return .None }
                 let .Some(last) = values.at_view(n - 1) else { fail .Malformed }
-                return .Some(alpaca.core.text(last, "id")?)
+                let id = alpaca.core.text(last, "id")?
+                if id.is_empty() { fail .Malformed }
+                return .Some(id)
             }
             if p.offset > std.u64.MAX - n { fail .PageLimit }
             .Some("${p.offset + n}")

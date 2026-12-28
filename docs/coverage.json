@@ -3543,12 +3543,21 @@
       "application/json"
     ],
     "status": "implemented",
-    "notes": [],
+    "notes": [
+      "Order list limit defaults to 50 with maximum 500, per parameter description."
+    ],
     "automatic_pagination": "None",
     "pagination": [
       "after"
     ],
-    "limits": {}
+    "limits": {
+      "limit": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "maximum": 500
+      }
+    }
   },
   {
     "api": "broker",
@@ -7215,12 +7224,24 @@
       "application/json"
     ],
     "status": "implemented",
-    "notes": [],
-    "automatic_pagination": "None",
-    "pagination": [
-      "after"
+    "notes": [
+      "Order list limit defaults to 50 with maximum 500, per parameter description.",
+      "Use before_order_id descending or after_order_id ascending. ID cursors exclude time filters."
     ],
-    "limits": {}
+    "automatic_pagination": "Orders",
+    "pagination": [
+      "after",
+      "before_order_id",
+      "after_order_id"
+    ],
+    "limits": {
+      "limit": {
+        "location": "query",
+        "required": false,
+        "type": "integer",
+        "maximum": 500
+      }
+    }
   },
   {
     "api": "trading",

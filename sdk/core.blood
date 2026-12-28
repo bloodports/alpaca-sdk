@@ -4,7 +4,7 @@ namespace alpaca.core
 pub enum Family { Trading, MarketData, Broker }
 
 @derive(Copy, Eq)
-pub enum Pagination { None, Token, NumericToken, Activities, Acats, Offset, PageNumber }
+pub enum Pagination { None, Token, NumericToken, Activities, Acats, Offset, PageNumber, Orders }
 
 @derive(Copy, Eq)
 pub enum Format { Json, OptionalJson, Binary, Mixed, Events, Empty, Redirect }

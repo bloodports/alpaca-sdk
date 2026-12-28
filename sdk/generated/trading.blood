@@ -498,8 +498,12 @@ pub struct GetAllOrders {
     pub after_order_id: Option<str> = .None,
 }
 pub fn GetAllOrders.request(p: GetAllOrders) -> alpaca.core.Request fails { alpaca.core.Error } {
-    let r = alpaca.core.Request { family: .Trading, method: .Get, path: "/v2/orders", format: .Json, pagination: .None }
+    let r = alpaca.core.Request { family: .Trading, method: .Get, path: "/v2/orders", format: .Json, pagination: .Orders }
+    if p.before_order_id is .Some(_) && p.after_order_id is .Some(_) { fail .Invalid }
+    if (p.before_order_id is .Some(_) || p.after_order_id is .Some(_)) &&
+        (p.after is .Some(_) || p.until is .Some(_)) { fail .Invalid }
     if p.status is .Some(x) { r.param("status", x) }
+    if p.limit is .Some(x) { if x > 500 { fail .Invalid } }
     if p.limit is .Some(x) { r.param("limit", "${x}") }
     if p.after is .Some(x) { r.param("after", x) }
     if p.until is .Some(x) { r.param("until", x) }
@@ -512,6 +516,9 @@ pub fn GetAllOrders.request(p: GetAllOrders) -> alpaca.core.Request fails { alpa
     if p.after_order_id is .Some(x) { r.param("after_order_id", x) }
     r.validate()?
     r
+}
+pub fn GetAllOrders.pages(p: GetAllOrders, maximum: u64) -> alpaca.Pages fails { alpaca.core.Error } {
+    alpaca.Pages.new(p.request()?, maximum)?
 }
 pub fn GetAllOrders.decode(response: alpaca.core.Response) -> Vec<alpaca.models.trading.Order> fails { alpaca.core.Error } {
     response.decode<Vec<alpaca.models.trading.Order>>()?

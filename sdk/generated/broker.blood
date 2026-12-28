@@ -2708,6 +2708,7 @@ pub struct GetAllOrdersForAccount {
 pub fn GetAllOrdersForAccount.request(p: GetAllOrdersForAccount) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/trading/accounts/${alpaca.core.segment(p.account_id)?}/orders", format: .Json, pagination: .None }
     if p.status is .Some(x) { r.param("status", x) }
+    if p.limit is .Some(x) { if x > 500 { fail .Invalid } }
     if p.limit is .Some(x) { r.param("limit", "${x}") }
     if p.asset_class is .Some(x) { for item in x { r.param("asset_class", item) } }
     if p.after is .Some(x) { r.param("after", x) }

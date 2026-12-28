@@ -41,7 +41,14 @@ priv fn positive(s: str) -> Option<str> fails { alpaca.core.Error } {
 }
 
 priv fn check_id(id: Option<str>) fails { alpaca.core.Error } {
-    if id is .Some(s) && (s.trim().is_empty() || s.len() > 128) { fail .Invalid }
+    if id is .Some(s) {
+        if s.trim().is_empty() { fail .Invalid }
+        let n: u64 = 0
+        for _ in s.chars() {
+            n += 1
+            if n > 128 { fail .Invalid }
+        }
+    }
 }
 
 /// Builds the shared Trading and Broker order fields without floating-point conversions.

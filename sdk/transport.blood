@@ -22,6 +22,8 @@ pub layer System: Timing needs { std.sys.Clock, std.sys.Random, std.tasks.Tasks 
         data[0]
     }
     fn pause(ms: u64) fails { alpaca.core.Error } {
+        // std.time.Duration stores signed nanoseconds. Reject unrepresentable delays.
+        if ms > 9_223_372_036_854 { fail .Invalid }
         scope {
             if std.tasks.scope_token().is_cancelled() { fail .Cancelled }
             std.tasks.sleep(std.time.millis(ms.to_i64())) catch { _ => fail .Cancelled }

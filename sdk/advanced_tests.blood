@@ -25,3 +25,15 @@ test "asset-aware crypto and option order builders" {
     assert (op.body ?? "").contains("sell_to_close")
     assert (try option("SYN", 0, .Buy, true, .Market, "test")) is .Err(.Invalid)
 }
+
+test "client order IDs use the documented character limit" {
+    let id: str = ""
+    for _ in 0..128 { id.push("é") }
+    let order = Order {
+        symbol: "SYN", side: .Buy, amount: .Quantity("1"), kind: .Market, client_order_id: .Some(id.clone()),
+    }
+    assert order.payload()?.client_order_id == .Some(id.clone())
+    id.push("a")
+    order.client_order_id = .Some(id)
+    assert (try order.payload()) is .Err(.Invalid)
+}

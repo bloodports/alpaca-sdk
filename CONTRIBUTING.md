@@ -1,0 +1,23 @@
+# Contributing
+
+This repository is private and unreleased. Keep work local unless the owner requests publication. Do not copy upstream source, snapshots of real account responses, credentials or proprietary datasets into the tree.
+
+## Local workflow
+
+1. Install Blood 0.0.25, Clang 16 or later and Python 3.10 or later as described in the README. Run `blood pkg fetch` once to populate the package cache from the lockfile.
+2. Make changes under `sdk/` or in the generator. A public type and its companion methods live in the same namespace. Keep host services injectable. Never wire a host network provider into a default example.
+3. Run focused tests such as `blood test sdk/streaming/stream_tests.blood --frozen`. Use `scripts/ci` before review. The project property test fixes its own seed. A global `--seed` filters out ordinary tests on this release.
+4. Include synthetic valid and invalid cases. Check exact strings, omitted versus null fields, unknown versions, mutation safety and cancellation. Include attribution and review the license first if proposing a port.
+5. Keep commits small. Record user-facing changes under Unreleased and update the capability matrix, guide pins and examples when relevant.
+
+## Updating contracts
+
+The OpenAPI documents govern wire details. Compare their behavior to the current documentation and the SDK revisions in [upstream.json](docs/upstream.json). Download references into a scratch directory outside the checkout. Confirm each reviewed version and SHA-256 before updating the pins. Given files named `trading.json`, `broker.json` and `market-data.json`, run the following.
+
+```sh
+python3 scripts/snapshot.py "$SPEC_DIR"
+python3 scripts/generate.py
+scripts/ci
+```
+
+The first command rejects mismatched SHA-256 digests. The second runs offline from the checked-in wire facts and feed profiles. Never edit generated Blood files by hand. Review each diff, especially new hosts, media types, union shapes, required fields, pagination and idempotency assumptions. Change the inventory checks only when the upstream counts really change. Refresh the optional [benchmarks](benchmarks/README.md) separately from CI.

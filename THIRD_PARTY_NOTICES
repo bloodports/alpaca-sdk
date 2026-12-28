@@ -1,0 +1,52 @@
+This independent project is not affiliated with or endorsed by Alpaca.
+
+The Trading, Market Data and Broker service names, wire identifiers and schema
+facts come from Alpaca's published documentation and OpenAPI descriptions at
+https://docs.alpaca.markets/. The extracted spec/ files retain structured wire
+facts for interoperability. They omit documentation prose and payload examples.
+Alpaca names and marks remain the property of their respective owners. The
+original artwork in assets/ is independent.
+
+The following official projects were consulted for behavior, architecture or
+offline comparisons. Each repository's LICENSE was checked at the revision in
+docs/upstream.json. All five use the Apache License, Version 2.0.
+https://www.apache.org/licenses/LICENSE-2.0
+
+  https://github.com/alpacahq/alpaca-py
+  https://github.com/alpacahq/alpaca-trade-api-js
+  https://github.com/alpacahq/alpaca-trade-api-go
+  https://github.com/alpacahq/alpaca-java
+  https://github.com/alpacahq/alpaca-trade-api-csharp
+
+Reference code and fixtures are not vendored. The comparison harness uses
+separate local installations. The tests, artwork and synthetic inputs in this
+checkout were authored for this project. The MIT-licensed project
+https://github.com/tholu/polymarket-blood-sdk was consulted for package,
+service and CI conventions only. Copyright (c) 2026 polymarket-blood-sdk
+contributors. No dependency on it is required.
+
+Blood and its first-party packages are from https://github.com/anomalyco/blood
+at the revision pinned in package.lock. See the Blood release for the compiler's
+own third-party and Unicode notices. The upstream MIT notice follows.
+
+MIT License
+
+Copyright (c) 2026 Anomaly
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

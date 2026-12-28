@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Install a vendored copy in a new, independent workspace. Never overwrite an app.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+: "${1:?usage: scripts/new-consumer /absolute/path/to/new-workspace}"
+dest=$1
+[[ "$dest" = /* && "$dest/" != "$PWD/"* ]] || { echo "Use an absolute path outside this repository" >&2; exit 1; }
+mkdir "$dest"
+cp -R sdk "$dest/sdk"
+cp -R examples "$dest/app"
+cp package.lock LICENSE THIRD_PARTY_NOTICES "$dest/"
+sed 's/members: .*/members: ["sdk", "app"]/' workspace.blood > "$dest/workspace.blood"

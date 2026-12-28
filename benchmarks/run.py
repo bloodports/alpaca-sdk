@@ -104,27 +104,49 @@ def summarize():
     rows = ["# Offline measurements", "", "Each latency is for the entire batch. Throughput uses the median batch time.", "",
             "| SDK | Batch | Items | p50 ms | p95 ms | Items/s |", "|---|---|---:|---:|---:|---:|"]
     resources = ["| SDK | Median startup ms | Median peak RSS MiB |", "|---|---:|---:|"]
-    for name in dict.fromkeys(r["sdk"] for r in data["runs"]):
+    rates = {kind: [] for kind in UNITS}
+    for name in ("Blood", "alpaca-py", "TypeScript", "Go"):
         runs = [r for r in data["runs"] if r["sdk"] == name]
         assert len(runs) == RUNS
         for kind, n in UNITS.items():
             values = sorted(ns for r in runs for ns in r["elapsed_ns"][kind])
             median = statistics.median(values)
             p95 = values[math.ceil(.95 * len(values))-1]
+            rates[kind].append(f"{n*1e9/median:,.0f}")
             rows.append(f"| {name} | {kind} | {n:,} | {median/1e6:.3f} | {p95/1e6:.3f} | {n*1e9/median:,.0f} |")
         startup = statistics.median(r["startup_ns"] for r in runs)
         rss = statistics.median(r["peak_rss_kib"] for r in runs)
         resources.append(f"| {name} | {startup/1e6:.3f} | {rss/1024:.2f} |")
     report = "\n".join(rows + [""] + resources + ["", "See [method and limitations](README.md) and [raw samples](results.json).", ""])
-    (OUT / "RESULTS.md").write_text(report)
+    labels = ["JSON bars/s", "Orders serialized/s", "Paginated bars/s", "MessagePack trades/s"]
+    table = ["| Workload | Blood | alpaca-py | TypeScript | Go |", "|---|---:|---:|---:|---:|"]
+    for label, scores in zip(labels, rates.values(), strict=True):
+        table.append("| " + label + " | " + " | ".join(scores) + " |")
+    readme = ROOT / "README.md"
+    start, end = "<!-- benchmark-table -->", "<!-- /benchmark-table -->"
+    prefix, rest = readme.read_text().split(start)
+    _, suffix = rest.split(end)
+    updated = prefix + start + "\n" + "\n".join(table) + "\n" + end + suffix
+    results = OUT / "RESULTS.md"
+    if args.check:
+        if report != results.read_text() or updated != readme.read_text():
+            raise SystemExit("Benchmark tables are stale. Run python3 benchmarks/run.py --summary-only")
+        for key, value in data["sha256"].items():
+            if key.startswith("benchmarks/") and hashlib.sha256(Path(key).read_bytes()).hexdigest() != value:
+                raise SystemExit(f"Stale fixture {key}")
+        print("Verified benchmark summaries and fixture digests")
+        return
+    results.write_text(report)
+    readme.write_text(updated)
     print(report)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--summary-only", action="store_true")
+    parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    if not args.summary_only:
+    if not args.summary_only and not args.check:
         refs = Path(os.environ["ALPACA_REFS"]).resolve()
         measure()
     summarize()

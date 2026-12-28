@@ -99,6 +99,27 @@ def success(op):
     return next((k for k in op["responses"] if k.startswith("2")), "301")
 
 
+def example_value(schema, depth=0):
+    s = expanded(schema)
+    if "fields" in s:
+        if depth >= 3:
+            return {}
+        # Exercise scalar members and one nested collection, without recursive explosions.
+        out = {}
+        for k, field in s["fields"].items():
+            if k.lower() in ("secret", "access_token", "password", "client_secret"):
+                continue
+            out[k] = example_value(field, depth + 1)
+            if len(out) >= 4:
+                break
+        return out
+    if "additionalProperties" in s:
+        return {"SYN": example_value(s["additionalProperties"], depth + 1)}
+    if base(s) == "array":
+        return [example_value(s.get("items", {}), depth + 1)]
+    return {"boolean": True, "number": 73, "integer": 42, "string": "synthetic"}.get(base(s), {})
+
+
 def generate(op):
     name = title(op["id"])
     method = op["method"].title()
@@ -184,7 +205,13 @@ def generate(op):
     for key, value in headers:
         tests.append(f'    assert op.headers[0].name == "{key}" && op.headers[0].value == "{value}"')
     tests.append("    assert op.body " + ('== .Some("' + ("null" if arg == ".Null" else arg) + '")' if body is not None else "is .None"))
-    tests.extend([f'    verify(op, {status})?', "}"])
+    tests.append(f'    verify(op, {status})?')
+    if kind == "Json":
+        sample = json.dumps(example_value(content["application/json"]), separators=(",", ":"))
+        decoder = f"alpaca.{api}.wire.{name}.decode"
+        tests.append(f'    let _ = {decoder}(fixture(r#"{sample}"#))?')
+        tests.append(f'    assert (try {decoder}(fixture("["))) is .Err(.Malformed)')
+    tests.append("}")
     row = dict(api=api, operation=op["id"], method=op["method"], path=op["path"], format=kind,
                builder=f"alpaca.{api}.wire.{name}", implemented=True, tested="synthetic wire contract",
                status="partial" if kind == "Redirect" else "implemented", notes=op["notes"],

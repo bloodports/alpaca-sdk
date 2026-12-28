@@ -9,6 +9,8 @@ test "broker getFundingWallet wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetFundingWallet.decode(fixture(r#"{"account_id":"synthetic","created_at":"synthetic","status":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.GetFundingWallet.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker createFundingWallet wire" {
@@ -19,6 +21,8 @@ test "broker createFundingWallet wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.CreateFundingWallet.decode(fixture(r#"{"account_id":"synthetic","created_at":"synthetic","status":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.CreateFundingWallet.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker listFundingDetails wire" {
@@ -29,6 +33,8 @@ test "broker listFundingDetails wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.ListFundingDetails.decode(fixture(r#"{}"#))?
+    assert (try alpaca.broker.wire.ListFundingDetails.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker deleteFundingWalletRecipientBank wire" {
@@ -59,6 +65,8 @@ test "broker createFundingWalletRecipientBank wire" {
     assert op.format == .Json
     assert op.body == .Some("{}")
     verify(op, 200)?
+    let _ = alpaca.broker.wire.CreateFundingWalletRecipientBank.decode(fixture(r#"{"account_number":"synthetic","bic_swift":"synthetic","city":"synthetic","company_name":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.CreateFundingWalletRecipientBank.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker getFundingWalletTransfers wire" {
@@ -69,6 +77,8 @@ test "broker getFundingWalletTransfers wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetFundingWalletTransfers.decode(fixture(r#"{"transfers":[{"account_id":"synthetic","created_at":"synthetic","direction":"synthetic","fees":[{}]}]}"#))?
+    assert (try alpaca.broker.wire.GetFundingWalletTransfers.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker getFundingWalletTransferByID wire" {
@@ -79,6 +89,8 @@ test "broker getFundingWalletTransferByID wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetFundingWalletTransferById.decode(fixture(r#"{"account_id":"synthetic","created_at":"synthetic","direction":"synthetic","fees":[{"amount":"synthetic","currency":"synthetic","payment_type":"synthetic","type":"synthetic"}]}"#))?
+    assert (try alpaca.broker.wire.GetFundingWalletTransferById.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker createFundingWalletWithdrawal wire" {
@@ -89,6 +101,8 @@ test "broker createFundingWalletWithdrawal wire" {
     assert op.format == .Json
     assert op.body == .Some("{}")
     verify(op, 200)?
+    let _ = alpaca.broker.wire.CreateFundingWalletWithdrawal.decode(fixture(r#"{"account_id":"synthetic","created_at":"synthetic","direction":"synthetic","fees":[{"amount":"synthetic","currency":"synthetic","payment_type":"synthetic","type":"synthetic"}]}"#))?
+    assert (try alpaca.broker.wire.CreateFundingWalletWithdrawal.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker batchCreateFundingWallets wire" {
@@ -99,6 +113,8 @@ test "broker batchCreateFundingWallets wire" {
     assert op.format == .Json
     assert op.body == .Some("{}")
     verify(op, 200)?
+    let _ = alpaca.broker.wire.BatchCreateFundingWallets.decode(fixture(r#"{"funding_wallets":[{"account_id":"synthetic","created_at":"synthetic","status":"synthetic"}]}"#))?
+    assert (try alpaca.broker.wire.BatchCreateFundingWallets.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker demoDepositFunding wire" {
@@ -109,6 +125,8 @@ test "broker demoDepositFunding wire" {
     assert op.format == .Json
     assert op.body == .Some("{}")
     verify(op, 200)?
+    let _ = alpaca.broker.wire.DemoDepositFunding.decode(fixture(r#"{"amount":"synthetic","currency":"synthetic","receiver_account_number":"synthetic","receiver_routing_code":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.DemoDepositFunding.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker listACATSTransfers wire" {
@@ -119,6 +137,8 @@ test "broker listACATSTransfers wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.ListAcatsTransfers.decode(fixture(r#"{"page_token_next":"synthetic","page_token_previous":"synthetic","pending_transfers":42,"transfers":[{"acats_id":"synthetic","account_id":"synthetic","account_name":"synthetic","account_number":"synthetic"}]}"#))?
+    assert (try alpaca.broker.wire.ListAcatsTransfers.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker listACATSTransfersByAccount wire" {
@@ -129,6 +149,8 @@ test "broker listACATSTransfersByAccount wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.ListAcatsTransfersByAccount.decode(fixture(r#"{"page_token_next":"synthetic","page_token_previous":"synthetic","pending_transfers":42,"transfers":[{"acats_id":"synthetic","account_id":"synthetic","account_name":"synthetic","account_number":"synthetic"}]}"#))?
+    assert (try alpaca.broker.wire.ListAcatsTransfersByAccount.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker requestACATSTransfer wire" {
@@ -139,6 +161,8 @@ test "broker requestACATSTransfer wire" {
     assert op.format == .Json
     assert op.body == .Some("{}")
     verify(op, 202)?
+    let _ = alpaca.broker.wire.RequestAcatsTransfer.decode(fixture(r#"{"acats_id":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.RequestAcatsTransfer.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker getACATSTransfer wire" {
@@ -149,6 +173,8 @@ test "broker getACATSTransfer wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetAcatsTransfer.decode(fixture(r#"{"acats_id":"synthetic","account_id":"synthetic","account_name":"synthetic","account_number":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.GetAcatsTransfer.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker listACATSAssets wire" {
@@ -159,6 +185,8 @@ test "broker listACATSAssets wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.ListAcatsAssets.decode(fixture(r#"[{"amount":"synthetic","asset_class":"synthetic","asset_description":"synthetic","currency_code":"synthetic"}]"#))?
+    assert (try alpaca.broker.wire.ListAcatsAssets.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker listACATSContraBrokers wire" {
@@ -169,6 +197,8 @@ test "broker listACATSContraBrokers wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.ListAcatsContraBrokers.decode(fixture(r#"{"brokers":[{"name":"synthetic","number":"synthetic","type":"synthetic"}]}"#))?
+    assert (try alpaca.broker.wire.ListAcatsContraBrokers.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker get-v1beta1-logos-symbol wire" {
@@ -189,6 +219,8 @@ test "broker getAllAccounts wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetAllAccounts.decode(fixture(r#"[{"account_name":"synthetic","account_number":"synthetic","account_sub_type":"synthetic","account_type":"synthetic"}]"#))?
+    assert (try alpaca.broker.wire.GetAllAccounts.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker createAccount wire" {
@@ -199,6 +231,8 @@ test "broker createAccount wire" {
     assert op.format == .Json
     assert op.body == .Some("{}")
     verify(op, 200)?
+    let _ = alpaca.broker.wire.CreateAccount.decode(fixture(r#"{"account_number":"synthetic","account_type":"synthetic","agreements":[{"agreement":"synthetic","ip_address":"synthetic","revision":"synthetic","signed_at":"synthetic"}],"allow_instant_ach":true}"#))?
+    assert (try alpaca.broker.wire.CreateAccount.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker getAccount wire" {
@@ -209,6 +243,8 @@ test "broker getAccount wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetAccount.decode(fixture(r#"{"account_name":"synthetic","account_number":"synthetic","account_sub_type":"synthetic","account_type":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.GetAccount.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker patchAccount wire" {
@@ -219,6 +255,8 @@ test "broker patchAccount wire" {
     assert op.format == .Json
     assert op.body == .Some("{}")
     verify(op, 200)?
+    let _ = alpaca.broker.wire.PatchAccount.decode(fixture(r#"{"account_name":"synthetic","account_number":"synthetic","account_sub_type":"synthetic","account_type":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.PatchAccount.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker getAccountACHRelationships wire" {
@@ -229,6 +267,8 @@ test "broker getAccountACHRelationships wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetAccountAchRelationships.decode(fixture(r#"[{"account_id":"synthetic","account_owner_name":"synthetic","bank_account_number":"synthetic","bank_account_type":"synthetic"}]"#))?
+    assert (try alpaca.broker.wire.GetAccountAchRelationships.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker createACHRelationshipForAccount wire" {
@@ -239,6 +279,8 @@ test "broker createACHRelationshipForAccount wire" {
     assert op.format == .Json
     assert op.body == .Some("{}")
     verify(op, 200)?
+    let _ = alpaca.broker.wire.CreateAchRelationshipForAccount.decode(fixture(r#"{"account_id":"synthetic","account_owner_name":"synthetic","bank_account_number":"synthetic","bank_account_type":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.CreateAchRelationshipForAccount.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker deleteACHRelationshipFromAccount wire" {
@@ -269,6 +311,8 @@ test "broker get-v1-accounts-account_id-cip wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetV1AccountsAccountIdCip.decode(fixture(r#"{"account_id":"synthetic","created_at":"synthetic","document":{"age_validation":"synthetic","comprised_document":"synthetic","created_at":"synthetic","data_comparison":"synthetic"},"id":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.GetV1AccountsAccountIdCip.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker post-v1-accounts-account_id-cip wire" {
@@ -289,6 +333,8 @@ test "broker getDocsForAccount wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetDocsForAccount.decode(fixture(r#"[{"date":"synthetic","id":"synthetic","name":"synthetic","sub_type":"synthetic"}]"#))?
+    assert (try alpaca.broker.wire.GetDocsForAccount.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker downloadDocFromAccount wire" {
@@ -339,6 +385,8 @@ test "broker get-v1-accounts-account_id-onfido-sdk-tokens wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetV1AccountsAccountIdOnfidoSdkTokens.decode(fixture(r#"{"token":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.GetV1AccountsAccountIdOnfidoSdkTokens.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker requestOptionsForAccount wire" {
@@ -349,6 +397,8 @@ test "broker requestOptionsForAccount wire" {
     assert op.format == .Json
     assert op.body == .Some("{}")
     verify(op, 200)?
+    let _ = alpaca.broker.wire.RequestOptionsForAccount.decode(fixture(r#"{"account_id":"synthetic","approved_level":42,"created_at":"synthetic","id":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.RequestOptionsForAccount.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker getRecipientBanks wire" {
@@ -359,6 +409,8 @@ test "broker getRecipientBanks wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetRecipientBanks.decode(fixture(r#"[{"account_id":"synthetic","account_number":"synthetic","bank_code":"synthetic","bank_code_type":"synthetic"}]"#))?
+    assert (try alpaca.broker.wire.GetRecipientBanks.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker createRecipientBank wire" {
@@ -369,6 +421,8 @@ test "broker createRecipientBank wire" {
     assert op.format == .Json
     assert op.body == .Some("{}")
     verify(op, 200)?
+    let _ = alpaca.broker.wire.CreateRecipientBank.decode(fixture(r#"{"account_id":"synthetic","account_number":"synthetic","bank_code":"synthetic","bank_code_type":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.CreateRecipientBank.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker deleteRecipientBank wire" {
@@ -389,6 +443,8 @@ test "broker postTokenizationCallbackMint wire" {
     assert op.format == .Json
     assert op.body == .Some("{}")
     verify(op, 200)?
+    let _ = alpaca.broker.wire.PostTokenizationCallbackMint.decode(fixture(r#"{"account":"synthetic","client_account_id":"synthetic","client_external_account_id":"synthetic","client_request_id":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.PostTokenizationCallbackMint.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker postTokenizationRedeem wire" {
@@ -400,6 +456,8 @@ test "broker postTokenizationRedeem wire" {
     assert op.headers[0].name == "Idempotency-Key" && op.headers[0].value == "event-7"
     assert op.body == .Some("{}")
     verify(op, 200)?
+    let _ = alpaca.broker.wire.PostTokenizationRedeem.decode(fixture(r#"{"created_at":"synthetic","issuer":"synthetic","issuer_request_id":"synthetic","network":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.PostTokenizationRedeem.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker postTokenizationMintBroker wire" {
@@ -411,6 +469,8 @@ test "broker postTokenizationMintBroker wire" {
     assert op.headers[0].name == "Idempotency-Key" && op.headers[0].value == "event-7"
     assert op.body == .Some("{}")
     verify(op, 200)?
+    let _ = alpaca.broker.wire.PostTokenizationMintBroker.decode(fixture(r#"{"client_request_id":"synthetic","created_at":"synthetic","issuer":"synthetic","network":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.PostTokenizationMintBroker.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker getTokenizationRequestsBroker wire" {
@@ -421,6 +481,8 @@ test "broker getTokenizationRequestsBroker wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetTokenizationRequestsBroker.decode(fixture(r#"[{"account":"synthetic","client_account_id":"synthetic","client_external_account_id":"synthetic","client_request_id":"synthetic"}]"#))?
+    assert (try alpaca.broker.wire.GetTokenizationRequestsBroker.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker getTokenizationRequestByIDBroker wire" {
@@ -431,6 +493,8 @@ test "broker getTokenizationRequestByIDBroker wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetTokenizationRequestByIdBroker.decode(fixture(r#"{"account":"synthetic","client_account_id":"synthetic","client_external_account_id":"synthetic","client_request_id":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.GetTokenizationRequestByIdBroker.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker getTokenizationRequestByClientRequestIDBroker wire" {
@@ -441,6 +505,8 @@ test "broker getTokenizationRequestByClientRequestIDBroker wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetTokenizationRequestByClientRequestIdBroker.decode(fixture(r#"{"account":"synthetic","client_account_id":"synthetic","client_external_account_id":"synthetic","client_request_id":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.GetTokenizationRequestByClientRequestIdBroker.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker getTokenizationRequestByIssuerRequestIDBroker wire" {
@@ -451,6 +517,8 @@ test "broker getTokenizationRequestByIssuerRequestIDBroker wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetTokenizationRequestByIssuerRequestIdBroker.decode(fixture(r#"{"account":"synthetic","client_account_id":"synthetic","client_external_account_id":"synthetic","client_request_id":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.GetTokenizationRequestByIssuerRequestIdBroker.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker getTransfersForAccount wire" {
@@ -461,6 +529,8 @@ test "broker getTransfersForAccount wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetTransfersForAccount.decode(fixture(r#"[{"account_id":"synthetic","additional_information":"synthetic","amount":"synthetic","bank_id":"synthetic"}]"#))?
+    assert (try alpaca.broker.wire.GetTransfersForAccount.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker createTransferForAccount wire" {
@@ -472,6 +542,8 @@ test "broker createTransferForAccount wire" {
     assert op.headers[0].name == "Idempotency-Key" && op.headers[0].value == "event-7"
     assert op.body == .Some("{}")
     verify(op, 200)?
+    let _ = alpaca.broker.wire.CreateTransferForAccount.decode(fixture(r#"{"account_id":"synthetic","additional_information":"synthetic","amount":"synthetic","bank_id":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.CreateTransferForAccount.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker deleteTransfer wire" {
@@ -492,6 +564,8 @@ test "broker listCryptoFundingWallets wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.ListCryptoFundingWallets.decode(fixture(r#"{"address":"synthetic","chain":"synthetic","created_at":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.ListCryptoFundingWallets.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker listCryptoFundingTransfers wire" {
@@ -502,6 +576,8 @@ test "broker listCryptoFundingTransfers wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.ListCryptoFundingTransfers.decode(fixture(r#"{"amount":"synthetic","asset":"synthetic","chain":"synthetic","created_at":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.ListCryptoFundingTransfers.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker createCryptoTransferForAccount wire" {
@@ -512,6 +588,8 @@ test "broker createCryptoTransferForAccount wire" {
     assert op.format == .Json
     assert op.body == .Some("{}")
     verify(op, 200)?
+    let _ = alpaca.broker.wire.CreateCryptoTransferForAccount.decode(fixture(r#"{"amount":"synthetic","asset":"synthetic","chain":"synthetic","created_at":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.CreateCryptoTransferForAccount.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker getCryptoFundingTransfer wire" {
@@ -522,6 +600,8 @@ test "broker getCryptoFundingTransfer wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetCryptoFundingTransfer.decode(fixture(r#"{"amount":"synthetic","asset":"synthetic","chain":"synthetic","created_at":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.GetCryptoFundingTransfer.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker listWhitelistedAddress wire" {
@@ -532,6 +612,8 @@ test "broker listWhitelistedAddress wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.ListWhitelistedAddress.decode(fixture(r#"{"address":"synthetic","asset":"synthetic","chain":"synthetic","created_at":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.ListWhitelistedAddress.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker createWhitelistedAddress wire" {
@@ -542,6 +624,8 @@ test "broker createWhitelistedAddress wire" {
     assert op.format == .Json
     assert op.body == .Some("{}")
     verify(op, 200)?
+    let _ = alpaca.broker.wire.CreateWhitelistedAddress.decode(fixture(r#"{"address":"synthetic","asset":"synthetic","chain":"synthetic","created_at":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.CreateWhitelistedAddress.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker deleteWhitelistedAddress wire" {
@@ -572,6 +656,8 @@ test "broker getAccountActivities wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetAccountActivities.decode(fixture(r#"[{"account_id":"synthetic","activity_type":"synthetic","id":"synthetic"}]"#))?
+    assert (try alpaca.broker.wire.GetAccountActivities.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker getAccountActivitiesByType wire" {
@@ -582,6 +668,8 @@ test "broker getAccountActivitiesByType wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetAccountActivitiesByType.decode(fixture(r#"[{"account_id":"synthetic","activity_type":"synthetic","id":"synthetic"}]"#))?
+    assert (try alpaca.broker.wire.GetAccountActivitiesByType.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker listIRAExcessContributions wire" {
@@ -592,6 +680,8 @@ test "broker listIRAExcessContributions wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.ListIraExcessContributions.decode(fixture(r#"[{"account_id":"synthetic","tax_year":73,"total_contribution_amount":73}]"#))?
+    assert (try alpaca.broker.wire.ListIraExcessContributions.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker requestListOptionsApprovals wire" {
@@ -602,6 +692,8 @@ test "broker requestListOptionsApprovals wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.RequestListOptionsApprovals.decode(fixture(r#"{"next_page_token":"synthetic","options_approvals":[{"account_id":"synthetic","approved_level":42,"created_at":"synthetic","id":"synthetic"}]}"#))?
+    assert (try alpaca.broker.wire.RequestListOptionsApprovals.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker get-v1-accounts-positions wire" {
@@ -612,6 +704,8 @@ test "broker get-v1-accounts-positions wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetV1AccountsPositions.decode(fixture(r#"{"as_of":"synthetic","positions":{}}"#))?
+    assert (try alpaca.broker.wire.GetV1AccountsPositions.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker createAgreement wire" {
@@ -622,6 +716,8 @@ test "broker createAgreement wire" {
     assert op.format == .Json
     assert op.body == .Some("null")
     verify(op, 201)?
+    let _ = alpaca.broker.wire.CreateAgreement.decode(fixture(r#"{"account_id":"synthetic","agreement":"synthetic","ip_address":"synthetic","party_id":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.CreateAgreement.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker getAssets wire" {
@@ -632,6 +728,8 @@ test "broker getAssets wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetAssets.decode(fixture(r#"[{"attributes":["synthetic"],"borrow_status":"synthetic","class":"synthetic","exchange":"synthetic"}]"#))?
+    assert (try alpaca.broker.wire.GetAssets.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker getAssetBySymbolOrId wire" {
@@ -642,6 +740,8 @@ test "broker getAssetBySymbolOrId wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetAssetBySymbolOrId.decode(fixture(r#"{"attributes":["synthetic"],"borrow_status":"synthetic","class":"synthetic","exchange":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.GetAssetBySymbolOrId.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker get-asset-entry-requirements wire" {
@@ -652,6 +752,8 @@ test "broker get-asset-entry-requirements wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetAssetEntryRequirements.decode(fixture(r#"[{"regt_long":"synthetic","regt_short":"synthetic","symbol":"synthetic"}]"#))?
+    assert (try alpaca.broker.wire.GetAssetEntryRequirements.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker UsCorporates wire" {
@@ -662,6 +764,8 @@ test "broker UsCorporates wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.UsCorporates.decode(fixture(r#"{"us_corporates":[{"accrued_interest":73,"bond_status":"synthetic","call_type":"synthetic","callable":true}]}"#))?
+    assert (try alpaca.broker.wire.UsCorporates.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker UsTreasuries wire" {
@@ -672,6 +776,8 @@ test "broker UsTreasuries wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.UsTreasuries.decode(fixture(r#"{"us_treasuries":[{"bond_status":"synthetic","close_price":73,"close_price_date":"synthetic","close_yield_to_maturity":73}]}"#))?
+    assert (try alpaca.broker.wire.UsTreasuries.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker LegacyCalendar wire" {
@@ -682,6 +788,8 @@ test "broker LegacyCalendar wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.LegacyCalendar.decode(fixture(r#"[{"close":"synthetic","date":"synthetic","open":"synthetic","session_close":"synthetic"}]"#))?
+    assert (try alpaca.broker.wire.LegacyCalendar.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker get-v1-list-apr-tiers wire" {
@@ -692,6 +800,8 @@ test "broker get-v1-list-apr-tiers wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetV1ListAprTiers.decode(fixture(r#"{"apr_tiers":[{"account_rate_bps":42,"correspondent_rate_bps":42,"created_at":"synthetic","currency":"synthetic"}]}"#))?
+    assert (try alpaca.broker.wire.GetV1ListAprTiers.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker LegacyClock wire" {
@@ -702,6 +812,8 @@ test "broker LegacyClock wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.LegacyClock.decode(fixture(r#"{"is_open":true,"next_close":"synthetic","next_open":"synthetic","timestamp":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.LegacyClock.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker getCorporateAnnouncements wire" {
@@ -712,6 +824,8 @@ test "broker getCorporateAnnouncements wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetCorporateAnnouncements.decode(fixture(r#"[{"ca_sub_type":"synthetic","ca_type":"synthetic","cash":"synthetic","corporate_action_id":"synthetic"}]"#))?
+    assert (try alpaca.broker.wire.GetCorporateAnnouncements.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker get-GET-v1-corporate_actions-announcements-id wire" {
@@ -732,6 +846,8 @@ test "broker queryCountryInfos wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.QueryCountryInfos.decode(fixture(r#"{"SYN":{"crypto_risk_rating":"synthetic","crypto_supported_states":["synthetic"],"full_name":"synthetic","securities_risk_rating":"synthetic"}}"#))?
+    assert (try alpaca.broker.wire.QueryCountryInfos.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker subscribeToAccountStatusSSE wire" {
@@ -782,6 +898,8 @@ test "broker get-v1-fpsl-analytics-account-loans wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetV1FpslAnalyticsAccountLoans.decode(fixture(r#"{"account_number":"synthetic","in_progress_lending_activities":42,"interest":{"customer":"synthetic","partner":"synthetic"},"total_lending_activities":42}"#))?
+    assert (try alpaca.broker.wire.GetV1FpslAnalyticsAccountLoans.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker get-v1-list-fpsl-loans wire" {
@@ -792,6 +910,8 @@ test "broker get-v1-list-fpsl-loans wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetV1ListFpslLoans.decode(fixture(r#"{"loans":[{"account_id":"synthetic","account_number":"synthetic","collateral":"synthetic","correspondent":"synthetic"}],"next_page_token":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.GetV1ListFpslLoans.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker get-v1-list-fpsl-tiers wire" {
@@ -802,6 +922,8 @@ test "broker get-v1-list-fpsl-tiers wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetV1ListFpslTiers.decode(fixture(r#"[{"created_at":"synthetic","customer_split":73,"id":"synthetic","market":"synthetic"}]"#))?
+    assert (try alpaca.broker.wire.GetV1ListFpslTiers.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker get-v1-instant-funding-list wire" {
@@ -812,6 +934,8 @@ test "broker get-v1-instant-funding-list wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetV1InstantFundingList.decode(fixture(r#"[{"account_no":"synthetic","amount":"synthetic","created_at":"synthetic","deadline":"synthetic"}]"#))?
+    assert (try alpaca.broker.wire.GetV1InstantFundingList.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker post-v1-instant-funding wire" {
@@ -823,6 +947,8 @@ test "broker post-v1-instant-funding wire" {
     assert op.headers[0].name == "Idempotency-Key" && op.headers[0].value == "event-7"
     assert op.body == .Some("{}")
     verify(op, 200)?
+    let _ = alpaca.broker.wire.PostV1InstantFunding.decode(fixture(r#"{"account_no":"synthetic","amount":"synthetic","created_at":"synthetic","deadline":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.PostV1InstantFunding.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker delete-v1-instant-funding-single wire" {
@@ -843,6 +969,8 @@ test "broker get-v1-instant-funding-single wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetV1InstantFundingSingle.decode(fixture(r#"{"account_no":"synthetic","amount":"synthetic","created_at":"synthetic","deadline":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.GetV1InstantFundingSingle.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker get-v1-instant-funding-correspondent-limits wire" {
@@ -853,6 +981,8 @@ test "broker get-v1-instant-funding-correspondent-limits wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetV1InstantFundingCorrespondentLimits.decode(fixture(r#"{"amount_available":"synthetic","amount_in_use":"synthetic","amount_limit":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.GetV1InstantFundingCorrespondentLimits.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker get-v1-instant-funding-account-limits wire" {
@@ -863,6 +993,8 @@ test "broker get-v1-instant-funding-account-limits wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetV1InstantFundingAccountLimits.decode(fixture(r#"[{"account_no":"synthetic","amount_available":"synthetic","amount_in_use":"synthetic","amount_limit":"synthetic"}]"#))?
+    assert (try alpaca.broker.wire.GetV1InstantFundingAccountLimits.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker get-v1-instant-funding-reports wire" {
@@ -873,6 +1005,8 @@ test "broker get-v1-instant-funding-reports wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetV1InstantFundingReports.decode(fixture(r#"[{"account_no":"synthetic","deadline":"synthetic","instant_funding_transfers":[{}],"system_date":"synthetic"}]"#))?
+    assert (try alpaca.broker.wire.GetV1InstantFundingReports.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker get-v1-instant-funding-settlements wire" {
@@ -883,6 +1017,8 @@ test "broker get-v1-instant-funding-settlements wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetV1InstantFundingSettlements.decode(fixture(r#"{"next_page_token":"synthetic","settlements":[{"additional_info":"synthetic","asset_class":"synthetic","completed_at":"synthetic","created_at":"synthetic"}]}"#))?
+    assert (try alpaca.broker.wire.GetV1InstantFundingSettlements.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker post-v1-instant-funding-settlements wire" {
@@ -893,6 +1029,8 @@ test "broker post-v1-instant-funding-settlements wire" {
     assert op.format == .Json
     assert op.body == .Some("{}")
     verify(op, 200)?
+    let _ = alpaca.broker.wire.PostV1InstantFundingSettlements.decode(fixture(r#"{"additional_info":"synthetic","asset_class":"synthetic","completed_at":"synthetic","created_at":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.PostV1InstantFundingSettlements.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker get-v1-instant-funding-settlements-single wire" {
@@ -903,6 +1041,8 @@ test "broker get-v1-instant-funding-settlements-single wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetV1InstantFundingSettlementsSingle.decode(fixture(r#"{"additional_info":"synthetic","asset_class":"synthetic","completed_at":"synthetic","created_at":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.GetV1InstantFundingSettlementsSingle.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker listIPOOfferings wire" {
@@ -913,6 +1053,8 @@ test "broker listIPOOfferings wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.ListIpoOfferings.decode(fixture(r#"{"data":[{"anticipated_shares":42,"availability":"synthetic","cusip_id":"synthetic","description":"synthetic"}],"next_page_token":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.ListIpoOfferings.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker getIPOOffering wire" {
@@ -923,6 +1065,8 @@ test "broker getIPOOffering wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetIpoOffering.decode(fixture(r#"{"data":{"anticipated_shares":42,"availability":"synthetic","cusip_id":"synthetic","description":"synthetic"}}"#))?
+    assert (try alpaca.broker.wire.GetIpoOffering.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker get-v1-jit-settlements wire" {
@@ -933,6 +1077,8 @@ test "broker get-v1-jit-settlements wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetV1JitSettlements.decode(fixture(r#"{"next_page_token":"synthetic","settlements":[{"additional_info":"synthetic","asset_class":"synthetic","completed_at":"synthetic","created_at":"synthetic"}]}"#))?
+    assert (try alpaca.broker.wire.GetV1JitSettlements.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker post-v1-jit-settlements wire" {
@@ -943,6 +1089,8 @@ test "broker post-v1-jit-settlements wire" {
     assert op.format == .Json
     assert op.body == .Some("{}")
     verify(op, 200)?
+    let _ = alpaca.broker.wire.PostV1JitSettlements.decode(fixture(r#"{"additional_info":"synthetic","asset_class":"synthetic","completed_at":"synthetic","created_at":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.PostV1JitSettlements.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker get-v1-jit-settlements-single wire" {
@@ -953,6 +1101,8 @@ test "broker get-v1-jit-settlements-single wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetV1JitSettlementsSingle.decode(fixture(r#"{"additional_info":"synthetic","asset_class":"synthetic","completed_at":"synthetic","created_at":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.GetV1JitSettlementsSingle.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker getAllJournals wire" {
@@ -963,6 +1113,8 @@ test "broker getAllJournals wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetAllJournals.decode(fixture(r#"[{}]"#))?
+    assert (try alpaca.broker.wire.GetAllJournals.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker createJournal wire" {
@@ -974,6 +1126,8 @@ test "broker createJournal wire" {
     assert op.headers[0].name == "Idempotency-Key" && op.headers[0].value == "event-7"
     assert op.body == .Some("{}")
     verify(op, 200)?
+    let _ = alpaca.broker.wire.CreateJournal.decode(fixture(r#"{}"#))?
+    assert (try alpaca.broker.wire.CreateJournal.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker deleteJournalById wire" {
@@ -994,6 +1148,8 @@ test "broker get-v1-journals-journal_id wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetV1JournalsJournalId.decode(fixture(r#"{}"#))?
+    assert (try alpaca.broker.wire.GetV1JournalsJournalId.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker createBatchJournal wire" {
@@ -1005,6 +1161,8 @@ test "broker createBatchJournal wire" {
     assert op.headers[0].name == "Idempotency-Key" && op.headers[0].value == "event-7"
     assert op.body == .Some("{}")
     verify(op, 200)?
+    let _ = alpaca.broker.wire.CreateBatchJournal.decode(fixture(r#"[{}]"#))?
+    assert (try alpaca.broker.wire.CreateBatchJournal.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker post-v1-journals-reverse_batch wire" {
@@ -1015,6 +1173,8 @@ test "broker post-v1-journals-reverse_batch wire" {
     assert op.format == .Json
     assert op.body == .Some("{}")
     verify(op, 200)?
+    let _ = alpaca.broker.wire.PostV1JournalsReverseBatch.decode(fixture(r#"[{"created_at":"synthetic","currency":"synthetic","description":"synthetic","from_account":"synthetic"}]"#))?
+    assert (try alpaca.broker.wire.PostV1JournalsReverseBatch.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker authorizeOAuthToken wire" {
@@ -1025,6 +1185,8 @@ test "broker authorizeOAuthToken wire" {
     assert op.format == .Json
     assert op.body == .Some("{}")
     verify(op, 200)?
+    let _ = alpaca.broker.wire.AuthorizeOAuthToken.decode(fixture(r#"{"client_id":"synthetic","code":"synthetic","redirect_uri":"synthetic","scope":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.AuthorizeOAuthToken.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker getOAuthClient wire" {
@@ -1035,6 +1197,8 @@ test "broker getOAuthClient wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetOAuthClient.decode(fixture(r#"{"client_id":"synthetic","description":"synthetic","live_trading_approved":true,"name":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.GetOAuthClient.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker issueOAuthToken wire" {
@@ -1045,6 +1209,8 @@ test "broker issueOAuthToken wire" {
     assert op.format == .Json
     assert op.body == .Some("{}")
     verify(op, 200)?
+    let _ = alpaca.broker.wire.IssueOAuthToken.decode(fixture(r#"{"scope":"synthetic","token_type":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.IssueOAuthToken.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker get-options-contracts wire" {
@@ -1055,6 +1221,8 @@ test "broker get-options-contracts wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetOptionsContracts.decode(fixture(r#"{"next_page_token":"synthetic","option_contracts":[{"close_price":"synthetic","close_price_date":"synthetic","deliverables":[{}],"expiration_date":"synthetic"}]}"#))?
+    assert (try alpaca.broker.wire.GetOptionsContracts.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker get-option-contract-symbol_or_id wire" {
@@ -1065,6 +1233,8 @@ test "broker get-option-contract-symbol_or_id wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetOptionContractSymbolOrId.decode(fixture(r#"{"close_price":"synthetic","close_price_date":"synthetic","deliverables":[{"allocation_percentage":"synthetic","amount":"synthetic","asset_id":"synthetic","delayed_settlement":true}],"expiration_date":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.GetOptionContractSymbolOrId.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker get-v1-rebalancing-portfolios wire" {
@@ -1075,6 +1245,8 @@ test "broker get-v1-rebalancing-portfolios wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetV1RebalancingPortfolios.decode(fixture(r#"[{"cooldown_days":42,"created_at":"synthetic","description":"synthetic","id":"synthetic"}]"#))?
+    assert (try alpaca.broker.wire.GetV1RebalancingPortfolios.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker post-v1-rebalancing-portfolios wire" {
@@ -1085,6 +1257,8 @@ test "broker post-v1-rebalancing-portfolios wire" {
     assert op.format == .Json
     assert op.body == .Some("{}")
     verify(op, 200)?
+    let _ = alpaca.broker.wire.PostV1RebalancingPortfolios.decode(fixture(r#"{"cooldown_days":42,"created_at":"synthetic","description":"synthetic","id":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.PostV1RebalancingPortfolios.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker delete-v1-rebalancing-portfolios-portfolio_id wire" {
@@ -1105,6 +1279,8 @@ test "broker get-v1-rebalancing-portfolios-portfolio_id wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetV1RebalancingPortfoliosPortfolioId.decode(fixture(r#"{"cooldown_days":42,"created_at":"synthetic","description":"synthetic","id":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.GetV1RebalancingPortfoliosPortfolioId.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker patch-v1-rebalancing-portfolios-portfolio_id wire" {
@@ -1115,6 +1291,8 @@ test "broker patch-v1-rebalancing-portfolios-portfolio_id wire" {
     assert op.format == .Json
     assert op.body == .Some("{}")
     verify(op, 200)?
+    let _ = alpaca.broker.wire.PatchV1RebalancingPortfoliosPortfolioId.decode(fixture(r#"{"cooldown_days":42,"created_at":"synthetic","description":"synthetic","id":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.PatchV1RebalancingPortfoliosPortfolioId.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker get-v1-rebalancing-runs wire" {
@@ -1125,6 +1303,8 @@ test "broker get-v1-rebalancing-runs wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetV1RebalancingRuns.decode(fixture(r#"{"next_page_token":42,"runs":[{"account_id":"synthetic","canceled_at":"synthetic","completed_at":"synthetic","failed_orders":[{}]}]}"#))?
+    assert (try alpaca.broker.wire.GetV1RebalancingRuns.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker post-v1-rebalancing-runs wire" {
@@ -1155,6 +1335,8 @@ test "broker get-v1-rebalancing-runs-run_id wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetV1RebalancingRunsRunId.decode(fixture(r#"{"account_id":"synthetic","canceled_at":"synthetic","completed_at":"synthetic","failed_orders":[{"asset_class":"synthetic","asset_id":"synthetic","broker_reason":{},"cancel_requested_at":"synthetic"}]}"#))?
+    assert (try alpaca.broker.wire.GetV1RebalancingRunsRunId.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker get-v1-rebalancing-subscriptions wire" {
@@ -1165,6 +1347,8 @@ test "broker get-v1-rebalancing-subscriptions wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetV1RebalancingSubscriptions.decode(fixture(r#"{"next_page_token":42,"subscriptions":[{"account_id":"synthetic","created_at":"synthetic","id":"synthetic","last_rebalanced_at":"synthetic"}]}"#))?
+    assert (try alpaca.broker.wire.GetV1RebalancingSubscriptions.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker post-v1-rebalancing-subscriptions wire" {
@@ -1175,6 +1359,8 @@ test "broker post-v1-rebalancing-subscriptions wire" {
     assert op.format == .Json
     assert op.body == .Some("{}")
     verify(op, 200)?
+    let _ = alpaca.broker.wire.PostV1RebalancingSubscriptions.decode(fixture(r#"{"account_id":"synthetic","created_at":"synthetic","id":"synthetic","last_rebalanced_at":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.PostV1RebalancingSubscriptions.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker delete-v1-rebalancing-subscriptions-subscription_id wire" {
@@ -1195,6 +1381,8 @@ test "broker get-v1-rebalancing-subscriptions-subscription_id wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetV1RebalancingSubscriptionsSubscriptionId.decode(fixture(r#"{"account_id":"synthetic","created_at":"synthetic","id":"synthetic","last_rebalanced_at":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.GetV1RebalancingSubscriptionsSubscriptionId.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker get-v1-reporting-eod-aggregate_positions wire" {
@@ -1205,6 +1393,8 @@ test "broker get-v1-reporting-eod-aggregate_positions wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetV1ReportingEodAggregatePositions.decode(fixture(r#"[{"asset_type":"synthetic","closing_price":"synthetic","cusip":"synthetic","long_market_value":"synthetic"}]"#))?
+    assert (try alpaca.broker.wire.GetV1ReportingEodAggregatePositions.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker get-v1-get-eod-cash-interest-report wire" {
@@ -1215,6 +1405,8 @@ test "broker get-v1-get-eod-cash-interest-report wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetV1GetEodCashInterestReport.decode(fixture(r#"{"interest":[{"account_accrued_interest":"synthetic","account_id":"synthetic","account_rate_bps":42,"apr_tier_id":"synthetic"}],"next_page_token":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.GetV1GetEodCashInterestReport.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker get-v1-reporting-eod-positions wire" {
@@ -1225,6 +1417,8 @@ test "broker get-v1-reporting-eod-positions wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetV1ReportingEodPositions.decode(fixture(r#"{"asof":"synthetic","next_page_token":"synthetic","positions":{"SYN":[{}]}}"#))?
+    assert (try alpaca.broker.wire.GetV1ReportingEodPositions.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker createIncomingWire wire" {
@@ -1235,6 +1429,8 @@ test "broker createIncomingWire wire" {
     assert op.format == .Json
     assert op.body == .Some("{}")
     verify(op, 200)?
+    let _ = alpaca.broker.wire.CreateIncomingWire.decode(fixture(r#"{"account_number":"synthetic","amount":"synthetic","batch_processed_at":"synthetic","correspondent":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.CreateIncomingWire.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker getTradingAccount wire" {
@@ -1245,6 +1441,8 @@ test "broker getTradingAccount wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetTradingAccount.decode(fixture(r#"{"account_blocked":true,"account_number":"synthetic","accrued_fees":"synthetic","admin_configurations":{"acct_daily_transfer_limit":"synthetic","allow_instant_ach":true,"disable_algodash_access":true,"disable_api_key":true}}"#))?
+    assert (try alpaca.broker.wire.GetTradingAccount.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker patch-PATCH-v1-trading-accounts-account_id-account-configurations wire" {
@@ -1255,6 +1453,8 @@ test "broker patch-PATCH-v1-trading-accounts-account_id-account-configurations w
     assert op.format == .Json
     assert op.body == .Some("{}")
     verify(op, 200)?
+    let _ = alpaca.broker.wire.PatchPatchV1TradingAccountsAccountIdAccountConfigurations.decode(fixture(r#"{"disable_overnight_trading":true,"fractional_trading":true,"max_margin_multiplier":"synthetic","max_options_trading_level":42}"#))?
+    assert (try alpaca.broker.wire.PatchPatchV1TradingAccountsAccountIdAccountConfigurations.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker get-v1-trading-accounts-account_id-account-portfolio-history wire" {
@@ -1265,6 +1465,8 @@ test "broker get-v1-trading-accounts-account_id-account-portfolio-history wire" 
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetV1TradingAccountsAccountIdAccountPortfolioHistory.decode(fixture(r#"{"base_value":73,"base_value_asof":"synthetic","cashflow":{"SYN":[73]},"equity":[73]}"#))?
+    assert (try alpaca.broker.wire.GetV1TradingAccountsAccountIdAccountPortfolioHistory.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker get-v1-account-trading-limits wire" {
@@ -1275,6 +1477,8 @@ test "broker get-v1-account-trading-limits wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetV1AccountTradingLimits.decode(fixture(r#"{"available":"synthetic","daily_net_limit":"synthetic","held":"synthetic","swap_rate":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.GetV1AccountTradingLimits.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker deleteAllOrdersForAccount wire" {
@@ -1285,6 +1489,8 @@ test "broker deleteAllOrdersForAccount wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 207)?
+    let _ = alpaca.broker.wire.DeleteAllOrdersForAccount.decode(fixture(r#"[{"body":{"asset_class":"synthetic","asset_id":"synthetic","broker_reason":{},"cancel_requested_at":"synthetic"},"id":"synthetic","status":42}]"#))?
+    assert (try alpaca.broker.wire.DeleteAllOrdersForAccount.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker getAllOrdersForAccount wire" {
@@ -1295,6 +1501,8 @@ test "broker getAllOrdersForAccount wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetAllOrdersForAccount.decode(fixture(r#"[{"asset_class":"synthetic","asset_id":"synthetic","broker_reason":{},"cancel_requested_at":"synthetic"}]"#))?
+    assert (try alpaca.broker.wire.GetAllOrdersForAccount.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker createOrderForAccount wire" {
@@ -1305,6 +1513,8 @@ test "broker createOrderForAccount wire" {
     assert op.format == .Json
     assert op.body == .Some("{}")
     verify(op, 200)?
+    let _ = alpaca.broker.wire.CreateOrderForAccount.decode(fixture(r#"{"asset_class":"synthetic","asset_id":"synthetic","broker_reason":{},"cancel_requested_at":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.CreateOrderForAccount.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker deleteOrderForAccount wire" {
@@ -1325,6 +1535,8 @@ test "broker getOrderForAccount wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetOrderForAccount.decode(fixture(r#"{"asset_class":"synthetic","asset_id":"synthetic","broker_reason":{},"cancel_requested_at":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.GetOrderForAccount.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker replaceOrderForAccount wire" {
@@ -1335,6 +1547,8 @@ test "broker replaceOrderForAccount wire" {
     assert op.format == .Json
     assert op.body == .Some("{}")
     verify(op, 200)?
+    let _ = alpaca.broker.wire.ReplaceOrderForAccount.decode(fixture(r#"{"asset_class":"synthetic","asset_id":"synthetic","broker_reason":{},"cancel_requested_at":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.ReplaceOrderForAccount.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker get-v1-trading-accounts-account_id-orders-estimation wire" {
@@ -1345,6 +1559,8 @@ test "broker get-v1-trading-accounts-account_id-orders-estimation wire" {
     assert op.format == .Json
     assert op.body == .Some("{}")
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetV1TradingAccountsAccountIdOrdersEstimation.decode(fixture(r#"{"asset_class":"synthetic","asset_id":"synthetic","broker_reason":{},"cancel_requested_at":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.GetV1TradingAccountsAccountIdOrdersEstimation.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker getOrderByClientOrderIdForAccount wire" {
@@ -1355,6 +1571,8 @@ test "broker getOrderByClientOrderIdForAccount wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetOrderByClientOrderIdForAccount.decode(fixture(r#"{"asset_class":"synthetic","asset_id":"synthetic","broker_reason":{},"cancel_requested_at":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.GetOrderByClientOrderIdForAccount.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker closeAllPositionsForAccount wire" {
@@ -1365,6 +1583,8 @@ test "broker closeAllPositionsForAccount wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 207)?
+    let _ = alpaca.broker.wire.CloseAllPositionsForAccount.decode(fixture(r#"[{"body":{},"status":42,"symbol":"synthetic"}]"#))?
+    assert (try alpaca.broker.wire.CloseAllPositionsForAccount.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker getPositionsForAccount wire" {
@@ -1375,6 +1595,8 @@ test "broker getPositionsForAccount wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetPositionsForAccount.decode(fixture(r#"[{"asset_class":"synthetic","asset_id":"synthetic","asset_marginable":true,"avg_entry_price":"synthetic"}]"#))?
+    assert (try alpaca.broker.wire.GetPositionsForAccount.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker closePositionForAccountBySymbol wire" {
@@ -1385,6 +1607,8 @@ test "broker closePositionForAccountBySymbol wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.ClosePositionForAccountBySymbol.decode(fixture(r#"{"asset_class":"synthetic","asset_id":"synthetic","broker_reason":{},"cancel_requested_at":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.ClosePositionForAccountBySymbol.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker getPositionsForAccountBySymbol wire" {
@@ -1395,6 +1619,8 @@ test "broker getPositionsForAccountBySymbol wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetPositionsForAccountBySymbol.decode(fixture(r#"{"asset_class":"synthetic","asset_id":"synthetic","asset_marginable":true,"avg_entry_price":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.GetPositionsForAccountBySymbol.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker optionDoNotExercise wire" {
@@ -1405,6 +1631,8 @@ test "broker optionDoNotExercise wire" {
     assert op.format == .Json
     assert op.body == .Some("null")
     verify(op, 200)?
+    let _ = alpaca.broker.wire.OptionDoNotExercise.decode(fixture(r#"{}"#))?
+    assert (try alpaca.broker.wire.OptionDoNotExercise.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker optionExercise wire" {
@@ -1415,6 +1643,8 @@ test "broker optionExercise wire" {
     assert op.format == .Json
     assert op.body == .Some("{}")
     verify(op, 200)?
+    let _ = alpaca.broker.wire.OptionExercise.decode(fixture(r#"{"qty_exercised":"synthetic","qty_remaining":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.OptionExercise.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker getAllWatchlistsForAccount wire" {
@@ -1425,6 +1655,8 @@ test "broker getAllWatchlistsForAccount wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetAllWatchlistsForAccount.decode(fixture(r#"[{"account_id":"synthetic","created_at":"synthetic","id":"synthetic","name":"synthetic"}]"#))?
+    assert (try alpaca.broker.wire.GetAllWatchlistsForAccount.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker createWatchlistForAccount wire" {
@@ -1435,6 +1667,8 @@ test "broker createWatchlistForAccount wire" {
     assert op.format == .Json
     assert op.body == .Some("{}")
     verify(op, 200)?
+    let _ = alpaca.broker.wire.CreateWatchlistForAccount.decode(fixture(r#"{"account_id":"synthetic","assets":[{"attributes":["synthetic"],"borrow_status":"synthetic","class":"synthetic","exchange":"synthetic"}],"created_at":"synthetic","id":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.CreateWatchlistForAccount.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker deleteWatchlistFromAccountById wire" {
@@ -1455,6 +1689,8 @@ test "broker getWatchlistForAccountById wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetWatchlistForAccountById.decode(fixture(r#"{"account_id":"synthetic","assets":[{"attributes":["synthetic"],"borrow_status":"synthetic","class":"synthetic","exchange":"synthetic"}],"created_at":"synthetic","id":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.GetWatchlistForAccountById.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker post-v1-trading-accounts-account_id-watchlists-watchlist_id wire" {
@@ -1465,6 +1701,8 @@ test "broker post-v1-trading-accounts-account_id-watchlists-watchlist_id wire" {
     assert op.format == .Json
     assert op.body == .Some("{}")
     verify(op, 200)?
+    let _ = alpaca.broker.wire.PostV1TradingAccountsAccountIdWatchlistsWatchlistId.decode(fixture(r#"{"account_id":"synthetic","assets":[{"attributes":["synthetic"],"borrow_status":"synthetic","class":"synthetic","exchange":"synthetic"}],"created_at":"synthetic","id":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.PostV1TradingAccountsAccountIdWatchlistsWatchlistId.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker replaceWatchlistForAccountById wire" {
@@ -1475,6 +1713,8 @@ test "broker replaceWatchlistForAccountById wire" {
     assert op.format == .Json
     assert op.body == .Some("{}")
     verify(op, 200)?
+    let _ = alpaca.broker.wire.ReplaceWatchlistForAccountById.decode(fixture(r#"{"account_id":"synthetic","assets":[{"attributes":["synthetic"],"borrow_status":"synthetic","class":"synthetic","exchange":"synthetic"}],"created_at":"synthetic","id":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.ReplaceWatchlistForAccountById.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker delete-DELETE-v1-trading-accounts-account_id-watchlists-watchlist_id-symbol wire" {
@@ -1495,6 +1735,8 @@ test "broker get-v1-transfers-jit-ledger_id-balances wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetV1TransfersJitLedgerIdBalances.decode(fixture(r#"{"activity_amount":"synthetic","ending_balance":"synthetic","id":"synthetic","ledger_name":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.GetV1TransfersJitLedgerIdBalances.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker get-v1-transfers-jit-ledgers wire" {
@@ -1505,6 +1747,8 @@ test "broker get-v1-transfers-jit-ledgers wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetV1TransfersJitLedgers.decode(fixture(r#"[{"created_at":"synthetic","id":"synthetic","ledger_name":"synthetic","status":"synthetic"}]"#))?
+    assert (try alpaca.broker.wire.GetV1TransfersJitLedgers.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker get-v1-transfers-jit-limits wire" {
@@ -1515,6 +1759,8 @@ test "broker get-v1-transfers-jit-limits wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetV1TransfersJitLimits.decode(fixture(r#"{"cash_held":"synthetic","correspondent":"synthetic","currencies":[{"cash_held":"synthetic","currency":"synthetic","daily_net_limit":"synthetic","executed_buys":"synthetic"}],"daily_net_limit":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.GetV1TransfersJitLimits.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker get-v1-transfers-jit-reports wire" {
@@ -1525,6 +1771,8 @@ test "broker get-v1-transfers-jit-reports wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetV1TransfersJitReports.decode(fixture(r#"{"expires_at":"synthetic","filename":"synthetic","url":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.GetV1TransfersJitReports.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker getCryptoTransferEstimate wire" {
@@ -1535,6 +1783,8 @@ test "broker getCryptoTransferEstimate wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetCryptoTransferEstimate.decode(fixture(r#"{"fee":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.GetCryptoTransferEstimate.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker searchVASPs wire" {
@@ -1545,6 +1795,8 @@ test "broker searchVASPs wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.SearchVasPs.decode(fixture(r#"{"page":42,"pages":42,"total":42,"vasps":[{"address":"synthetic","city":"synthetic","country":"synthetic","did":"synthetic"}]}"#))?
+    assert (try alpaca.broker.wire.SearchVasPs.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker getAccountActivityEvent wire" {
@@ -1575,6 +1827,8 @@ test "broker Calendar wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.Calendar.decode(fixture(r#"{"calendar":[{"core_end":"synthetic","core_start":"synthetic","date":"synthetic","lunch_end":"synthetic"}],"market":{"acronym":"synthetic","bic":"synthetic","mic":"synthetic","name":"synthetic"}}"#))?
+    assert (try alpaca.broker.wire.Calendar.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker Clock wire" {
@@ -1585,6 +1839,8 @@ test "broker Clock wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.Clock.decode(fixture(r#"{"clocks":[{"is_market_day":true,"market":{},"next_market_close":"synthetic","next_market_open":"synthetic"}]}"#))?
+    assert (try alpaca.broker.wire.Clock.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker subscribeToAdminActionSSE wire" {

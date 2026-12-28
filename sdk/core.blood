@@ -22,6 +22,7 @@ pub enum Error {
     Remote { status: u16, code: Option<u64>, request_id: Option<str>, rate: Rate },
 }
 
+@derive(Copy)
 pub struct Rate {
     pub limit: Option<u64> = .None,
     pub remaining: Option<u64> = .None,
@@ -99,4 +100,18 @@ pub fn text(v: std.json.Value, key: str) -> str fails { Error } {
     let .Some(x) = v.get_view(key) else { fail .Malformed }
     let .Some(s) = x.as_str() else { fail .Malformed }
     s
+}
+
+/// Common transport checks apply to both generated operations and handwritten requests.
+pub fn Request.validate(r: Request) fails { Error } {
+    if !r.path.starts_with("/") || r.path.starts_with("//") || r.path.contains("?") ||
+        r.path.contains("#") || r.path.contains("\\") || r.path.contains("\r") || r.path.contains("\n") {
+        fail .Invalid
+    }
+    for p in r.headers {
+        if p.value.contains("\r") || p.value.contains("\n") { fail .Invalid }
+    }
+    for p in r.query {
+        if p.name.is_empty() { fail .Invalid }
+    }
 }

@@ -46,3 +46,21 @@ test "respect the later rate reset and retry hint without truncation" {
     resp.headers.set("Retry-After", "18446744073709551615")?
     assert alpaca.transport.delay(resp, 100, 250, 8000) is .None
 }
+
+test "RFC 9110 retry dates and server error metadata" {
+    let resp = http.ClientResponse { status: 503, body: std.bytes.of_str(r#"{"code":5000,"message":"omitted"}"#) }
+    resp.headers.set("Retry-After", "Thu, 01 Jan 1970 00:01:49 GMT")?
+    resp.headers.set("X-Request-ID", "req-7")?
+    assert alpaca.transport.delay(resp, 100, 100, 9000) == .Some(9000)
+    assert (try alpaca.transport.finish(move resp, .Json)) is .Err(.Remote {
+        status: 503, code: .Some(5000), request_id: .Some("req-7"), ..
+    })
+}
+
+test "document downloads leave cross-origin redirects to the caller" {
+    let resp = http.ClientResponse { status: 301 }
+    resp.headers.set("Location", "https://example.invalid/document")?
+    assert (try alpaca.transport.finish(resp.clone(), .Json)) is .Err(.Remote { status: 301, .. })
+    let redirect = alpaca.transport.finish(move resp, .Redirect)?
+    assert redirect.headers.get("Location") == .Some("https://example.invalid/document")
+}

@@ -4,9 +4,9 @@ test "decimal lexemes and full unsigned trade IDs round trip" {
     verify.property(seed: 947, trials: 300) { mut t =>
         let n = t.draw<u64>()
         let digits = "${n}.00000000000000000001"
-        let d = alpaca.models.Decimal.positive(digits) catch { _ => return false }
+        let .Ok(d) = try alpaca.models.Decimal.positive(digits) else { return false }
         let json = "{\"i\":$n,\"p\":$digits}"
-        let trade = std.json.decode<alpaca.models.market_data.StockTrade>(json) catch { _ => return false }
+        let .Ok(trade) = try std.json.decode<alpaca.models.market_data.StockTrade>(json) else { return false }
         trade.i == .Some(n) && trade.p is .Some(price) && price.text == d.text()
     }
 }

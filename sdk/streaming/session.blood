@@ -184,12 +184,12 @@ pub struct Batch {
 priv fn duplicate(mut s: Session, item: Event) -> bool {
     let value = item.payload
     let id = if item.kind == "trade_updates" {
-        value.get("event_id") catch { _ => return false }
+        value.get("event_id") catch { NotFound {} => return false }
     } else if item.kind == "n" {
-        value.get("id") catch { _ => return false }
+        value.get("id") catch { NotFound {} => return false }
     } else if item.kind == "t" {
-        let trade = value.get("i") catch { _ => return false }
-        let stamp = alpaca.core.text(value, "t") catch { _ => return false }
+        let .Ok(trade) = try value.get("i") else { return false }
+        let .Ok(stamp) = try alpaca.core.text(value, "t") else { return false }
         let venue = alpaca.core.text(value, "x") ?? ""
         let symbol = item.symbol ?? ""
         std.json.Value.Str("$symbol/$stamp/$venue/${trade.encode()}")
@@ -199,7 +199,7 @@ priv fn duplicate(mut s: Session, item: Event) -> bool {
     if key.len() > 512 { return false }
     if s.recent.contains(key) { return true }
     if s.recent.len() >= s.capacity {
-        let _ = s.recent.remove(0) catch { _ => return false }
+        let .Ok(_) = try s.recent.remove(0) else { return false }
     }
     s.recent.push(key)
     false

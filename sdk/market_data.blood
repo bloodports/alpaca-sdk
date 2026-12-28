@@ -2,6 +2,7 @@ namespace alpaca.market_data
 
 pub enum Market { Stocks, Crypto { location: str }, Options }
 
+@derive(Copy)
 pub enum Timeframe { Minute { count: u64 }, Hour { count: u64 }, Day, Week, Month { count: u64 } }
 
 pub fn Timeframe.wire(t: Timeframe) -> str fails { alpaca.core.Error } {

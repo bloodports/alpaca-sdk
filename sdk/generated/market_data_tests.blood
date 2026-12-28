@@ -32,7 +32,7 @@ test "market_data FixedIncomeLatestQuotes wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
-    let _ = alpaca.market_data.wire.FixedIncomeLatestQuotes.decode(fixture(r#"{"quotes":{"SYN":{"ams":42,"ap":73,"as":42,"aytm":73}}}"#))?
+    let _ = alpaca.market_data.wire.FixedIncomeLatestQuotes.decode(fixture(r#"{"quotes":{"SYN":{"ams":42,"ap":73,"as":42,"aytm":73,"aytw":73,"bms":42,"bp":73,"bs":42,"bytm":73,"bytw":73,"t":"synthetic"}}}"#))?
     assert (try alpaca.market_data.wire.FixedIncomeLatestQuotes.decode(fixture("["))) is .Err(.Malformed)
 }
 
@@ -56,7 +56,7 @@ test "market_data IndexLatestBars wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
-    let _ = alpaca.market_data.wire.IndexLatestBars.decode(fixture(r#"{"bars":{"SYN":{"c":73,"h":73,"l":73,"o":73}}}"#))?
+    let _ = alpaca.market_data.wire.IndexLatestBars.decode(fixture(r#"{"bars":{"SYN":{"c":73,"h":73,"l":73,"o":73,"t":"synthetic"}}}"#))?
     assert (try alpaca.market_data.wire.IndexLatestBars.decode(fixture("["))) is .Err(.Malformed)
 }
 
@@ -102,7 +102,7 @@ test "market_data News wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
-    let _ = alpaca.market_data.wire.News.decode(fixture(r#"{"news":[{"author":"synthetic","content":"synthetic","created_at":"synthetic","headline":"synthetic"}],"next_page_token":"synthetic"}"#))?
+    let _ = alpaca.market_data.wire.News.decode(fixture(r#"{"news":[{"author":"synthetic","content":"synthetic","created_at":"synthetic","headline":"synthetic","id":42,"images":[{}],"source":"synthetic","summary":"synthetic","symbols":["synthetic"],"updated_at":"synthetic"}],"next_page_token":"synthetic"}"#))?
     assert (try alpaca.market_data.wire.News.decode(fixture("["))) is .Err(.Malformed)
 }
 
@@ -150,7 +150,7 @@ test "market_data OptionLatestQuotes wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
-    let _ = alpaca.market_data.wire.OptionLatestQuotes.decode(fixture(r#"{"quotes":{"SYN":{"ap":73,"as":42,"ax":"synthetic","bp":73}}}"#))?
+    let _ = alpaca.market_data.wire.OptionLatestQuotes.decode(fixture(r#"{"quotes":{"SYN":{"ap":73,"as":42,"ax":"synthetic","bp":73,"bs":42,"bx":"synthetic","c":"synthetic","t":"synthetic"}}}"#))?
     assert (try alpaca.market_data.wire.OptionLatestQuotes.decode(fixture("["))) is .Err(.Malformed)
 }
 
@@ -198,7 +198,7 @@ test "market_data OptionLatestTrades wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
-    let _ = alpaca.market_data.wire.OptionLatestTrades.decode(fixture(r#"{"trades":{"SYN":{"c":"synthetic","p":73,"s":42,"t":"synthetic"}}}"#))?
+    let _ = alpaca.market_data.wire.OptionLatestTrades.decode(fixture(r#"{"trades":{"SYN":{"c":"synthetic","p":73,"s":42,"t":"synthetic","x":"synthetic"}}}"#))?
     assert (try alpaca.market_data.wire.OptionLatestTrades.decode(fixture("["))) is .Err(.Malformed)
 }
 
@@ -246,7 +246,7 @@ test "market_data CryptoLatestBars wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
-    let _ = alpaca.market_data.wire.CryptoLatestBars.decode(fixture(r#"{"bars":{"SYN":{"c":73,"h":73,"l":73,"n":42}}}"#))?
+    let _ = alpaca.market_data.wire.CryptoLatestBars.decode(fixture(r#"{"bars":{"SYN":{"c":73,"h":73,"l":73,"n":42,"o":73,"t":"synthetic","v":73,"vw":73}}}"#))?
     assert (try alpaca.market_data.wire.CryptoLatestBars.decode(fixture("["))) is .Err(.Malformed)
 }
 
@@ -270,7 +270,7 @@ test "market_data CryptoLatestQuotes wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
-    let _ = alpaca.market_data.wire.CryptoLatestQuotes.decode(fixture(r#"{"quotes":{"SYN":{"ap":73,"as":73,"bp":73,"bs":73}}}"#))?
+    let _ = alpaca.market_data.wire.CryptoLatestQuotes.decode(fixture(r#"{"quotes":{"SYN":{"ap":73,"as":73,"bp":73,"bs":73,"t":"synthetic"}}}"#))?
     assert (try alpaca.market_data.wire.CryptoLatestQuotes.decode(fixture("["))) is .Err(.Malformed)
 }
 
@@ -282,7 +282,7 @@ test "market_data CryptoLatestTrades wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
-    let _ = alpaca.market_data.wire.CryptoLatestTrades.decode(fixture(r#"{"trades":{"SYN":{"i":42,"p":73,"s":73,"t":"synthetic"}}}"#))?
+    let _ = alpaca.market_data.wire.CryptoLatestTrades.decode(fixture(r#"{"trades":{"SYN":{"i":42,"p":73,"s":73,"t":"synthetic","tks":"synthetic"}}}"#))?
     assert (try alpaca.market_data.wire.CryptoLatestTrades.decode(fixture("["))) is .Err(.Malformed)
 }
 
@@ -366,7 +366,7 @@ test "market_data ListEventContractContracts wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
-    let _ = alpaca.market_data.wire.ListEventContractContracts.decode(fixture(r#"{"contracts":[{"can_close_early":true,"categories":["synthetic"],"close_ts":"synthetic","contract_type":"synthetic"}],"next_page_token":"synthetic"}"#))?
+    let _ = alpaca.market_data.wire.ListEventContractContracts.decode(fixture(r#"{"contracts":[{"can_close_early":true,"categories":["synthetic"],"close_ts":"synthetic","contract_type":"synthetic","currency":"synthetic","event_symbol":"synthetic","exchange":"synthetic","exchange_status":"synthetic","expected_resolution_ts":"synthetic","latest_resolution_ts":"synthetic","open_ts":"synthetic","result":"synthetic","rules_primary":"synthetic","rules_secondary":"synthetic","settlement_ts":"synthetic","settlement_value":"synthetic","status":"synthetic","subtitle":"synthetic","symbol":"synthetic","tags":["synthetic"],"title":"synthetic","updated_at":"synthetic"}],"next_page_token":"synthetic"}"#))?
     assert (try alpaca.market_data.wire.ListEventContractContracts.decode(fixture("["))) is .Err(.Malformed)
 }
 
@@ -378,7 +378,7 @@ test "market_data ListEventContractEvents wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
-    let _ = alpaca.market_data.wire.ListEventContractEvents.decode(fixture(r#"{"events":[{"contracts":[{}],"exchange":"synthetic","series_symbol":"synthetic","subtitle":"synthetic"}],"next_page_token":"synthetic"}"#))?
+    let _ = alpaca.market_data.wire.ListEventContractEvents.decode(fixture(r#"{"events":[{"contracts":[{}],"exchange":"synthetic","series_symbol":"synthetic","subtitle":"synthetic","symbol":"synthetic","title":"synthetic","updated_at":"synthetic"}],"next_page_token":"synthetic"}"#))?
     assert (try alpaca.market_data.wire.ListEventContractEvents.decode(fixture("["))) is .Err(.Malformed)
 }
 
@@ -390,7 +390,7 @@ test "market_data EventContractLatestBars wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
-    let _ = alpaca.market_data.wire.EventContractLatestBars.decode(fixture(r#"{"bars":{"SYN":{"c":"synthetic","h":"synthetic","l":"synthetic","n":42}}}"#))?
+    let _ = alpaca.market_data.wire.EventContractLatestBars.decode(fixture(r#"{"bars":{"SYN":{"c":"synthetic","h":"synthetic","l":"synthetic","n":42,"o":"synthetic","t":"synthetic","v":"synthetic","vw":"synthetic"}}}"#))?
     assert (try alpaca.market_data.wire.EventContractLatestBars.decode(fixture("["))) is .Err(.Malformed)
 }
 
@@ -402,7 +402,7 @@ test "market_data EventContractLatestQuotes wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
-    let _ = alpaca.market_data.wire.EventContractLatestQuotes.decode(fixture(r#"{"quotes":{"SYN":{"nap":"synthetic","nas":"synthetic","nbp":"synthetic","nbs":"synthetic"}}}"#))?
+    let _ = alpaca.market_data.wire.EventContractLatestQuotes.decode(fixture(r#"{"quotes":{"SYN":{"nap":"synthetic","nas":"synthetic","nbp":"synthetic","nbs":"synthetic","t":"synthetic","x":"synthetic","yap":"synthetic","yas":"synthetic","ybp":"synthetic","ybs":"synthetic"}}}"#))?
     assert (try alpaca.market_data.wire.EventContractLatestQuotes.decode(fixture("["))) is .Err(.Malformed)
 }
 
@@ -414,7 +414,7 @@ test "market_data EventContractLatestTrades wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
-    let _ = alpaca.market_data.wire.EventContractLatestTrades.decode(fixture(r#"{"trades":{"SYN":{"p":"synthetic","s":"synthetic","t":"synthetic","tks":"synthetic"}}}"#))?
+    let _ = alpaca.market_data.wire.EventContractLatestTrades.decode(fixture(r#"{"trades":{"SYN":{"p":"synthetic","s":"synthetic","t":"synthetic","tks":"synthetic","x":"synthetic"}}}"#))?
     assert (try alpaca.market_data.wire.EventContractLatestTrades.decode(fixture("["))) is .Err(.Malformed)
 }
 
@@ -438,7 +438,7 @@ test "market_data ListEventContractSeries wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
-    let _ = alpaca.market_data.wire.ListEventContractSeries.decode(fixture(r#"{"next_page_token":"synthetic","series":[{"categories":["synthetic"],"description":"synthetic","exchange":"synthetic","recurrence_label":"synthetic"}]}"#))?
+    let _ = alpaca.market_data.wire.ListEventContractSeries.decode(fixture(r#"{"next_page_token":"synthetic","series":[{"categories":["synthetic"],"description":"synthetic","exchange":"synthetic","recurrence_label":"synthetic","series_type":"synthetic","subtitle":"synthetic","symbol":"synthetic","tags":["synthetic"],"title":"synthetic","updated_at":"synthetic"}]}"#))?
     assert (try alpaca.market_data.wire.ListEventContractSeries.decode(fixture("["))) is .Err(.Malformed)
 }
 
@@ -488,7 +488,7 @@ test "market_data StockBarSingle wire" {
     assert op.headers[0].name == "End-User-Id" && op.headers[0].value == "event-7"
     assert op.body is .None
     verify(op, 200)?
-    let _ = alpaca.market_data.wire.StockBarSingle.decode(fixture(r#"{"bars":[{"c":73,"h":73,"l":73,"n":42}],"currency":"synthetic","next_page_token":"synthetic","symbol":"synthetic"}"#))?
+    let _ = alpaca.market_data.wire.StockBarSingle.decode(fixture(r#"{"bars":[{"c":73,"h":73,"l":73,"n":42,"o":73,"t":"synthetic","v":42,"vw":73}],"currency":"synthetic","next_page_token":"synthetic","symbol":"synthetic"}"#))?
     assert (try alpaca.market_data.wire.StockBarSingle.decode(fixture("["))) is .Err(.Malformed)
 }
 
@@ -501,7 +501,7 @@ test "market_data StockLatestBarSingle wire" {
     assert op.headers[0].name == "End-User-Id" && op.headers[0].value == "event-7"
     assert op.body is .None
     verify(op, 200)?
-    let _ = alpaca.market_data.wire.StockLatestBarSingle.decode(fixture(r#"{"bar":{"c":73,"h":73,"l":73,"n":42},"currency":"synthetic","symbol":"synthetic"}"#))?
+    let _ = alpaca.market_data.wire.StockLatestBarSingle.decode(fixture(r#"{"bar":{"c":73,"h":73,"l":73,"n":42,"o":73,"t":"synthetic","v":42,"vw":73},"currency":"synthetic","symbol":"synthetic"}"#))?
     assert (try alpaca.market_data.wire.StockLatestBarSingle.decode(fixture("["))) is .Err(.Malformed)
 }
 
@@ -514,7 +514,7 @@ test "market_data StockQuoteSingle wire" {
     assert op.headers[0].name == "End-User-Id" && op.headers[0].value == "event-7"
     assert op.body is .None
     verify(op, 200)?
-    let _ = alpaca.market_data.wire.StockQuoteSingle.decode(fixture(r#"{"currency":"synthetic","next_page_token":"synthetic","quotes":[{"ap":73,"as":42,"ax":"synthetic","bp":73}],"symbol":"synthetic"}"#))?
+    let _ = alpaca.market_data.wire.StockQuoteSingle.decode(fixture(r#"{"currency":"synthetic","next_page_token":"synthetic","quotes":[{"ap":73,"as":42,"ax":"synthetic","bp":73,"bs":42,"bx":"synthetic","c":["synthetic"],"t":"synthetic","z":"synthetic"}],"symbol":"synthetic"}"#))?
     assert (try alpaca.market_data.wire.StockQuoteSingle.decode(fixture("["))) is .Err(.Malformed)
 }
 
@@ -527,7 +527,7 @@ test "market_data StockLatestQuoteSingle wire" {
     assert op.headers[0].name == "End-User-Id" && op.headers[0].value == "event-7"
     assert op.body is .None
     verify(op, 200)?
-    let _ = alpaca.market_data.wire.StockLatestQuoteSingle.decode(fixture(r#"{"currency":"synthetic","quote":{"ap":73,"as":42,"ax":"synthetic","bp":73},"symbol":"synthetic"}"#))?
+    let _ = alpaca.market_data.wire.StockLatestQuoteSingle.decode(fixture(r#"{"currency":"synthetic","quote":{"ap":73,"as":42,"ax":"synthetic","bp":73,"bs":42,"bx":"synthetic","c":["synthetic"],"t":"synthetic","z":"synthetic"},"symbol":"synthetic"}"#))?
     assert (try alpaca.market_data.wire.StockLatestQuoteSingle.decode(fixture("["))) is .Err(.Malformed)
 }
 
@@ -540,7 +540,7 @@ test "market_data StockSnapshotSingle wire" {
     assert op.headers[0].name == "End-User-Id" && op.headers[0].value == "event-7"
     assert op.body is .None
     verify(op, 200)?
-    let _ = alpaca.market_data.wire.StockSnapshotSingle.decode(fixture(r#"{"dailyBar":{"c":73,"h":73,"l":73,"n":42},"latestQuote":{"ap":73,"as":42,"ax":"synthetic","bp":73},"latestTrade":{"c":["synthetic"],"f":"synthetic","i":42,"p":73},"minuteBar":{"c":73,"h":73,"l":73,"n":42}}"#))?
+    let _ = alpaca.market_data.wire.StockSnapshotSingle.decode(fixture(r#"{"dailyBar":{"c":73,"h":73,"l":73,"n":42,"o":73,"t":"synthetic","v":42,"vw":73},"latestQuote":{"ap":73,"as":42,"ax":"synthetic","bp":73,"bs":42,"bx":"synthetic","c":["synthetic"],"t":"synthetic","z":"synthetic"},"latestTrade":{"c":["synthetic"],"f":"synthetic","i":42,"p":73,"s":42,"t":"synthetic","u":"synthetic","x":"synthetic","z":"synthetic"},"minuteBar":{"c":73,"h":73,"l":73,"n":42,"o":73,"t":"synthetic","v":42,"vw":73}}"#))?
     assert (try alpaca.market_data.wire.StockSnapshotSingle.decode(fixture("["))) is .Err(.Malformed)
 }
 
@@ -553,7 +553,7 @@ test "market_data StockTradeSingle wire" {
     assert op.headers[0].name == "End-User-Id" && op.headers[0].value == "event-7"
     assert op.body is .None
     verify(op, 200)?
-    let _ = alpaca.market_data.wire.StockTradeSingle.decode(fixture(r#"{"currency":"synthetic","next_page_token":"synthetic","symbol":"synthetic","trades":[{"c":["synthetic"],"f":"synthetic","i":42,"p":73}]}"#))?
+    let _ = alpaca.market_data.wire.StockTradeSingle.decode(fixture(r#"{"currency":"synthetic","next_page_token":"synthetic","symbol":"synthetic","trades":[{"c":["synthetic"],"f":"synthetic","i":42,"p":73,"s":42,"t":"synthetic","u":"synthetic","x":"synthetic","z":"synthetic"}]}"#))?
     assert (try alpaca.market_data.wire.StockTradeSingle.decode(fixture("["))) is .Err(.Malformed)
 }
 
@@ -566,7 +566,7 @@ test "market_data StockLatestTradeSingle wire" {
     assert op.headers[0].name == "End-User-Id" && op.headers[0].value == "event-7"
     assert op.body is .None
     verify(op, 200)?
-    let _ = alpaca.market_data.wire.StockLatestTradeSingle.decode(fixture(r#"{"currency":"synthetic","symbol":"synthetic","trade":{"c":["synthetic"],"f":"synthetic","i":42,"p":73}}"#))?
+    let _ = alpaca.market_data.wire.StockLatestTradeSingle.decode(fixture(r#"{"currency":"synthetic","symbol":"synthetic","trade":{"c":["synthetic"],"f":"synthetic","i":42,"p":73,"s":42,"t":"synthetic","u":"synthetic","x":"synthetic","z":"synthetic"}}"#))?
     assert (try alpaca.market_data.wire.StockLatestTradeSingle.decode(fixture("["))) is .Err(.Malformed)
 }
 
@@ -605,7 +605,7 @@ test "market_data StockLatestBars wire" {
     assert op.headers[0].name == "End-User-Id" && op.headers[0].value == "event-7"
     assert op.body is .None
     verify(op, 200)?
-    let _ = alpaca.market_data.wire.StockLatestBars.decode(fixture(r#"{"bars":{"SYN":{"c":73,"h":73,"l":73,"n":42}},"currency":"synthetic"}"#))?
+    let _ = alpaca.market_data.wire.StockLatestBars.decode(fixture(r#"{"bars":{"SYN":{"c":73,"h":73,"l":73,"n":42,"o":73,"t":"synthetic","v":42,"vw":73}},"currency":"synthetic"}"#))?
     assert (try alpaca.market_data.wire.StockLatestBars.decode(fixture("["))) is .Err(.Malformed)
 }
 
@@ -657,7 +657,7 @@ test "market_data StockLatestQuotes wire" {
     assert op.headers[0].name == "End-User-Id" && op.headers[0].value == "event-7"
     assert op.body is .None
     verify(op, 200)?
-    let _ = alpaca.market_data.wire.StockLatestQuotes.decode(fixture(r#"{"currency":"synthetic","quotes":{"SYN":{"ap":73,"as":42,"ax":"synthetic","bp":73}}}"#))?
+    let _ = alpaca.market_data.wire.StockLatestQuotes.decode(fixture(r#"{"currency":"synthetic","quotes":{"SYN":{"ap":73,"as":42,"ax":"synthetic","bp":73,"bs":42,"bx":"synthetic","c":["synthetic"],"t":"synthetic","z":"synthetic"}}}"#))?
     assert (try alpaca.market_data.wire.StockLatestQuotes.decode(fixture("["))) is .Err(.Malformed)
 }
 
@@ -670,7 +670,7 @@ test "market_data StockSnapshots wire" {
     assert op.headers[0].name == "End-User-Id" && op.headers[0].value == "event-7"
     assert op.body is .None
     verify(op, 200)?
-    let _ = alpaca.market_data.wire.StockSnapshots.decode(fixture(r#"{"SYN":{"dailyBar":{"c":73,"h":73,"l":73,"n":42},"latestQuote":{"ap":73,"as":42,"ax":"synthetic","bp":73},"latestTrade":{"c":["synthetic"],"f":"synthetic","i":42,"p":73},"minuteBar":{"c":73,"h":73,"l":73,"n":42}}}"#))?
+    let _ = alpaca.market_data.wire.StockSnapshots.decode(fixture(r#"{"SYN":{"dailyBar":{"c":73,"h":73,"l":73,"n":42,"o":73,"t":"synthetic","v":42,"vw":73},"latestQuote":{"ap":73,"as":42,"ax":"synthetic","bp":73,"bs":42,"bx":"synthetic","c":["synthetic"],"t":"synthetic","z":"synthetic"},"latestTrade":{"c":["synthetic"],"f":"synthetic","i":42,"p":73,"s":42,"t":"synthetic","u":"synthetic","x":"synthetic","z":"synthetic"},"minuteBar":{"c":73,"h":73,"l":73,"n":42,"o":73,"t":"synthetic","v":42,"vw":73}}}"#))?
     assert (try alpaca.market_data.wire.StockSnapshots.decode(fixture("["))) is .Err(.Malformed)
 }
 
@@ -696,7 +696,7 @@ test "market_data StockLatestTrades wire" {
     assert op.headers[0].name == "End-User-Id" && op.headers[0].value == "event-7"
     assert op.body is .None
     verify(op, 200)?
-    let _ = alpaca.market_data.wire.StockLatestTrades.decode(fixture(r#"{"currency":"synthetic","trades":{"SYN":{"c":["synthetic"],"f":"synthetic","i":42,"p":73}}}"#))?
+    let _ = alpaca.market_data.wire.StockLatestTrades.decode(fixture(r#"{"currency":"synthetic","trades":{"SYN":{"c":["synthetic"],"f":"synthetic","i":42,"p":73,"s":42,"t":"synthetic","u":"synthetic","x":"synthetic","z":"synthetic"}}}"#))?
     assert (try alpaca.market_data.wire.StockLatestTrades.decode(fixture("["))) is .Err(.Malformed)
 }
 
@@ -720,7 +720,7 @@ test "market_data StockV3LatestBars wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
-    let _ = alpaca.market_data.wire.StockV3LatestBars.decode(fixture(r#"{"bars":{"SYN":{"c":"synthetic","h":"synthetic","l":"synthetic","n":"synthetic"}}}"#))?
+    let _ = alpaca.market_data.wire.StockV3LatestBars.decode(fixture(r#"{"bars":{"SYN":{"c":"synthetic","h":"synthetic","l":"synthetic","n":"synthetic","o":"synthetic","t":"synthetic","v":"synthetic","vw":"synthetic"}}}"#))?
     assert (try alpaca.market_data.wire.StockV3LatestBars.decode(fixture("["))) is .Err(.Malformed)
 }
 
@@ -732,7 +732,7 @@ test "market_data StockV3LatestQuotes wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
-    let _ = alpaca.market_data.wire.StockV3LatestQuotes.decode(fixture(r#"{"quotes":{"SYN":{"ap":"synthetic","as":"synthetic","bp":"synthetic","bs":"synthetic"}}}"#))?
+    let _ = alpaca.market_data.wire.StockV3LatestQuotes.decode(fixture(r#"{"quotes":{"SYN":{"ap":"synthetic","as":"synthetic","bp":"synthetic","bs":"synthetic","t":"synthetic"}}}"#))?
     assert (try alpaca.market_data.wire.StockV3LatestQuotes.decode(fixture("["))) is .Err(.Malformed)
 }
 
@@ -744,7 +744,7 @@ test "market_data StockV3LatestTrades wire" {
     assert op.format == .Json
     assert op.body is .None
     verify(op, 200)?
-    let _ = alpaca.market_data.wire.StockV3LatestTrades.decode(fixture(r#"{"trades":{"SYN":{"i":"synthetic","m":"synthetic","p":"synthetic","s":"synthetic"}}}"#))?
+    let _ = alpaca.market_data.wire.StockV3LatestTrades.decode(fixture(r#"{"trades":{"SYN":{"i":"synthetic","m":"synthetic","p":"synthetic","s":"synthetic","t":"synthetic"}}}"#))?
     assert (try alpaca.market_data.wire.StockV3LatestTrades.decode(fixture("["))) is .Err(.Malformed)
 }
 

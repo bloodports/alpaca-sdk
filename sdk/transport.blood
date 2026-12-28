@@ -18,7 +18,7 @@ pub layer System: Timing needs { std.sys.Clock, std.sys.Random, std.tasks.Tasks 
         if ns < 0 { 0 } else { ns.to_u64() / 1000000000 }
     }
     fn jitter() -> u8 {
-        let data = std.sys.Random.bytes(1) catch { _ => return 0 }
+        let .Ok(data) = try std.sys.Random.bytes(1) else { return 0 }
         data[0]
     }
     fn pause(ms: u64) fails { alpaca.core.Error } {
@@ -31,7 +31,8 @@ pub layer System: Timing needs { std.sys.Clock, std.sys.Random, std.tasks.Tasks 
 
 priv fn unsigned(headers: http.ClientHeaders, key: str) -> Option<u64> {
     let .Some(s) = headers.get(key) else { return .None }
-    .Some(std.num.parse_u64(s) catch { _ => return .None })
+    let value = std.num.parse_u64(s) catch { std.Malformed {} | std.Overflow {} => return .None }
+    .Some(value)
 }
 
 pub fn limits(resp: http.ClientResponse) -> alpaca.core.Rate {
@@ -50,9 +51,14 @@ priv fn retryable(status: u16) -> bool {
 
 pub fn delay(resp: http.ClientResponse, now: u64, backoff: u64, maximum: u64) -> Option<u64> {
     let rate = limits(resp)
-    // Unknown Retry-After formats must not lead to an early replay.
-    if resp.headers.get("Retry-After") is .Some(_) && rate.retry_after is .None { return .None }
     let seconds = rate.retry_after ?? 0
+    if resp.headers.get("Retry-After") is .Some(raw) && rate.retry_after is .None {
+        let .Some(date) = http.parse_date(raw) else { return .None }
+        if date.ns > 0 {
+            let epoch = date.ns.to_u64() / 1000000000
+            if epoch > now { seconds = epoch - now }
+        }
+    }
     if resp.status == 429 || rate.remaining == .Some(0) {
         let reset = rate.reset ?? 0
         if reset > now && reset - now > seconds { seconds = reset - now }

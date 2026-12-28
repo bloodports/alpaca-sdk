@@ -274,12 +274,12 @@ pub struct AccountCreationRequest {
     @std.Json(omit_empty: true) pub trusted_contact: Option<TrustedContact> = .None,
 }
 
-@derive(std.Json)
+@derive(std.Json, Copy)
 pub struct AccountDripRequest {
     @std.Json(omit_empty: true) pub equities_dividend_reinvestments: Option<bool> = .None,
 }
 
-@derive(std.Json)
+@derive(std.Json, Copy)
 pub struct AccountDripResponse {
     @std.Json(omit_empty: true) pub equities_dividend_reinvestments: Option<bool> = .None,
 }
@@ -2840,7 +2840,7 @@ pub struct ReportsResponse {
     @std.Json(omit_empty: true) pub total_interest_penalty: Option<str> = .None,
 }
 
-@derive(std.Json)
+@derive(std.Json, Copy)
 pub struct RestrictToLiquidationReasons {
     @std.Json(omit_empty: true) pub ach_return: Option<bool> = .None,
     @std.Json(omit_empty: true) pub position_to_equity_ratio: Option<bool> = .None,

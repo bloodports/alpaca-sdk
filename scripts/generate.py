@@ -81,7 +81,8 @@ def reachable(name):
 def model_code():
     lines = [HEADER, f"namespace alpaca.models.{api}\n"]
     for name, shape in records.items():
-        lines.extend(["@derive(std.Json)", f"pub struct {title(name)} {{"])
+        copy = all(model_type(v, name) in ("bool", "u64") for v in shape["fields"].values())
+        lines.extend(["@derive(std.Json, Copy)" if copy else "@derive(std.Json)", f"pub struct {title(name)} {{"])
         for k, v in shape["fields"].items():
             field = snake(k)
             rename = f', rename: "{k}"' if field != k else ""
@@ -107,10 +108,10 @@ def example_value(schema, depth=0):
         # Exercise scalar members and one nested collection, without recursive explosions.
         out = {}
         for k, field in s["fields"].items():
-            if k.lower() in ("secret", "access_token", "password", "client_secret"):
+            if k.lower() in ("secret", "access_token", "password"):
                 continue
             out[k] = example_value(field, depth + 1)
-            if len(out) >= 4:
+            if len(out) >= 4 and all(x in out for x in s.get("required", [])):
                 break
         return out
     if "additionalProperties" in s:
@@ -168,24 +169,47 @@ def generate(op):
         else:
             for item in example if isinstance(example, list) else [example]:
                 query.append((key, str(item).lower() if typ == "bool" else str(item)))
+        conditions = []
+        if typ == "i64":
+            if "minimum" in s:
+                conditions.append(f"{arg} < {s['minimum']}")
+            if "maximum" in s:
+                conditions.append(f"{arg} > {s['maximum']}")
+        if required and typ in ("str", "Vec<str>"):
+            conditions.append(f"{arg}.is_empty()")
+        if conditions:
+            check = f'if {" || ".join(conditions)} {{ fail .Invalid }}'
+            if required:
+                steps.append(f"    {check}")
+            else:
+                steps.append(f"    if p.{attr} is .Some(x) {{ {check} }}")
         steps.append("    " + (statement if required else f"if p.{attr} is .Some(x) {{ {statement} }}"))
     body = op["request"].get("application/json")
     if body is not None:
         typ = model_type(body, prefix=prefix)
-        arg = "{}" if typ.startswith(prefix) else "[]" if typ.startswith("Vec<") else ".Null"
-        literal = typ + " {}" if arg == "{}" else arg
+        arg = json.dumps(example_value(body), separators=(",", ":"))
+        literal = f'std.json.decode<{typ}>(r#"{arg}"#)?'
+        body_checks = []
+        for key in expanded(body).get("required", []):
+            if key in expanded(body).get("fields", {}) and typ.startswith(prefix):
+                body_checks.append(f"data.{snake(key)} is .None")
+        guard = " || ".join(body_checks)
         if op["body_required"]:
             fields.append(f"    pub body: {typ},")
+            if guard:
+                steps.append(f"    if {guard.replace('data.', 'p.body.')} {{ fail .Invalid }}")
             steps.append("    r.body = .Some(std.json.encode(p.body))")
             args.append(f"body: {literal}")
         else:
             fields.append(f"    pub body: Option<{typ}> = .None,")
+            if guard:
+                steps.append(f"    if p.body is .Some(data) {{ if {guard} {{ fail .Invalid }} }}")
             steps.append("    if p.body is .Some(data) { r.body = .Some(std.json.encode(data)) }")
             args.append(f"body: .Some({literal})")
-    decl = [f'/// {op["method"]} {op["path"]}', f"pub struct {name} {{", *fields, "}",
+    decl = [f'/// {op["method"]} {op["path"]}', ("@derive(Copy)\n" if all(parameter(s) in ("bool", "i64") for s in params.values()) and body is None else "") + f"pub struct {name} {{", *fields, "}",
             f"pub fn {name}.request(p: {name}) -> alpaca.core.Request fails {{ alpaca.core.Error }} {{",
             f'    let r = alpaca.core.Request {{ family: .{family}, method: .{method}, path: "{path}", format: .{kind} }}',
-            *steps, "    r", "}"]
+            *steps, "    r.validate()?", "    r", "}"]
     if kind == "Json":
         typ = model_type(content["application/json"], prefix=prefix)
         decl.extend([f"pub fn {name}.decode(response: alpaca.core.Response) -> {typ} fails {{ alpaca.core.Error }} {{",
@@ -204,7 +228,10 @@ def generate(op):
              f'    assert op.target() == "{expected}"', f'    assert op.format == .{kind}']
     for key, value in headers:
         tests.append(f'    assert op.headers[0].name == "{key}" && op.headers[0].value == "{value}"')
-    tests.append("    assert op.body " + ('== .Some("' + ("null" if arg == ".Null" else arg) + '")' if body is not None else "is .None"))
+    if body is not None:
+        tests.append(f'    assert op.body == .Some(r#"{arg}"#)')
+    else:
+        tests.append("    assert op.body is .None")
     tests.append(f'    verify(op, {status})?')
     if kind == "Json":
         sample = json.dumps(example_value(content["application/json"]), separators=(",", ":"))

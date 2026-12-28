@@ -7,6 +7,7 @@ pub struct GetFundingWallet {
 }
 pub fn GetFundingWallet.request(p: GetFundingWallet) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1beta/accounts/${alpaca.core.segment(p.account_id)?}/funding_wallet", format: .Json }
+    r.validate()?
     r
 }
 pub fn GetFundingWallet.decode(response: alpaca.core.Response) -> alpaca.models.broker.FundingWallet fails { alpaca.core.Error } {
@@ -23,6 +24,7 @@ pub struct CreateFundingWallet {
 }
 pub fn CreateFundingWallet.request(p: CreateFundingWallet) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Post, path: "/v1beta/accounts/${alpaca.core.segment(p.account_id)?}/funding_wallet", format: .Json }
+    r.validate()?
     r
 }
 pub fn CreateFundingWallet.decode(response: alpaca.core.Response) -> alpaca.models.broker.FundingWallet fails { alpaca.core.Error } {
@@ -43,6 +45,7 @@ pub fn ListFundingDetails.request(p: ListFundingDetails) -> alpaca.core.Request 
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1beta/accounts/${alpaca.core.segment(p.account_id)?}/funding_wallet/funding_details", format: .Json }
     if p.payment_type is .Some(x) { r.param("payment_type", x) }
     if p.currency is .Some(x) { r.param("currency", x) }
+    r.validate()?
     r
 }
 pub fn ListFundingDetails.decode(response: alpaca.core.Response) -> std.json.Value fails { alpaca.core.Error } {
@@ -59,6 +62,7 @@ pub struct DeleteFundingWalletRecipientBank {
 }
 pub fn DeleteFundingWalletRecipientBank.request(p: DeleteFundingWalletRecipientBank) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Delete, path: "/v1beta/accounts/${alpaca.core.segment(p.account_id)?}/funding_wallet/recipient_bank", format: .Empty }
+    r.validate()?
     r
 }
 pub fn DeleteFundingWalletRecipientBank.execute(p: DeleteFundingWalletRecipientBank, c: alpaca.Client) -> alpaca.core.Response
@@ -72,6 +76,7 @@ pub struct GetFundingWalletRecipientBank {
 }
 pub fn GetFundingWalletRecipientBank.request(p: GetFundingWalletRecipientBank) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1beta/accounts/${alpaca.core.segment(p.account_id)?}/funding_wallet/recipient_bank", format: .Empty }
+    r.validate()?
     r
 }
 pub fn GetFundingWalletRecipientBank.execute(p: GetFundingWalletRecipientBank, c: alpaca.Client) -> alpaca.core.Response
@@ -86,7 +91,9 @@ pub struct CreateFundingWalletRecipientBank {
 }
 pub fn CreateFundingWalletRecipientBank.request(p: CreateFundingWalletRecipientBank) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Post, path: "/v1beta/accounts/${alpaca.core.segment(p.account_id)?}/funding_wallet/recipient_bank", format: .Json }
+    if p.body is .Some(data) { if data.bank_country is .None || data.currency is .None || data.bank_name is .None || data.street_address is .None || data.city is .None || data.account_number is .None { fail .Invalid } }
     if p.body is .Some(data) { r.body = .Some(std.json.encode(data)) }
+    r.validate()?
     r
 }
 pub fn CreateFundingWalletRecipientBank.decode(response: alpaca.core.Response) -> alpaca.models.broker.FundingWalletRecipientBank fails { alpaca.core.Error } {
@@ -103,6 +110,7 @@ pub struct GetFundingWalletTransfers {
 }
 pub fn GetFundingWalletTransfers.request(p: GetFundingWalletTransfers) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1beta/accounts/${alpaca.core.segment(p.account_id)?}/funding_wallet/transfers", format: .Json }
+    r.validate()?
     r
 }
 pub fn GetFundingWalletTransfers.decode(response: alpaca.core.Response) -> alpaca.models.broker.ListTransfersResponse fails { alpaca.core.Error } {
@@ -120,6 +128,7 @@ pub struct GetFundingWalletTransferById {
 }
 pub fn GetFundingWalletTransferById.request(p: GetFundingWalletTransferById) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1beta/accounts/${alpaca.core.segment(p.account_id)?}/funding_wallet/transfers/${alpaca.core.segment(p.transfer_id)?}", format: .Json }
+    r.validate()?
     r
 }
 pub fn GetFundingWalletTransferById.decode(response: alpaca.core.Response) -> alpaca.models.broker.FundingWalletTransfer fails { alpaca.core.Error } {
@@ -138,6 +147,7 @@ pub struct CreateFundingWalletWithdrawal {
 pub fn CreateFundingWalletWithdrawal.request(p: CreateFundingWalletWithdrawal) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Post, path: "/v1beta/accounts/${alpaca.core.segment(p.account_id)?}/funding_wallet/withdrawal", format: .Json }
     r.body = .Some(std.json.encode(p.body))
+    r.validate()?
     r
 }
 pub fn CreateFundingWalletWithdrawal.decode(response: alpaca.core.Response) -> alpaca.models.broker.FundingWalletTransfer fails { alpaca.core.Error } {
@@ -155,6 +165,7 @@ pub struct BatchCreateFundingWallets {
 pub fn BatchCreateFundingWallets.request(p: BatchCreateFundingWallets) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Post, path: "/v1beta/accounts/funding_wallet", format: .Json }
     r.body = .Some(std.json.encode(p.body))
+    r.validate()?
     r
 }
 pub fn BatchCreateFundingWallets.decode(response: alpaca.core.Response) -> alpaca.models.broker.BatchCreateFundingWalletResponse fails { alpaca.core.Error } {
@@ -172,6 +183,7 @@ pub struct DemoDepositFunding {
 pub fn DemoDepositFunding.request(p: DemoDepositFunding) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Post, path: "/v1beta/demo/banking/funding", format: .Json }
     r.body = .Some(std.json.encode(p.body))
+    r.validate()?
     r
 }
 pub fn DemoDepositFunding.decode(response: alpaca.core.Response) -> alpaca.models.broker.DemoFundingTransfer fails { alpaca.core.Error } {
@@ -211,6 +223,7 @@ pub fn ListAcatsTransfers.request(p: ListAcatsTransfers) -> alpaca.core.Request 
     if p.sort_by is .Some(x) { r.param("sort_by", x) }
     if p.limit is .Some(x) { r.param("limit", "${x}") }
     if p.page_token is .Some(x) { r.param("page_token", x) }
+    r.validate()?
     r
 }
 pub fn ListAcatsTransfers.decode(response: alpaca.core.Response) -> alpaca.models.broker.AcatsListTransfersResponse fails { alpaca.core.Error } {
@@ -231,6 +244,7 @@ pub fn ListAcatsTransfersByAccount.request(p: ListAcatsTransfersByAccount) -> al
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1beta1/acats/${alpaca.core.segment(p.account_id)?}", format: .Json }
     if p.limit is .Some(x) { r.param("limit", "${x}") }
     if p.page_token is .Some(x) { r.param("page_token", x) }
+    r.validate()?
     r
 }
 pub fn ListAcatsTransfersByAccount.decode(response: alpaca.core.Response) -> alpaca.models.broker.AcatsListTransfersResponse fails { alpaca.core.Error } {
@@ -248,7 +262,9 @@ pub struct RequestAcatsTransfer {
 }
 pub fn RequestAcatsTransfer.request(p: RequestAcatsTransfer) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Post, path: "/v1beta1/acats/${alpaca.core.segment(p.account_id)?}", format: .Json }
+    if p.body.contra_account_details is .None || p.body.transfer_details is .None || p.body.ip_address is .None || p.body.signed_at is .None { fail .Invalid }
     r.body = .Some(std.json.encode(p.body))
+    r.validate()?
     r
 }
 pub fn RequestAcatsTransfer.decode(response: alpaca.core.Response) -> alpaca.models.broker.AcatsInitiateTransferResponse fails { alpaca.core.Error } {
@@ -266,6 +282,7 @@ pub struct GetAcatsTransfer {
 }
 pub fn GetAcatsTransfer.request(p: GetAcatsTransfer) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1beta1/acats/${alpaca.core.segment(p.account_id)?}/${alpaca.core.segment(p.acats_id)?}", format: .Json }
+    r.validate()?
     r
 }
 pub fn GetAcatsTransfer.decode(response: alpaca.core.Response) -> alpaca.models.broker.AcatsTransfer fails { alpaca.core.Error } {
@@ -283,6 +300,7 @@ pub struct ListAcatsAssets {
 }
 pub fn ListAcatsAssets.request(p: ListAcatsAssets) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1beta1/acats/${alpaca.core.segment(p.account_id)?}/${alpaca.core.segment(p.acats_id)?}/assets", format: .Json }
+    r.validate()?
     r
 }
 pub fn ListAcatsAssets.decode(response: alpaca.core.Response) -> Vec<alpaca.models.broker.AcatsAsset> fails { alpaca.core.Error } {
@@ -294,10 +312,12 @@ pub fn ListAcatsAssets.execute(p: ListAcatsAssets, c: alpaca.Client) -> Vec<alpa
 }
 
 /// GET /v1beta1/acats/contrabrokers
+@derive(Copy)
 pub struct ListAcatsContraBrokers {
 }
 pub fn ListAcatsContraBrokers.request(p: ListAcatsContraBrokers) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1beta1/acats/contrabrokers", format: .Json }
+    r.validate()?
     r
 }
 pub fn ListAcatsContraBrokers.decode(response: alpaca.core.Response) -> alpaca.models.broker.AcatsListContraBrokersResponse fails { alpaca.core.Error } {
@@ -316,6 +336,7 @@ pub struct GetV1beta1LogosSymbol {
 pub fn GetV1beta1LogosSymbol.request(p: GetV1beta1LogosSymbol) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1beta1/logos/${alpaca.core.segment(p.symbol)?}", format: .Empty }
     if p.placeholder is .Some(x) { r.param("placeholder", x) }
+    r.validate()?
     r
 }
 pub fn GetV1beta1LogosSymbol.execute(p: GetV1beta1LogosSymbol, c: alpaca.Client) -> alpaca.core.Response
@@ -340,6 +361,7 @@ pub fn GetAllAccounts.request(p: GetAllAccounts) -> alpaca.core.Request fails { 
     if p.status is .Some(x) { r.param("status", x) }
     if p.sort is .Some(x) { r.param("sort", x) }
     if p.entities is .Some(x) { r.param("entities", x) }
+    r.validate()?
     r
 }
 pub fn GetAllAccounts.decode(response: alpaca.core.Response) -> Vec<alpaca.models.broker.AccountExtended> fails { alpaca.core.Error } {
@@ -357,6 +379,7 @@ pub struct CreateAccount {
 pub fn CreateAccount.request(p: CreateAccount) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Post, path: "/v1/accounts", format: .Json }
     r.body = .Some(std.json.encode(p.body))
+    r.validate()?
     r
 }
 pub fn CreateAccount.decode(response: alpaca.core.Response) -> alpaca.models.broker.Account fails { alpaca.core.Error } {
@@ -373,6 +396,7 @@ pub struct GetAccount {
 }
 pub fn GetAccount.request(p: GetAccount) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/accounts/${alpaca.core.segment(p.account_id)?}", format: .Json }
+    r.validate()?
     r
 }
 pub fn GetAccount.decode(response: alpaca.core.Response) -> alpaca.models.broker.AccountExtended fails { alpaca.core.Error } {
@@ -391,6 +415,7 @@ pub struct PatchAccount {
 pub fn PatchAccount.request(p: PatchAccount) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Patch, path: "/v1/accounts/${alpaca.core.segment(p.account_id)?}", format: .Json }
     r.body = .Some(std.json.encode(p.body))
+    r.validate()?
     r
 }
 pub fn PatchAccount.decode(response: alpaca.core.Response) -> alpaca.models.broker.AccountExtended fails { alpaca.core.Error } {
@@ -409,6 +434,7 @@ pub struct GetAccountAchRelationships {
 pub fn GetAccountAchRelationships.request(p: GetAccountAchRelationships) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/accounts/${alpaca.core.segment(p.account_id)?}/ach_relationships", format: .Json }
     if p.statuses is .Some(x) { r.param("statuses", x) }
+    r.validate()?
     r
 }
 pub fn GetAccountAchRelationships.decode(response: alpaca.core.Response) -> Vec<alpaca.models.broker.AchRelationship> fails { alpaca.core.Error } {
@@ -426,7 +452,9 @@ pub struct CreateAchRelationshipForAccount {
 }
 pub fn CreateAchRelationshipForAccount.request(p: CreateAchRelationshipForAccount) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Post, path: "/v1/accounts/${alpaca.core.segment(p.account_id)?}/ach_relationships", format: .Json }
+    if p.body.account_owner_name is .None || p.body.bank_account_type is .None || p.body.bank_account_number is .None || p.body.bank_routing_number is .None { fail .Invalid }
     r.body = .Some(std.json.encode(p.body))
+    r.validate()?
     r
 }
 pub fn CreateAchRelationshipForAccount.decode(response: alpaca.core.Response) -> alpaca.models.broker.AchRelationship fails { alpaca.core.Error } {
@@ -444,6 +472,7 @@ pub struct DeleteAchRelationshipFromAccount {
 }
 pub fn DeleteAchRelationshipFromAccount.request(p: DeleteAchRelationshipFromAccount) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Delete, path: "/v1/accounts/${alpaca.core.segment(p.account_id)?}/ach_relationships/${alpaca.core.segment(p.ach_relationship_id)?}", format: .Empty }
+    r.validate()?
     r
 }
 pub fn DeleteAchRelationshipFromAccount.execute(p: DeleteAchRelationshipFromAccount, c: alpaca.Client) -> alpaca.core.Response
@@ -457,6 +486,7 @@ pub struct PostV1AccountsAccountIdActionsClose {
 }
 pub fn PostV1AccountsAccountIdActionsClose.request(p: PostV1AccountsAccountIdActionsClose) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Post, path: "/v1/accounts/${alpaca.core.segment(p.account_id)?}/actions/close", format: .Empty }
+    r.validate()?
     r
 }
 pub fn PostV1AccountsAccountIdActionsClose.execute(p: PostV1AccountsAccountIdActionsClose, c: alpaca.Client) -> alpaca.core.Response
@@ -470,6 +500,7 @@ pub struct GetV1AccountsAccountIdCip {
 }
 pub fn GetV1AccountsAccountIdCip.request(p: GetV1AccountsAccountIdCip) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/accounts/${alpaca.core.segment(p.account_id)?}/cip", format: .Json }
+    r.validate()?
     r
 }
 pub fn GetV1AccountsAccountIdCip.decode(response: alpaca.core.Response) -> alpaca.models.broker.CipInfo fails { alpaca.core.Error } {
@@ -488,6 +519,7 @@ pub struct PostV1AccountsAccountIdCip {
 pub fn PostV1AccountsAccountIdCip.request(p: PostV1AccountsAccountIdCip) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Post, path: "/v1/accounts/${alpaca.core.segment(p.account_id)?}/cip", format: .Empty }
     if p.body is .Some(data) { r.body = .Some(std.json.encode(data)) }
+    r.validate()?
     r
 }
 pub fn PostV1AccountsAccountIdCip.execute(p: PostV1AccountsAccountIdCip, c: alpaca.Client) -> alpaca.core.Response
@@ -507,6 +539,7 @@ pub fn GetDocsForAccount.request(p: GetDocsForAccount) -> alpaca.core.Request fa
     if p.start is .Some(x) { r.param("start", x) }
     if p.end is .Some(x) { r.param("end", x) }
     if p.field_type is .Some(x) { r.param("type", x) }
+    r.validate()?
     r
 }
 pub fn GetDocsForAccount.decode(response: alpaca.core.Response) -> Vec<alpaca.models.broker.AccountDocument> fails { alpaca.core.Error } {
@@ -524,6 +557,7 @@ pub struct DownloadDocFromAccount {
 }
 pub fn DownloadDocFromAccount.request(p: DownloadDocFromAccount) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/accounts/${alpaca.core.segment(p.account_id)?}/documents/${alpaca.core.segment(p.document_id)?}/download", format: .Redirect }
+    r.validate()?
     r
 }
 pub fn DownloadDocFromAccount.execute(p: DownloadDocFromAccount, c: alpaca.Client) -> alpaca.core.Response
@@ -539,6 +573,7 @@ pub struct UploadDocToAccount {
 pub fn UploadDocToAccount.request(p: UploadDocToAccount) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Post, path: "/v1/accounts/${alpaca.core.segment(p.account_id)?}/documents/upload", format: .Empty }
     r.body = .Some(std.json.encode(p.body))
+    r.validate()?
     r
 }
 pub fn UploadDocToAccount.execute(p: UploadDocToAccount, c: alpaca.Client) -> alpaca.core.Response
@@ -553,6 +588,7 @@ pub struct GetV1AccountsAccountIdDocumentsW8benDocumentIdDownload {
 }
 pub fn GetV1AccountsAccountIdDocumentsW8benDocumentIdDownload.request(p: GetV1AccountsAccountIdDocumentsW8benDocumentIdDownload) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/accounts/${alpaca.core.segment(p.account_id)?}/documents/w8ben/${alpaca.core.segment(p.document_id)?}/download", format: .Redirect }
+    r.validate()?
     r
 }
 pub fn GetV1AccountsAccountIdDocumentsW8benDocumentIdDownload.execute(p: GetV1AccountsAccountIdDocumentsW8benDocumentIdDownload, c: alpaca.Client) -> alpaca.core.Response
@@ -567,7 +603,9 @@ pub struct PatchV1AccountsAccountIdOnfidoSdk {
 }
 pub fn PatchV1AccountsAccountIdOnfidoSdk.request(p: PatchV1AccountsAccountIdOnfidoSdk) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Patch, path: "/v1/accounts/${alpaca.core.segment(p.account_id)?}/onfido/sdk", format: .Empty }
+    if p.body is .Some(data) { if data.outcome is .None || data.token is .None { fail .Invalid } }
     if p.body is .Some(data) { r.body = .Some(std.json.encode(data)) }
+    r.validate()?
     r
 }
 pub fn PatchV1AccountsAccountIdOnfidoSdk.execute(p: PatchV1AccountsAccountIdOnfidoSdk, c: alpaca.Client) -> alpaca.core.Response
@@ -585,6 +623,7 @@ pub fn GetV1AccountsAccountIdOnfidoSdkTokens.request(p: GetV1AccountsAccountIdOn
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/accounts/${alpaca.core.segment(p.account_id)?}/onfido/sdk/tokens", format: .Json }
     if p.referrer is .Some(x) { r.param("referrer", x) }
     if p.platform is .Some(x) { r.param("platform", x) }
+    r.validate()?
     r
 }
 pub fn GetV1AccountsAccountIdOnfidoSdkTokens.decode(response: alpaca.core.Response) -> alpaca.models.broker.GetV1AccountsAccountIdOnfidoSdkTokensResult fails { alpaca.core.Error } {
@@ -603,6 +642,7 @@ pub struct RequestOptionsForAccount {
 pub fn RequestOptionsForAccount.request(p: RequestOptionsForAccount) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Post, path: "/v1/accounts/${alpaca.core.segment(p.account_id)?}/options/approval", format: .Json }
     r.body = .Some(std.json.encode(p.body))
+    r.validate()?
     r
 }
 pub fn RequestOptionsForAccount.decode(response: alpaca.core.Response) -> alpaca.models.broker.OptionsApprovalResponse fails { alpaca.core.Error } {
@@ -623,6 +663,7 @@ pub fn GetRecipientBanks.request(p: GetRecipientBanks) -> alpaca.core.Request fa
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/accounts/${alpaca.core.segment(p.account_id)?}/recipient_banks", format: .Json }
     if p.status is .Some(x) { r.param("status", x) }
     if p.bank_name is .Some(x) { r.param("bank_name", x) }
+    r.validate()?
     r
 }
 pub fn GetRecipientBanks.decode(response: alpaca.core.Response) -> Vec<alpaca.models.broker.Bank> fails { alpaca.core.Error } {
@@ -640,7 +681,9 @@ pub struct CreateRecipientBank {
 }
 pub fn CreateRecipientBank.request(p: CreateRecipientBank) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Post, path: "/v1/accounts/${alpaca.core.segment(p.account_id)?}/recipient_banks", format: .Json }
+    if p.body.name is .None || p.body.bank_code is .None || p.body.bank_code_type is .None || p.body.account_number is .None { fail .Invalid }
     r.body = .Some(std.json.encode(p.body))
+    r.validate()?
     r
 }
 pub fn CreateRecipientBank.decode(response: alpaca.core.Response) -> alpaca.models.broker.Bank fails { alpaca.core.Error } {
@@ -658,6 +701,7 @@ pub struct DeleteRecipientBank {
 }
 pub fn DeleteRecipientBank.request(p: DeleteRecipientBank) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Delete, path: "/v1/accounts/${alpaca.core.segment(p.account_id)?}/recipient_banks/${alpaca.core.segment(p.bank_id)?}", format: .Empty }
+    r.validate()?
     r
 }
 pub fn DeleteRecipientBank.execute(p: DeleteRecipientBank, c: alpaca.Client) -> alpaca.core.Response
@@ -672,7 +716,9 @@ pub struct PostTokenizationCallbackMint {
 }
 pub fn PostTokenizationCallbackMint.request(p: PostTokenizationCallbackMint) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Post, path: "/v1/accounts/${alpaca.core.segment(p.account_id)?}/tokenization/callback/mint", format: .Json }
+    if p.body.tokenization_request_id is .None || p.body.tx_hash is .None { fail .Invalid }
     r.body = .Some(std.json.encode(p.body))
+    r.validate()?
     r
 }
 pub fn PostTokenizationCallbackMint.decode(response: alpaca.core.Response) -> alpaca.models.broker.TokenizationRequest fails { alpaca.core.Error } {
@@ -692,7 +738,9 @@ pub struct PostTokenizationRedeem {
 pub fn PostTokenizationRedeem.request(p: PostTokenizationRedeem) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Post, path: "/v1/accounts/${alpaca.core.segment(p.account_id)?}/tokenization/callback/redeem", format: .Json }
     if p.idempotency_key is .Some(x) { r.header("Idempotency-Key", x) }
+    if p.body.issuer_request_id is .None || p.body.underlying_symbol is .None || p.body.token_symbol is .None || p.body.qty is .None || p.body.network is .None || p.body.wallet_address is .None || p.body.tx_hash is .None { fail .Invalid }
     r.body = .Some(std.json.encode(p.body))
+    r.validate()?
     r
 }
 pub fn PostTokenizationRedeem.decode(response: alpaca.core.Response) -> alpaca.models.broker.TokenizationRedeemResponse fails { alpaca.core.Error } {
@@ -712,7 +760,9 @@ pub struct PostTokenizationMintBroker {
 pub fn PostTokenizationMintBroker.request(p: PostTokenizationMintBroker) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Post, path: "/v1/accounts/${alpaca.core.segment(p.account_id)?}/tokenization/mint", format: .Json }
     if p.idempotency_key is .Some(x) { r.header("Idempotency-Key", x) }
+    if p.body.underlying_symbol is .None || p.body.qty is .None || p.body.issuer is .None || p.body.network is .None || p.body.wallet_address is .None { fail .Invalid }
     r.body = .Some(std.json.encode(p.body))
+    r.validate()?
     r
 }
 pub fn PostTokenizationMintBroker.decode(response: alpaca.core.Response) -> alpaca.models.broker.TokenizationMintResponse fails { alpaca.core.Error } {
@@ -744,7 +794,9 @@ pub fn GetTokenizationRequestsBroker.request(p: GetTokenizationRequestsBroker) -
     if p.network is .Some(x) { r.param("network", x) }
     if p.after is .Some(x) { r.param("after", x) }
     if p.before is .Some(x) { r.param("before", x) }
+    if p.limit is .Some(x) { if x < 1 || x > 500 { fail .Invalid } }
     if p.limit is .Some(x) { r.param("limit", "${x}") }
+    r.validate()?
     r
 }
 pub fn GetTokenizationRequestsBroker.decode(response: alpaca.core.Response) -> Vec<alpaca.models.broker.TokenizationRequest> fails { alpaca.core.Error } {
@@ -762,6 +814,7 @@ pub struct GetTokenizationRequestByIdBroker {
 }
 pub fn GetTokenizationRequestByIdBroker.request(p: GetTokenizationRequestByIdBroker) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/accounts/${alpaca.core.segment(p.account_id)?}/tokenization/requests/${alpaca.core.segment(p.tokenization_request_id)?}", format: .Json }
+    r.validate()?
     r
 }
 pub fn GetTokenizationRequestByIdBroker.decode(response: alpaca.core.Response) -> alpaca.models.broker.TokenizationRequest fails { alpaca.core.Error } {
@@ -779,7 +832,9 @@ pub struct GetTokenizationRequestByClientRequestIdBroker {
 }
 pub fn GetTokenizationRequestByClientRequestIdBroker.request(p: GetTokenizationRequestByClientRequestIdBroker) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/accounts/${alpaca.core.segment(p.account_id)?}/tokenization/requests:by_client_request_id", format: .Json }
+    if p.client_request_id.is_empty() { fail .Invalid }
     r.param("client_request_id", p.client_request_id)
+    r.validate()?
     r
 }
 pub fn GetTokenizationRequestByClientRequestIdBroker.decode(response: alpaca.core.Response) -> alpaca.models.broker.TokenizationRequest fails { alpaca.core.Error } {
@@ -797,7 +852,9 @@ pub struct GetTokenizationRequestByIssuerRequestIdBroker {
 }
 pub fn GetTokenizationRequestByIssuerRequestIdBroker.request(p: GetTokenizationRequestByIssuerRequestIdBroker) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/accounts/${alpaca.core.segment(p.account_id)?}/tokenization/requests:by_issuer_request_id", format: .Json }
+    if p.issuer_request_id.is_empty() { fail .Invalid }
     r.param("issuer_request_id", p.issuer_request_id)
+    r.validate()?
     r
 }
 pub fn GetTokenizationRequestByIssuerRequestIdBroker.decode(response: alpaca.core.Response) -> alpaca.models.broker.TokenizationRequest fails { alpaca.core.Error } {
@@ -820,6 +877,7 @@ pub fn GetTransfersForAccount.request(p: GetTransfersForAccount) -> alpaca.core.
     if p.direction is .Some(x) { r.param("direction", x) }
     if p.limit is .Some(x) { r.param("limit", "${x}") }
     if p.offset is .Some(x) { r.param("offset", "${x}") }
+    r.validate()?
     r
 }
 pub fn GetTransfersForAccount.decode(response: alpaca.core.Response) -> Vec<alpaca.models.broker.Transfer> fails { alpaca.core.Error } {
@@ -839,7 +897,9 @@ pub struct CreateTransferForAccount {
 pub fn CreateTransferForAccount.request(p: CreateTransferForAccount) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Post, path: "/v1/accounts/${alpaca.core.segment(p.account_id)?}/transfers", format: .Json }
     if p.idempotency_key is .Some(x) { r.header("Idempotency-Key", x) }
+    if p.body.transfer_type is .None || p.body.amount is .None || p.body.direction is .None { fail .Invalid }
     r.body = .Some(std.json.encode(p.body))
+    r.validate()?
     r
 }
 pub fn CreateTransferForAccount.decode(response: alpaca.core.Response) -> alpaca.models.broker.Transfer fails { alpaca.core.Error } {
@@ -857,6 +917,7 @@ pub struct DeleteTransfer {
 }
 pub fn DeleteTransfer.request(p: DeleteTransfer) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Delete, path: "/v1/accounts/${alpaca.core.segment(p.account_id)?}/transfers/${alpaca.core.segment(p.transfer_id)?}", format: .Empty }
+    r.validate()?
     r
 }
 pub fn DeleteTransfer.execute(p: DeleteTransfer, c: alpaca.Client) -> alpaca.core.Response
@@ -876,6 +937,7 @@ pub fn ListCryptoFundingWallets.request(p: ListCryptoFundingWallets) -> alpaca.c
     if p.asset is .Some(x) { r.param("asset", x) }
     if p.chain is .Some(x) { r.param("chain", x) }
     if p.network is .Some(x) { r.param("network", x) }
+    r.validate()?
     r
 }
 pub fn ListCryptoFundingWallets.decode(response: alpaca.core.Response) -> alpaca.models.broker.CryptoWallet fails { alpaca.core.Error } {
@@ -892,6 +954,7 @@ pub struct ListCryptoFundingTransfers {
 }
 pub fn ListCryptoFundingTransfers.request(p: ListCryptoFundingTransfers) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/accounts/${alpaca.core.segment(p.account_id)?}/wallets/transfers", format: .Json }
+    r.validate()?
     r
 }
 pub fn ListCryptoFundingTransfers.decode(response: alpaca.core.Response) -> alpaca.models.broker.CryptoTransfer fails { alpaca.core.Error } {
@@ -909,7 +972,9 @@ pub struct CreateCryptoTransferForAccount {
 }
 pub fn CreateCryptoTransferForAccount.request(p: CreateCryptoTransferForAccount) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Post, path: "/v1/accounts/${alpaca.core.segment(p.account_id)?}/wallets/transfers", format: .Json }
+    if p.body.amount is .None || p.body.address is .None || p.body.asset is .None { fail .Invalid }
     r.body = .Some(std.json.encode(p.body))
+    r.validate()?
     r
 }
 pub fn CreateCryptoTransferForAccount.decode(response: alpaca.core.Response) -> alpaca.models.broker.CryptoTransfer fails { alpaca.core.Error } {
@@ -927,6 +992,7 @@ pub struct GetCryptoFundingTransfer {
 }
 pub fn GetCryptoFundingTransfer.request(p: GetCryptoFundingTransfer) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/accounts/${alpaca.core.segment(p.account_id)?}/wallets/transfers/${alpaca.core.segment(p.transfer_id)?}", format: .Json }
+    r.validate()?
     r
 }
 pub fn GetCryptoFundingTransfer.decode(response: alpaca.core.Response) -> alpaca.models.broker.CryptoTransfer fails { alpaca.core.Error } {
@@ -943,6 +1009,7 @@ pub struct ListWhitelistedAddress {
 }
 pub fn ListWhitelistedAddress.request(p: ListWhitelistedAddress) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/accounts/${alpaca.core.segment(p.account_id)?}/wallets/whitelists", format: .Json }
+    r.validate()?
     r
 }
 pub fn ListWhitelistedAddress.decode(response: alpaca.core.Response) -> alpaca.models.broker.WhitelistedAddress fails { alpaca.core.Error } {
@@ -961,6 +1028,7 @@ pub struct CreateWhitelistedAddress {
 pub fn CreateWhitelistedAddress.request(p: CreateWhitelistedAddress) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Post, path: "/v1/accounts/${alpaca.core.segment(p.account_id)?}/wallets/whitelists", format: .Json }
     r.body = .Some(std.json.encode(p.body))
+    r.validate()?
     r
 }
 pub fn CreateWhitelistedAddress.decode(response: alpaca.core.Response) -> alpaca.models.broker.WhitelistedAddress fails { alpaca.core.Error } {
@@ -978,6 +1046,7 @@ pub struct DeleteWhitelistedAddress {
 }
 pub fn DeleteWhitelistedAddress.request(p: DeleteWhitelistedAddress) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Delete, path: "/v1/accounts/${alpaca.core.segment(p.account_id)?}/wallets/whitelists/${alpaca.core.segment(p.whitelisted_address_id)?}", format: .Empty }
+    r.validate()?
     r
 }
 pub fn DeleteWhitelistedAddress.execute(p: DeleteWhitelistedAddress, c: alpaca.Client) -> alpaca.core.Response
@@ -993,7 +1062,9 @@ pub struct UpdateWhitelistedAddressTravelRuleInfo {
 }
 pub fn UpdateWhitelistedAddressTravelRuleInfo.request(p: UpdateWhitelistedAddressTravelRuleInfo) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Patch, path: "/v1/accounts/${alpaca.core.segment(p.account_id)?}/wallets/whitelists/${alpaca.core.segment(p.whitelisted_address_id)?}/travel-rule-info", format: .Empty }
+    if p.body.travel_rule_info is .None { fail .Invalid }
     r.body = .Some(std.json.encode(p.body))
+    r.validate()?
     r
 }
 pub fn UpdateWhitelistedAddressTravelRuleInfo.execute(p: UpdateWhitelistedAddressTravelRuleInfo, c: alpaca.Client) -> alpaca.core.Response
@@ -1024,8 +1095,10 @@ pub fn GetAccountActivities.request(p: GetAccountActivities) -> alpaca.core.Requ
     if p.until is .Some(x) { r.param("until", x) }
     if p.after is .Some(x) { r.param("after", x) }
     if p.direction is .Some(x) { r.param("direction", x) }
+    if p.page_size is .Some(x) { if x < 1 || x > 100 { fail .Invalid } }
     if p.page_size is .Some(x) { r.param("page_size", "${x}") }
     if p.page_token is .Some(x) { r.param("page_token", x) }
+    r.validate()?
     r
 }
 pub fn GetAccountActivities.decode(response: alpaca.core.Response) -> Vec<alpaca.models.broker.Activity> fails { alpaca.core.Error } {
@@ -1056,8 +1129,10 @@ pub fn GetAccountActivitiesByType.request(p: GetAccountActivitiesByType) -> alpa
     if p.until is .Some(x) { r.param("until", x) }
     if p.after is .Some(x) { r.param("after", x) }
     if p.direction is .Some(x) { r.param("direction", x) }
+    if p.page_size is .Some(x) { if x < 1 || x > 100 { fail .Invalid } }
     if p.page_size is .Some(x) { r.param("page_size", "${x}") }
     if p.page_token is .Some(x) { r.param("page_token", x) }
+    r.validate()?
     r
 }
 pub fn GetAccountActivitiesByType.decode(response: alpaca.core.Response) -> Vec<alpaca.models.broker.Activity> fails { alpaca.core.Error } {
@@ -1069,10 +1144,12 @@ pub fn GetAccountActivitiesByType.execute(p: GetAccountActivitiesByType, c: alpa
 }
 
 /// GET /v1/accounts/ira_excess_contributions
+@derive(Copy)
 pub struct ListIraExcessContributions {
 }
 pub fn ListIraExcessContributions.request(p: ListIraExcessContributions) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/accounts/ira_excess_contributions", format: .Json }
+    r.validate()?
     r
 }
 pub fn ListIraExcessContributions.decode(response: alpaca.core.Response) -> Vec<alpaca.models.broker.OvercontributedIraAccount> fails { alpaca.core.Error } {
@@ -1098,8 +1175,10 @@ pub fn RequestListOptionsApprovals.request(p: RequestListOptionsApprovals) -> al
     if p.requested_level is .Some(x) { r.param("requested_level", "${x}") }
     if p.approved_level is .Some(x) { r.param("approved_level", "${x}") }
     if p.status is .Some(x) { r.param("status", x) }
+    if p.page_size is .Some(x) { if x < 1 || x > 1000 { fail .Invalid } }
     if p.page_size is .Some(x) { r.param("page_size", "${x}") }
     if p.page_token is .Some(x) { r.param("page_token", x) }
+    r.validate()?
     r
 }
 pub fn RequestListOptionsApprovals.decode(response: alpaca.core.Response) -> alpaca.models.broker.OptionsApprovalsList fails { alpaca.core.Error } {
@@ -1111,12 +1190,14 @@ pub fn RequestListOptionsApprovals.execute(p: RequestListOptionsApprovals, c: al
 }
 
 /// GET /v1/accounts/positions
+@derive(Copy)
 pub struct GetV1AccountsPositions {
     pub page: Option<i64> = .None,
 }
 pub fn GetV1AccountsPositions.request(p: GetV1AccountsPositions) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/accounts/positions", format: .Json }
     if p.page is .Some(x) { r.param("page", "${x}") }
+    r.validate()?
     r
 }
 pub fn GetV1AccountsPositions.decode(response: alpaca.core.Response) -> alpaca.models.broker.GetV1AccountsPositionsResult fails { alpaca.core.Error } {
@@ -1134,6 +1215,7 @@ pub struct CreateAgreement {
 pub fn CreateAgreement.request(p: CreateAgreement) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Post, path: "/v1/agreements", format: .Json }
     r.body = .Some(std.json.encode(p.body))
+    r.validate()?
     r
 }
 pub fn CreateAgreement.decode(response: alpaca.core.Response) -> alpaca.models.broker.SignedAgreement fails { alpaca.core.Error } {
@@ -1155,6 +1237,7 @@ pub fn GetAssets.request(p: GetAssets) -> alpaca.core.Request fails { alpaca.cor
     if p.status is .Some(x) { r.param("status", x) }
     if p.asset_class is .Some(x) { r.param("asset_class", x) }
     if p.attributes is .Some(x) { r.param("attributes", std.text.join(x, ",")) }
+    r.validate()?
     r
 }
 pub fn GetAssets.decode(response: alpaca.core.Response) -> Vec<alpaca.models.broker.Asset> fails { alpaca.core.Error } {
@@ -1171,6 +1254,7 @@ pub struct GetAssetBySymbolOrId {
 }
 pub fn GetAssetBySymbolOrId.request(p: GetAssetBySymbolOrId) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/assets/${alpaca.core.segment(p.symbol_or_asset_id)?}", format: .Json }
+    r.validate()?
     r
 }
 pub fn GetAssetBySymbolOrId.decode(response: alpaca.core.Response) -> alpaca.models.broker.Asset fails { alpaca.core.Error } {
@@ -1187,7 +1271,9 @@ pub struct GetAssetEntryRequirements {
 }
 pub fn GetAssetEntryRequirements.request(p: GetAssetEntryRequirements) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/assets/entry-requirements", format: .Json }
+    if p.symbols.is_empty() { fail .Invalid }
     r.param("symbols", p.symbols)
+    r.validate()?
     r
 }
 pub fn GetAssetEntryRequirements.decode(response: alpaca.core.Response) -> Vec<alpaca.models.broker.AssetEntryRequirements> fails { alpaca.core.Error } {
@@ -1211,6 +1297,7 @@ pub fn UsCorporates.request(p: UsCorporates) -> alpaca.core.Request fails { alpa
     if p.isins is .Some(x) { r.param("isins", x) }
     if p.cusips is .Some(x) { r.param("cusips", x) }
     if p.tickers is .Some(x) { r.param("tickers", x) }
+    r.validate()?
     r
 }
 pub fn UsCorporates.decode(response: alpaca.core.Response) -> alpaca.models.broker.UsCorporatesResp fails { alpaca.core.Error } {
@@ -1234,6 +1321,7 @@ pub fn UsTreasuries.request(p: UsTreasuries) -> alpaca.core.Request fails { alpa
     if p.bond_status is .Some(x) { r.param("bond_status", x) }
     if p.cusips is .Some(x) { r.param("cusips", x) }
     if p.isins is .Some(x) { r.param("isins", x) }
+    r.validate()?
     r
 }
 pub fn UsTreasuries.decode(response: alpaca.core.Response) -> alpaca.models.broker.UsTreasuriesResp fails { alpaca.core.Error } {
@@ -1255,6 +1343,7 @@ pub fn LegacyCalendar.request(p: LegacyCalendar) -> alpaca.core.Request fails { 
     if p.start is .Some(x) { r.param("start", x) }
     if p.end is .Some(x) { r.param("end", x) }
     if p.date_type is .Some(x) { r.param("date_type", x) }
+    r.validate()?
     r
 }
 pub fn LegacyCalendar.decode(response: alpaca.core.Response) -> Vec<alpaca.models.broker.LegacyCalendarDay> fails { alpaca.core.Error } {
@@ -1266,10 +1355,12 @@ pub fn LegacyCalendar.execute(p: LegacyCalendar, c: alpaca.Client) -> Vec<alpaca
 }
 
 /// GET /v1/cash_interest/apr_tiers
+@derive(Copy)
 pub struct GetV1ListAprTiers {
 }
 pub fn GetV1ListAprTiers.request(p: GetV1ListAprTiers) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/cash_interest/apr_tiers", format: .Json }
+    r.validate()?
     r
 }
 pub fn GetV1ListAprTiers.decode(response: alpaca.core.Response) -> alpaca.models.broker.ListAprTiersResponse fails { alpaca.core.Error } {
@@ -1281,10 +1372,12 @@ pub fn GetV1ListAprTiers.execute(p: GetV1ListAprTiers, c: alpaca.Client) -> alpa
 }
 
 /// GET /v1/clock
+@derive(Copy)
 pub struct LegacyClock {
 }
 pub fn LegacyClock.request(p: LegacyClock) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/clock", format: .Json }
+    r.validate()?
     r
 }
 pub fn LegacyClock.decode(response: alpaca.core.Response) -> alpaca.models.broker.LegacyClock fails { alpaca.core.Error } {
@@ -1306,12 +1399,16 @@ pub struct GetCorporateAnnouncements {
 }
 pub fn GetCorporateAnnouncements.request(p: GetCorporateAnnouncements) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/corporate_actions/announcements", format: .Json }
+    if p.ca_types.is_empty() { fail .Invalid }
     r.param("ca_types", p.ca_types)
+    if p.since.is_empty() { fail .Invalid }
     r.param("since", p.since)
+    if p.until.is_empty() { fail .Invalid }
     r.param("until", p.until)
     if p.symbol is .Some(x) { r.param("symbol", x) }
     if p.cusip is .Some(x) { r.param("cusip", x) }
     if p.date_type is .Some(x) { r.param("date_type", x) }
+    r.validate()?
     r
 }
 pub fn GetCorporateAnnouncements.decode(response: alpaca.core.Response) -> Vec<alpaca.models.broker.Announcement> fails { alpaca.core.Error } {
@@ -1328,6 +1425,7 @@ pub struct GetGetV1CorporateActionsAnnouncementsId {
 }
 pub fn GetGetV1CorporateActionsAnnouncementsId.request(p: GetGetV1CorporateActionsAnnouncementsId) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/corporate_actions/announcements/${alpaca.core.segment(p.id)?}", format: .Empty }
+    r.validate()?
     r
 }
 pub fn GetGetV1CorporateActionsAnnouncementsId.execute(p: GetGetV1CorporateActionsAnnouncementsId, c: alpaca.Client) -> alpaca.core.Response
@@ -1336,10 +1434,12 @@ pub fn GetGetV1CorporateActionsAnnouncementsId.execute(p: GetGetV1CorporateActio
 }
 
 /// GET /v1/country-info
+@derive(Copy)
 pub struct QueryCountryInfos {
 }
 pub fn QueryCountryInfos.request(p: QueryCountryInfos) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/country-info", format: .Json }
+    r.validate()?
     r
 }
 pub fn QueryCountryInfos.decode(response: alpaca.core.Response) -> Map<str, alpaca.models.broker.CountryInfo> fails { alpaca.core.Error } {
@@ -1369,6 +1469,7 @@ pub fn SubscribeToAccountStatusSse.request(p: SubscribeToAccountStatusSse) -> al
     if p.since_ulid is .Some(x) { r.param("since_ulid", x) }
     if p.until_ulid is .Some(x) { r.param("until_ulid", x) }
     if p.id is .Some(x) { r.param("id", x) }
+    r.validate()?
     r
 }
 
@@ -1391,6 +1492,7 @@ pub fn SubscribeToJournalStatusSse.request(p: SubscribeToJournalStatusSse) -> al
     if p.since_ulid is .Some(x) { r.param("since_ulid", x) }
     if p.until_ulid is .Some(x) { r.param("until_ulid", x) }
     if p.id is .Some(x) { r.param("id", x) }
+    r.validate()?
     r
 }
 
@@ -1417,6 +1519,7 @@ pub fn GetV1EventsNta.request(p: GetV1EventsNta) -> alpaca.core.Request fails { 
     if p.until_ulid is .Some(x) { r.param("until_ulid", x) }
     if p.include_preprocessing is .Some(x) { r.param("include_preprocessing", "${x}") }
     if p.group_id is .Some(x) { r.param("group_id", x) }
+    r.validate()?
     r
 }
 
@@ -1437,6 +1540,7 @@ pub fn SubscribeToTransferStatusSse.request(p: SubscribeToTransferStatusSse) -> 
     if p.until_id is .Some(x) { r.param("until_id", "${x}") }
     if p.since_ulid is .Some(x) { r.param("since_ulid", x) }
     if p.until_ulid is .Some(x) { r.param("until_ulid", x) }
+    r.validate()?
     r
 }
 
@@ -1450,6 +1554,7 @@ pub fn GetV1FpslAnalyticsAccountLoans.request(p: GetV1FpslAnalyticsAccountLoans)
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/fpsl/analytics/${alpaca.core.segment(p.account_id)?}/loans", format: .Json }
     if p.start is .Some(x) { r.param("start", x) }
     if p.end is .Some(x) { r.param("end", x) }
+    r.validate()?
     r
 }
 pub fn GetV1FpslAnalyticsAccountLoans.decode(response: alpaca.core.Response) -> alpaca.models.broker.FpslAnalyticsLoansResponse fails { alpaca.core.Error } {
@@ -1474,7 +1579,9 @@ pub fn GetV1ListFpslLoans.request(p: GetV1ListFpslLoans) -> alpaca.core.Request 
     if p.start is .Some(x) { r.param("start", x) }
     if p.end is .Some(x) { r.param("end", x) }
     if p.page_token is .Some(x) { r.param("page_token", x) }
+    if p.limit is .Some(x) { if x < 1 || x > 10000 { fail .Invalid } }
     if p.limit is .Some(x) { r.param("limit", "${x}") }
+    r.validate()?
     r
 }
 pub fn GetV1ListFpslLoans.decode(response: alpaca.core.Response) -> alpaca.models.broker.ListFpslLoansResponse fails { alpaca.core.Error } {
@@ -1486,10 +1593,12 @@ pub fn GetV1ListFpslLoans.execute(p: GetV1ListFpslLoans, c: alpaca.Client) -> al
 }
 
 /// GET /v1/fpsl/tiers
+@derive(Copy)
 pub struct GetV1ListFpslTiers {
 }
 pub fn GetV1ListFpslTiers.request(p: GetV1ListFpslTiers) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/fpsl/tiers", format: .Json }
+    r.validate()?
     r
 }
 pub fn GetV1ListFpslTiers.decode(response: alpaca.core.Response) -> Vec<alpaca.models.broker.FpslTier> fails { alpaca.core.Error } {
@@ -1515,12 +1624,15 @@ pub fn GetV1InstantFundingList.request(p: GetV1InstantFundingList) -> alpaca.cor
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/instant_funding", format: .Json }
     if p.sort_by is .Some(x) { r.param("sort_by", x) }
     if p.sort_order is .Some(x) { r.param("sort_order", x) }
+    if p.limit is .Some(x) { if x < 1 || x > 100 { fail .Invalid } }
     if p.limit is .Some(x) { r.param("limit", "${x}") }
+    if p.offset is .Some(x) { if x < 1 { fail .Invalid } }
     if p.offset is .Some(x) { r.param("offset", "${x}") }
     if p.system_date is .Some(x) { r.param("system_date", x) }
     if p.deadline is .Some(x) { r.param("deadline", x) }
     if p.status is .Some(x) { r.param("status", x) }
     if p.before is .Some(x) { r.param("before", x) }
+    r.validate()?
     r
 }
 pub fn GetV1InstantFundingList.decode(response: alpaca.core.Response) -> Vec<alpaca.models.broker.InstantFunding> fails { alpaca.core.Error } {
@@ -1539,7 +1651,9 @@ pub struct PostV1InstantFunding {
 pub fn PostV1InstantFunding.request(p: PostV1InstantFunding) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Post, path: "/v1/instant_funding", format: .Json }
     if p.idempotency_key is .Some(x) { r.header("Idempotency-Key", x) }
+    if p.body.account_no is .None || p.body.source_account_no is .None || p.body.amount is .None { fail .Invalid }
     r.body = .Some(std.json.encode(p.body))
+    r.validate()?
     r
 }
 pub fn PostV1InstantFunding.decode(response: alpaca.core.Response) -> alpaca.models.broker.InstantFunding fails { alpaca.core.Error } {
@@ -1556,6 +1670,7 @@ pub struct DeleteV1InstantFundingSingle {
 }
 pub fn DeleteV1InstantFundingSingle.request(p: DeleteV1InstantFundingSingle) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Delete, path: "/v1/instant_funding/${alpaca.core.segment(p.instant_funding_id)?}", format: .Empty }
+    r.validate()?
     r
 }
 pub fn DeleteV1InstantFundingSingle.execute(p: DeleteV1InstantFundingSingle, c: alpaca.Client) -> alpaca.core.Response
@@ -1569,6 +1684,7 @@ pub struct GetV1InstantFundingSingle {
 }
 pub fn GetV1InstantFundingSingle.request(p: GetV1InstantFundingSingle) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/instant_funding/${alpaca.core.segment(p.instant_funding_id)?}", format: .Json }
+    r.validate()?
     r
 }
 pub fn GetV1InstantFundingSingle.decode(response: alpaca.core.Response) -> alpaca.models.broker.InstantFunding fails { alpaca.core.Error } {
@@ -1580,10 +1696,12 @@ pub fn GetV1InstantFundingSingle.execute(p: GetV1InstantFundingSingle, c: alpaca
 }
 
 /// GET /v1/instant_funding/limits
+@derive(Copy)
 pub struct GetV1InstantFundingCorrespondentLimits {
 }
 pub fn GetV1InstantFundingCorrespondentLimits.request(p: GetV1InstantFundingCorrespondentLimits) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/instant_funding/limits", format: .Json }
+    r.validate()?
     r
 }
 pub fn GetV1InstantFundingCorrespondentLimits.decode(response: alpaca.core.Response) -> alpaca.models.broker.CorrespondentLimit fails { alpaca.core.Error } {
@@ -1600,7 +1718,9 @@ pub struct GetV1InstantFundingAccountLimits {
 }
 pub fn GetV1InstantFundingAccountLimits.request(p: GetV1InstantFundingAccountLimits) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/instant_funding/limits/accounts", format: .Json }
+    if p.account_numbers.is_empty() { fail .Invalid }
     r.param("account_numbers", std.text.join(p.account_numbers, ","))
+    r.validate()?
     r
 }
 pub fn GetV1InstantFundingAccountLimits.decode(response: alpaca.core.Response) -> Vec<alpaca.models.broker.AccountLimit> fails { alpaca.core.Error } {
@@ -1620,6 +1740,7 @@ pub fn GetV1InstantFundingReports.request(p: GetV1InstantFundingReports) -> alpa
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/instant_funding/reports", format: .Json }
     if p.report_type is .Some(x) { r.param("report_type", x) }
     if p.system_date is .Some(x) { r.param("system_date", x) }
+    r.validate()?
     r
 }
 pub fn GetV1InstantFundingReports.decode(response: alpaca.core.Response) -> Vec<alpaca.models.broker.ReportsResponse> fails { alpaca.core.Error } {
@@ -1639,8 +1760,10 @@ pub struct GetV1InstantFundingSettlements {
 pub fn GetV1InstantFundingSettlements.request(p: GetV1InstantFundingSettlements) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/instant_funding/settlements", format: .Json }
     if p.statuses is .Some(x) { r.param("statuses", x) }
+    if p.limit is .Some(x) { if x < 1 || x > 1000 { fail .Invalid } }
     if p.limit is .Some(x) { r.param("limit", "${x}") }
     if p.page_token is .Some(x) { r.param("page_token", x) }
+    r.validate()?
     r
 }
 pub fn GetV1InstantFundingSettlements.decode(response: alpaca.core.Response) -> alpaca.models.broker.SettlementsResponse fails { alpaca.core.Error } {
@@ -1657,7 +1780,9 @@ pub struct PostV1InstantFundingSettlements {
 }
 pub fn PostV1InstantFundingSettlements.request(p: PostV1InstantFundingSettlements) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Post, path: "/v1/instant_funding/settlements", format: .Json }
+    if p.body.transfers is .None { fail .Invalid }
     r.body = .Some(std.json.encode(p.body))
+    r.validate()?
     r
 }
 pub fn PostV1InstantFundingSettlements.decode(response: alpaca.core.Response) -> alpaca.models.broker.SettlementResponse fails { alpaca.core.Error } {
@@ -1674,6 +1799,7 @@ pub struct GetV1InstantFundingSettlementsSingle {
 }
 pub fn GetV1InstantFundingSettlementsSingle.request(p: GetV1InstantFundingSettlementsSingle) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/instant_funding/settlements/${alpaca.core.segment(p.settlement_id)?}", format: .Json }
+    r.validate()?
     r
 }
 pub fn GetV1InstantFundingSettlementsSingle.decode(response: alpaca.core.Response) -> alpaca.models.broker.SettlementResponse fails { alpaca.core.Error } {
@@ -1695,8 +1821,10 @@ pub fn ListIpoOfferings.request(p: ListIpoOfferings) -> alpaca.core.Request fail
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/ipos", format: .Json }
     if p.availability is .Some(x) { r.param("availability", x) }
     if p.ticker is .Some(x) { r.param("ticker", x) }
+    if p.limit is .Some(x) { if x < 1 || x > 200 { fail .Invalid } }
     if p.limit is .Some(x) { r.param("limit", "${x}") }
     if p.page_token is .Some(x) { r.param("page_token", x) }
+    r.validate()?
     r
 }
 pub fn ListIpoOfferings.decode(response: alpaca.core.Response) -> alpaca.models.broker.IpoOfferingListResponse fails { alpaca.core.Error } {
@@ -1713,6 +1841,7 @@ pub struct GetIpoOffering {
 }
 pub fn GetIpoOffering.request(p: GetIpoOffering) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/ipos/${alpaca.core.segment(p.offering_reference)?}", format: .Json }
+    r.validate()?
     r
 }
 pub fn GetIpoOffering.decode(response: alpaca.core.Response) -> alpaca.models.broker.IpoOfferingResponse fails { alpaca.core.Error } {
@@ -1732,8 +1861,10 @@ pub struct GetV1JitSettlements {
 pub fn GetV1JitSettlements.request(p: GetV1JitSettlements) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/jit/settlements", format: .Json }
     if p.statuses is .Some(x) { r.param("statuses", x) }
+    if p.limit is .Some(x) { if x < 1 || x > 1000 { fail .Invalid } }
     if p.limit is .Some(x) { r.param("limit", "${x}") }
     if p.page_token is .Some(x) { r.param("page_token", x) }
+    r.validate()?
     r
 }
 pub fn GetV1JitSettlements.decode(response: alpaca.core.Response) -> alpaca.models.broker.SettlementsResponse fails { alpaca.core.Error } {
@@ -1750,7 +1881,9 @@ pub struct PostV1JitSettlements {
 }
 pub fn PostV1JitSettlements.request(p: PostV1JitSettlements) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Post, path: "/v1/jit/settlements", format: .Json }
+    if p.body.currency is .None || p.body.asset_class is .None || p.body.accounts is .None { fail .Invalid }
     r.body = .Some(std.json.encode(p.body))
+    r.validate()?
     r
 }
 pub fn PostV1JitSettlements.decode(response: alpaca.core.Response) -> alpaca.models.broker.SettlementResponse fails { alpaca.core.Error } {
@@ -1767,6 +1900,7 @@ pub struct GetV1JitSettlementsSingle {
 }
 pub fn GetV1JitSettlementsSingle.request(p: GetV1JitSettlementsSingle) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/jit/settlements/${alpaca.core.segment(p.settlement_id)?}", format: .Json }
+    r.validate()?
     r
 }
 pub fn GetV1JitSettlementsSingle.decode(response: alpaca.core.Response) -> alpaca.models.broker.SettlementResponse fails { alpaca.core.Error } {
@@ -1796,6 +1930,7 @@ pub fn GetAllJournals.request(p: GetAllJournals) -> alpaca.core.Request fails { 
     if p.to_account is .Some(x) { r.param("to_account", x) }
     if p.from_account is .Some(x) { r.param("from_account", x) }
     if p.limit is .Some(x) { r.param("limit", "${x}") }
+    r.validate()?
     r
 }
 pub fn GetAllJournals.decode(response: alpaca.core.Response) -> Vec<std.json.Value> fails { alpaca.core.Error } {
@@ -1814,7 +1949,9 @@ pub struct CreateJournal {
 pub fn CreateJournal.request(p: CreateJournal) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Post, path: "/v1/journals", format: .Json }
     if p.idempotency_key is .Some(x) { r.header("Idempotency-Key", x) }
+    if p.body.to_account is .None || p.body.from_account is .None || p.body.entry_type is .None { fail .Invalid }
     r.body = .Some(std.json.encode(p.body))
+    r.validate()?
     r
 }
 pub fn CreateJournal.decode(response: alpaca.core.Response) -> std.json.Value fails { alpaca.core.Error } {
@@ -1831,6 +1968,7 @@ pub struct DeleteJournalById {
 }
 pub fn DeleteJournalById.request(p: DeleteJournalById) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Delete, path: "/v1/journals/${alpaca.core.segment(p.journal_id)?}", format: .Empty }
+    r.validate()?
     r
 }
 pub fn DeleteJournalById.execute(p: DeleteJournalById, c: alpaca.Client) -> alpaca.core.Response
@@ -1844,6 +1982,7 @@ pub struct GetV1JournalsJournalId {
 }
 pub fn GetV1JournalsJournalId.request(p: GetV1JournalsJournalId) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/journals/${alpaca.core.segment(p.journal_id)?}", format: .Json }
+    r.validate()?
     r
 }
 pub fn GetV1JournalsJournalId.decode(response: alpaca.core.Response) -> std.json.Value fails { alpaca.core.Error } {
@@ -1862,7 +2001,9 @@ pub struct CreateBatchJournal {
 pub fn CreateBatchJournal.request(p: CreateBatchJournal) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Post, path: "/v1/journals/batch", format: .Json }
     if p.idempotency_key is .Some(x) { r.header("Idempotency-Key", x) }
+    if p.body.entry_type is .None || p.body.from_account is .None || p.body.entries is .None { fail .Invalid }
     r.body = .Some(std.json.encode(p.body))
+    r.validate()?
     r
 }
 pub fn CreateBatchJournal.decode(response: alpaca.core.Response) -> Vec<std.json.Value> fails { alpaca.core.Error } {
@@ -1880,6 +2021,7 @@ pub struct PostV1JournalsReverseBatch {
 pub fn PostV1JournalsReverseBatch.request(p: PostV1JournalsReverseBatch) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Post, path: "/v1/journals/reverse_batch", format: .Json }
     if p.body is .Some(data) { r.body = .Some(std.json.encode(data)) }
+    r.validate()?
     r
 }
 pub fn PostV1JournalsReverseBatch.decode(response: alpaca.core.Response) -> Vec<alpaca.models.broker.Jnlc> fails { alpaca.core.Error } {
@@ -1896,7 +2038,9 @@ pub struct AuthorizeOAuthToken {
 }
 pub fn AuthorizeOAuthToken.request(p: AuthorizeOAuthToken) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Post, path: "/v1/oauth/authorize", format: .Json }
+    if p.body.client_id is .None || p.body.client_secret is .None || p.body.redirect_uri is .None || p.body.field_scope is .None || p.body.account_id is .None { fail .Invalid }
     r.body = .Some(std.json.encode(p.body))
+    r.validate()?
     r
 }
 pub fn AuthorizeOAuthToken.decode(response: alpaca.core.Response) -> alpaca.models.broker.AuthorizeOAuthTokenResponse fails { alpaca.core.Error } {
@@ -1919,6 +2063,7 @@ pub fn GetOAuthClient.request(p: GetOAuthClient) -> alpaca.core.Request fails { 
     if p.response_type is .Some(x) { r.param("response_type", x) }
     if p.redirect_uri is .Some(x) { r.param("redirect_uri", x) }
     if p.field_scope is .Some(x) { r.param("scope", x) }
+    r.validate()?
     r
 }
 pub fn GetOAuthClient.decode(response: alpaca.core.Response) -> alpaca.models.broker.OathClientResponse fails { alpaca.core.Error } {
@@ -1935,7 +2080,9 @@ pub struct IssueOAuthToken {
 }
 pub fn IssueOAuthToken.request(p: IssueOAuthToken) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Post, path: "/v1/oauth/token", format: .Json }
+    if p.body.client_id is .None || p.body.client_secret is .None || p.body.redirect_uri is .None || p.body.field_scope is .None || p.body.account_id is .None { fail .Invalid }
     r.body = .Some(std.json.encode(p.body))
+    r.validate()?
     r
 }
 pub fn IssueOAuthToken.decode(response: alpaca.core.Response) -> alpaca.models.broker.IssueOAuthTokenResponse fails { alpaca.core.Error } {
@@ -1979,6 +2126,7 @@ pub fn GetOptionsContracts.request(p: GetOptionsContracts) -> alpaca.core.Reques
     if p.page_token is .Some(x) { r.param("page_token", x) }
     if p.limit is .Some(x) { r.param("limit", "${x}") }
     if p.ppind is .Some(x) { r.param("ppind", "${x}") }
+    r.validate()?
     r
 }
 pub fn GetOptionsContracts.decode(response: alpaca.core.Response) -> alpaca.models.broker.GetOptionsContractsResult fails { alpaca.core.Error } {
@@ -1995,6 +2143,7 @@ pub struct GetOptionContractSymbolOrId {
 }
 pub fn GetOptionContractSymbolOrId.request(p: GetOptionContractSymbolOrId) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/options/contracts/${alpaca.core.segment(p.symbol_or_id)?}", format: .Json }
+    r.validate()?
     r
 }
 pub fn GetOptionContractSymbolOrId.decode(response: alpaca.core.Response) -> alpaca.models.broker.OptionContract fails { alpaca.core.Error } {
@@ -2020,6 +2169,7 @@ pub fn GetV1RebalancingPortfolios.request(p: GetV1RebalancingPortfolios) -> alpa
     if p.symbol is .Some(x) { r.param("symbol", x) }
     if p.portfolio_id is .Some(x) { r.param("portfolio_id", x) }
     if p.status is .Some(x) { r.param("status", x) }
+    r.validate()?
     r
 }
 pub fn GetV1RebalancingPortfolios.decode(response: alpaca.core.Response) -> Vec<alpaca.models.broker.Portfolio> fails { alpaca.core.Error } {
@@ -2037,6 +2187,7 @@ pub struct PostV1RebalancingPortfolios {
 pub fn PostV1RebalancingPortfolios.request(p: PostV1RebalancingPortfolios) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Post, path: "/v1/rebalancing/portfolios", format: .Json }
     if p.body is .Some(data) { r.body = .Some(std.json.encode(data)) }
+    r.validate()?
     r
 }
 pub fn PostV1RebalancingPortfolios.decode(response: alpaca.core.Response) -> alpaca.models.broker.Portfolio fails { alpaca.core.Error } {
@@ -2053,6 +2204,7 @@ pub struct DeleteV1RebalancingPortfoliosPortfolioId {
 }
 pub fn DeleteV1RebalancingPortfoliosPortfolioId.request(p: DeleteV1RebalancingPortfoliosPortfolioId) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Delete, path: "/v1/rebalancing/portfolios/${alpaca.core.segment(p.portfolio_id)?}", format: .Empty }
+    r.validate()?
     r
 }
 pub fn DeleteV1RebalancingPortfoliosPortfolioId.execute(p: DeleteV1RebalancingPortfoliosPortfolioId, c: alpaca.Client) -> alpaca.core.Response
@@ -2066,6 +2218,7 @@ pub struct GetV1RebalancingPortfoliosPortfolioId {
 }
 pub fn GetV1RebalancingPortfoliosPortfolioId.request(p: GetV1RebalancingPortfoliosPortfolioId) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/rebalancing/portfolios/${alpaca.core.segment(p.portfolio_id)?}", format: .Json }
+    r.validate()?
     r
 }
 pub fn GetV1RebalancingPortfoliosPortfolioId.decode(response: alpaca.core.Response) -> alpaca.models.broker.Portfolio fails { alpaca.core.Error } {
@@ -2084,6 +2237,7 @@ pub struct PatchV1RebalancingPortfoliosPortfolioId {
 pub fn PatchV1RebalancingPortfoliosPortfolioId.request(p: PatchV1RebalancingPortfoliosPortfolioId) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Patch, path: "/v1/rebalancing/portfolios/${alpaca.core.segment(p.portfolio_id)?}", format: .Json }
     if p.body is .Some(data) { r.body = .Some(std.json.encode(data)) }
+    r.validate()?
     r
 }
 pub fn PatchV1RebalancingPortfoliosPortfolioId.decode(response: alpaca.core.Response) -> alpaca.models.broker.Portfolio fails { alpaca.core.Error } {
@@ -2107,8 +2261,11 @@ pub fn GetV1RebalancingRuns.request(p: GetV1RebalancingRuns) -> alpaca.core.Requ
     if p.account_id is .Some(x) { r.param("account_id", x) }
     if p.status is .Some(x) { r.param("status", x) }
     if p.field_type is .Some(x) { r.param("type", x) }
+    if p.page_token is .Some(x) { if x < 0 || x > 1000000 { fail .Invalid } }
     if p.page_token is .Some(x) { r.param("page_token", "${x}") }
+    if p.limit is .Some(x) { if x < 1 { fail .Invalid } }
     if p.limit is .Some(x) { r.param("limit", "${x}") }
+    r.validate()?
     r
 }
 pub fn GetV1RebalancingRuns.decode(response: alpaca.core.Response) -> alpaca.models.broker.GetV1RebalancingRunsResult fails { alpaca.core.Error } {
@@ -2125,7 +2282,9 @@ pub struct PostV1RebalancingRuns {
 }
 pub fn PostV1RebalancingRuns.request(p: PostV1RebalancingRuns) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Post, path: "/v1/rebalancing/runs", format: .Empty }
+    if p.body.account_id is .None || p.body.field_type is .None { fail .Invalid }
     r.body = .Some(std.json.encode(p.body))
+    r.validate()?
     r
 }
 pub fn PostV1RebalancingRuns.execute(p: PostV1RebalancingRuns, c: alpaca.Client) -> alpaca.core.Response
@@ -2139,6 +2298,7 @@ pub struct DeleteV1RebalancingRunsRunId {
 }
 pub fn DeleteV1RebalancingRunsRunId.request(p: DeleteV1RebalancingRunsRunId) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Delete, path: "/v1/rebalancing/runs/${alpaca.core.segment(p.run_id)?}", format: .Empty }
+    r.validate()?
     r
 }
 pub fn DeleteV1RebalancingRunsRunId.execute(p: DeleteV1RebalancingRunsRunId, c: alpaca.Client) -> alpaca.core.Response
@@ -2152,6 +2312,7 @@ pub struct GetV1RebalancingRunsRunId {
 }
 pub fn GetV1RebalancingRunsRunId.request(p: GetV1RebalancingRunsRunId) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/rebalancing/runs/${alpaca.core.segment(p.run_id)?}", format: .Json }
+    r.validate()?
     r
 }
 pub fn GetV1RebalancingRunsRunId.decode(response: alpaca.core.Response) -> alpaca.models.broker.PortfolioRun fails { alpaca.core.Error } {
@@ -2173,8 +2334,11 @@ pub fn GetV1RebalancingSubscriptions.request(p: GetV1RebalancingSubscriptions) -
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/rebalancing/subscriptions", format: .Json }
     if p.account_id is .Some(x) { r.param("account_id", x) }
     if p.portfolio_id is .Some(x) { r.param("portfolio_id", x) }
+    if p.page_token is .Some(x) { if x < 0 || x > 1000000 { fail .Invalid } }
     if p.page_token is .Some(x) { r.param("page_token", "${x}") }
+    if p.limit is .Some(x) { if x < 1 { fail .Invalid } }
     if p.limit is .Some(x) { r.param("limit", "${x}") }
+    r.validate()?
     r
 }
 pub fn GetV1RebalancingSubscriptions.decode(response: alpaca.core.Response) -> alpaca.models.broker.GetV1RebalancingSubscriptionsResult fails { alpaca.core.Error } {
@@ -2192,6 +2356,7 @@ pub struct PostV1RebalancingSubscriptions {
 pub fn PostV1RebalancingSubscriptions.request(p: PostV1RebalancingSubscriptions) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Post, path: "/v1/rebalancing/subscriptions", format: .Json }
     if p.body is .Some(data) { r.body = .Some(std.json.encode(data)) }
+    r.validate()?
     r
 }
 pub fn PostV1RebalancingSubscriptions.decode(response: alpaca.core.Response) -> alpaca.models.broker.PortfolioSubscription fails { alpaca.core.Error } {
@@ -2208,6 +2373,7 @@ pub struct DeleteV1RebalancingSubscriptionsSubscriptionId {
 }
 pub fn DeleteV1RebalancingSubscriptionsSubscriptionId.request(p: DeleteV1RebalancingSubscriptionsSubscriptionId) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Delete, path: "/v1/rebalancing/subscriptions/${alpaca.core.segment(p.subscription_id)?}", format: .Empty }
+    r.validate()?
     r
 }
 pub fn DeleteV1RebalancingSubscriptionsSubscriptionId.execute(p: DeleteV1RebalancingSubscriptionsSubscriptionId, c: alpaca.Client) -> alpaca.core.Response
@@ -2221,6 +2387,7 @@ pub struct GetV1RebalancingSubscriptionsSubscriptionId {
 }
 pub fn GetV1RebalancingSubscriptionsSubscriptionId.request(p: GetV1RebalancingSubscriptionsSubscriptionId) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/rebalancing/subscriptions/${alpaca.core.segment(p.subscription_id)?}", format: .Json }
+    r.validate()?
     r
 }
 pub fn GetV1RebalancingSubscriptionsSubscriptionId.decode(response: alpaca.core.Response) -> alpaca.models.broker.PortfolioSubscription fails { alpaca.core.Error } {
@@ -2239,9 +2406,11 @@ pub struct GetV1ReportingEodAggregatePositions {
 }
 pub fn GetV1ReportingEodAggregatePositions.request(p: GetV1ReportingEodAggregatePositions) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/reporting/eod/aggregate_positions", format: .Json }
+    if p.date.is_empty() { fail .Invalid }
     r.param("date", p.date)
     if p.symbols is .Some(x) { r.param("symbols", x) }
     if p.firm_accounts is .Some(x) { r.param("firm_accounts", x) }
+    r.validate()?
     r
 }
 pub fn GetV1ReportingEodAggregatePositions.decode(response: alpaca.core.Response) -> Vec<alpaca.models.broker.AggregatePositionResponse> fails { alpaca.core.Error } {
@@ -2269,8 +2438,10 @@ pub fn GetV1GetEodCashInterestReport.request(p: GetV1GetEodCashInterestReport) -
     if p.after is .Some(x) { r.param("after", x) }
     if p.before is .Some(x) { r.param("before", x) }
     if p.direction is .Some(x) { r.param("direction", x) }
+    if p.page_size is .Some(x) { if x < 1 || x > 10000 { fail .Invalid } }
     if p.page_size is .Some(x) { r.param("page_size", "${x}") }
     if p.page_token is .Some(x) { r.param("page_token", x) }
+    r.validate()?
     r
 }
 pub fn GetV1GetEodCashInterestReport.decode(response: alpaca.core.Response) -> alpaca.models.broker.EoDCashInterestReportResponse fails { alpaca.core.Error } {
@@ -2296,6 +2467,7 @@ pub fn GetV1ReportingEodPositions.request(p: GetV1ReportingEodPositions) -> alpa
     if p.asof is .Some(x) { r.param("asof", x) }
     if p.page_token is .Some(x) { r.param("page_token", x) }
     if p.limit is .Some(x) { r.param("limit", "${x}") }
+    r.validate()?
     r
 }
 pub fn GetV1ReportingEodPositions.decode(response: alpaca.core.Response) -> alpaca.models.broker.GetV1ReportingEodPositionsResult fails { alpaca.core.Error } {
@@ -2312,7 +2484,9 @@ pub struct CreateIncomingWire {
 }
 pub fn CreateIncomingWire.request(p: CreateIncomingWire) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Post, path: "/v1/testing/incoming_wires", format: .Json }
+    if p.body.amount is .None || p.body.wire_instructions is .None { fail .Invalid }
     r.body = .Some(std.json.encode(p.body))
+    r.validate()?
     r
 }
 pub fn CreateIncomingWire.decode(response: alpaca.core.Response) -> alpaca.models.broker.SimulatedIncomingWire fails { alpaca.core.Error } {
@@ -2329,6 +2503,7 @@ pub struct GetTradingAccount {
 }
 pub fn GetTradingAccount.request(p: GetTradingAccount) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/trading/accounts/${alpaca.core.segment(p.account_id)?}/account", format: .Json }
+    r.validate()?
     r
 }
 pub fn GetTradingAccount.decode(response: alpaca.core.Response) -> alpaca.models.broker.TradeAccount fails { alpaca.core.Error } {
@@ -2347,6 +2522,7 @@ pub struct PatchPatchV1TradingAccountsAccountIdAccountConfigurations {
 pub fn PatchPatchV1TradingAccountsAccountIdAccountConfigurations.request(p: PatchPatchV1TradingAccountsAccountIdAccountConfigurations) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Patch, path: "/v1/trading/accounts/${alpaca.core.segment(p.account_id)?}/account/configurations", format: .Json }
     if p.body is .Some(data) { r.body = .Some(std.json.encode(data)) }
+    r.validate()?
     r
 }
 pub fn PatchPatchV1TradingAccountsAccountIdAccountConfigurations.decode(response: alpaca.core.Response) -> alpaca.models.broker.AccountConfigurations fails { alpaca.core.Error } {
@@ -2383,6 +2559,7 @@ pub fn GetV1TradingAccountsAccountIdAccountPortfolioHistory.request(p: GetV1Trad
     if p.cashflow_types is .Some(x) { r.param("cashflow_types", x) }
     if p.date_start is .Some(x) { r.param("date_start", x) }
     if p.date_end is .Some(x) { r.param("date_end", x) }
+    r.validate()?
     r
 }
 pub fn GetV1TradingAccountsAccountIdAccountPortfolioHistory.decode(response: alpaca.core.Response) -> alpaca.models.broker.PortfolioHistory fails { alpaca.core.Error } {
@@ -2399,6 +2576,7 @@ pub struct GetV1AccountTradingLimits {
 }
 pub fn GetV1AccountTradingLimits.request(p: GetV1AccountTradingLimits) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/trading/accounts/${alpaca.core.segment(p.account_id)?}/limits", format: .Json }
+    r.validate()?
     r
 }
 pub fn GetV1AccountTradingLimits.decode(response: alpaca.core.Response) -> alpaca.models.broker.AccountTradingLimit fails { alpaca.core.Error } {
@@ -2415,6 +2593,7 @@ pub struct DeleteAllOrdersForAccount {
 }
 pub fn DeleteAllOrdersForAccount.request(p: DeleteAllOrdersForAccount) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Delete, path: "/v1/trading/accounts/${alpaca.core.segment(p.account_id)?}/orders", format: .Json }
+    r.validate()?
     r
 }
 pub fn DeleteAllOrdersForAccount.decode(response: alpaca.core.Response) -> Vec<alpaca.models.broker.OrderClosedResponse> fails { alpaca.core.Error } {
@@ -2453,6 +2632,7 @@ pub fn GetAllOrdersForAccount.request(p: GetAllOrdersForAccount) -> alpaca.core.
     if p.qty_above is .Some(x) { r.param("qty_above", x) }
     if p.qty_below is .Some(x) { r.param("qty_below", x) }
     if p.subtag is .Some(x) { r.param("subtag", x) }
+    r.validate()?
     r
 }
 pub fn GetAllOrdersForAccount.decode(response: alpaca.core.Response) -> Vec<alpaca.models.broker.Order> fails { alpaca.core.Error } {
@@ -2470,7 +2650,9 @@ pub struct CreateOrderForAccount {
 }
 pub fn CreateOrderForAccount.request(p: CreateOrderForAccount) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Post, path: "/v1/trading/accounts/${alpaca.core.segment(p.account_id)?}/orders", format: .Json }
+    if p.body.field_type is .None || p.body.time_in_force is .None { fail .Invalid }
     r.body = .Some(std.json.encode(p.body))
+    r.validate()?
     r
 }
 pub fn CreateOrderForAccount.decode(response: alpaca.core.Response) -> alpaca.models.broker.Order fails { alpaca.core.Error } {
@@ -2488,6 +2670,7 @@ pub struct DeleteOrderForAccount {
 }
 pub fn DeleteOrderForAccount.request(p: DeleteOrderForAccount) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Delete, path: "/v1/trading/accounts/${alpaca.core.segment(p.account_id)?}/orders/${alpaca.core.segment(p.order_id)?}", format: .Empty }
+    r.validate()?
     r
 }
 pub fn DeleteOrderForAccount.execute(p: DeleteOrderForAccount, c: alpaca.Client) -> alpaca.core.Response
@@ -2502,6 +2685,7 @@ pub struct GetOrderForAccount {
 }
 pub fn GetOrderForAccount.request(p: GetOrderForAccount) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/trading/accounts/${alpaca.core.segment(p.account_id)?}/orders/${alpaca.core.segment(p.order_id)?}", format: .Json }
+    r.validate()?
     r
 }
 pub fn GetOrderForAccount.decode(response: alpaca.core.Response) -> alpaca.models.broker.Order fails { alpaca.core.Error } {
@@ -2521,6 +2705,7 @@ pub struct ReplaceOrderForAccount {
 pub fn ReplaceOrderForAccount.request(p: ReplaceOrderForAccount) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Patch, path: "/v1/trading/accounts/${alpaca.core.segment(p.account_id)?}/orders/${alpaca.core.segment(p.order_id)?}", format: .Json }
     r.body = .Some(std.json.encode(p.body))
+    r.validate()?
     r
 }
 pub fn ReplaceOrderForAccount.decode(response: alpaca.core.Response) -> alpaca.models.broker.Order fails { alpaca.core.Error } {
@@ -2539,6 +2724,7 @@ pub struct GetV1TradingAccountsAccountIdOrdersEstimation {
 pub fn GetV1TradingAccountsAccountIdOrdersEstimation.request(p: GetV1TradingAccountsAccountIdOrdersEstimation) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Post, path: "/v1/trading/accounts/${alpaca.core.segment(p.account_id)?}/orders/estimation", format: .Json }
     if p.body is .Some(data) { r.body = .Some(std.json.encode(data)) }
+    r.validate()?
     r
 }
 pub fn GetV1TradingAccountsAccountIdOrdersEstimation.decode(response: alpaca.core.Response) -> alpaca.models.broker.Order fails { alpaca.core.Error } {
@@ -2556,7 +2742,9 @@ pub struct GetOrderByClientOrderIdForAccount {
 }
 pub fn GetOrderByClientOrderIdForAccount.request(p: GetOrderByClientOrderIdForAccount) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/trading/accounts/${alpaca.core.segment(p.account_id)?}/orders:by_client_order_id", format: .Json }
+    if p.client_order_id.is_empty() { fail .Invalid }
     r.param("client_order_id", p.client_order_id)
+    r.validate()?
     r
 }
 pub fn GetOrderByClientOrderIdForAccount.decode(response: alpaca.core.Response) -> alpaca.models.broker.Order fails { alpaca.core.Error } {
@@ -2575,6 +2763,7 @@ pub struct CloseAllPositionsForAccount {
 pub fn CloseAllPositionsForAccount.request(p: CloseAllPositionsForAccount) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Delete, path: "/v1/trading/accounts/${alpaca.core.segment(p.account_id)?}/positions", format: .Json }
     if p.cancel_orders is .Some(x) { r.param("cancel_orders", "${x}") }
+    r.validate()?
     r
 }
 pub fn CloseAllPositionsForAccount.decode(response: alpaca.core.Response) -> Vec<alpaca.models.broker.PositionClosedResponse> fails { alpaca.core.Error } {
@@ -2591,6 +2780,7 @@ pub struct GetPositionsForAccount {
 }
 pub fn GetPositionsForAccount.request(p: GetPositionsForAccount) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/trading/accounts/${alpaca.core.segment(p.account_id)?}/positions", format: .Json }
+    r.validate()?
     r
 }
 pub fn GetPositionsForAccount.decode(response: alpaca.core.Response) -> Vec<alpaca.models.broker.Position> fails { alpaca.core.Error } {
@@ -2612,6 +2802,7 @@ pub fn ClosePositionForAccountBySymbol.request(p: ClosePositionForAccountBySymbo
     let r = alpaca.core.Request { family: .Broker, method: .Delete, path: "/v1/trading/accounts/${alpaca.core.segment(p.account_id)?}/positions/${alpaca.core.segment(p.symbol_or_asset_id)?}", format: .Json }
     if p.qty is .Some(x) { r.param("qty", x) }
     if p.percentage is .Some(x) { r.param("percentage", x) }
+    r.validate()?
     r
 }
 pub fn ClosePositionForAccountBySymbol.decode(response: alpaca.core.Response) -> alpaca.models.broker.Order fails { alpaca.core.Error } {
@@ -2629,6 +2820,7 @@ pub struct GetPositionsForAccountBySymbol {
 }
 pub fn GetPositionsForAccountBySymbol.request(p: GetPositionsForAccountBySymbol) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/trading/accounts/${alpaca.core.segment(p.account_id)?}/positions/${alpaca.core.segment(p.symbol_or_asset_id)?}", format: .Json }
+    r.validate()?
     r
 }
 pub fn GetPositionsForAccountBySymbol.decode(response: alpaca.core.Response) -> alpaca.models.broker.Position fails { alpaca.core.Error } {
@@ -2648,6 +2840,7 @@ pub struct OptionDoNotExercise {
 pub fn OptionDoNotExercise.request(p: OptionDoNotExercise) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Post, path: "/v1/trading/accounts/${alpaca.core.segment(p.account_id)?}/positions/${alpaca.core.segment(p.symbol_or_contract_id)?}/do-not-exercise", format: .Json }
     if p.body is .Some(data) { r.body = .Some(std.json.encode(data)) }
+    r.validate()?
     r
 }
 pub fn OptionDoNotExercise.decode(response: alpaca.core.Response) -> std.json.Value fails { alpaca.core.Error } {
@@ -2667,6 +2860,7 @@ pub struct OptionExercise {
 pub fn OptionExercise.request(p: OptionExercise) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Post, path: "/v1/trading/accounts/${alpaca.core.segment(p.account_id)?}/positions/${alpaca.core.segment(p.symbol_or_contract_id)?}/exercise", format: .Json }
     if p.body is .Some(data) { r.body = .Some(std.json.encode(data)) }
+    r.validate()?
     r
 }
 pub fn OptionExercise.decode(response: alpaca.core.Response) -> alpaca.models.broker.ExerciseResponse fails { alpaca.core.Error } {
@@ -2683,6 +2877,7 @@ pub struct GetAllWatchlistsForAccount {
 }
 pub fn GetAllWatchlistsForAccount.request(p: GetAllWatchlistsForAccount) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/trading/accounts/${alpaca.core.segment(p.account_id)?}/watchlists", format: .Json }
+    r.validate()?
     r
 }
 pub fn GetAllWatchlistsForAccount.decode(response: alpaca.core.Response) -> Vec<alpaca.models.broker.WatchlistWithoutAsset> fails { alpaca.core.Error } {
@@ -2700,7 +2895,9 @@ pub struct CreateWatchlistForAccount {
 }
 pub fn CreateWatchlistForAccount.request(p: CreateWatchlistForAccount) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Post, path: "/v1/trading/accounts/${alpaca.core.segment(p.account_id)?}/watchlists", format: .Json }
+    if p.body is .Some(data) { if data.name is .None || data.symbols is .None { fail .Invalid } }
     if p.body is .Some(data) { r.body = .Some(std.json.encode(data)) }
+    r.validate()?
     r
 }
 pub fn CreateWatchlistForAccount.decode(response: alpaca.core.Response) -> alpaca.models.broker.Watchlist fails { alpaca.core.Error } {
@@ -2718,6 +2915,7 @@ pub struct DeleteWatchlistFromAccountById {
 }
 pub fn DeleteWatchlistFromAccountById.request(p: DeleteWatchlistFromAccountById) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Delete, path: "/v1/trading/accounts/${alpaca.core.segment(p.account_id)?}/watchlists/${alpaca.core.segment(p.watchlist_id)?}", format: .Empty }
+    r.validate()?
     r
 }
 pub fn DeleteWatchlistFromAccountById.execute(p: DeleteWatchlistFromAccountById, c: alpaca.Client) -> alpaca.core.Response
@@ -2732,6 +2930,7 @@ pub struct GetWatchlistForAccountById {
 }
 pub fn GetWatchlistForAccountById.request(p: GetWatchlistForAccountById) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/trading/accounts/${alpaca.core.segment(p.account_id)?}/watchlists/${alpaca.core.segment(p.watchlist_id)?}", format: .Json }
+    r.validate()?
     r
 }
 pub fn GetWatchlistForAccountById.decode(response: alpaca.core.Response) -> alpaca.models.broker.Watchlist fails { alpaca.core.Error } {
@@ -2751,6 +2950,7 @@ pub struct PostV1TradingAccountsAccountIdWatchlistsWatchlistId {
 pub fn PostV1TradingAccountsAccountIdWatchlistsWatchlistId.request(p: PostV1TradingAccountsAccountIdWatchlistsWatchlistId) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Post, path: "/v1/trading/accounts/${alpaca.core.segment(p.account_id)?}/watchlists/${alpaca.core.segment(p.watchlist_id)?}", format: .Json }
     if p.body is .Some(data) { r.body = .Some(std.json.encode(data)) }
+    r.validate()?
     r
 }
 pub fn PostV1TradingAccountsAccountIdWatchlistsWatchlistId.decode(response: alpaca.core.Response) -> alpaca.models.broker.Watchlist fails { alpaca.core.Error } {
@@ -2769,7 +2969,9 @@ pub struct ReplaceWatchlistForAccountById {
 }
 pub fn ReplaceWatchlistForAccountById.request(p: ReplaceWatchlistForAccountById) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Put, path: "/v1/trading/accounts/${alpaca.core.segment(p.account_id)?}/watchlists/${alpaca.core.segment(p.watchlist_id)?}", format: .Json }
+    if p.body is .Some(data) { if data.name is .None || data.symbols is .None { fail .Invalid } }
     if p.body is .Some(data) { r.body = .Some(std.json.encode(data)) }
+    r.validate()?
     r
 }
 pub fn ReplaceWatchlistForAccountById.decode(response: alpaca.core.Response) -> alpaca.models.broker.Watchlist fails { alpaca.core.Error } {
@@ -2788,6 +2990,7 @@ pub struct DeleteDeleteV1TradingAccountsAccountIdWatchlistsWatchlistIdSymbol {
 }
 pub fn DeleteDeleteV1TradingAccountsAccountIdWatchlistsWatchlistIdSymbol.request(p: DeleteDeleteV1TradingAccountsAccountIdWatchlistsWatchlistIdSymbol) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Delete, path: "/v1/trading/accounts/${alpaca.core.segment(p.account_id)?}/watchlists/${alpaca.core.segment(p.watchlist_id)?}/${alpaca.core.segment(p.symbol)?}", format: .Empty }
+    r.validate()?
     r
 }
 pub fn DeleteDeleteV1TradingAccountsAccountIdWatchlistsWatchlistIdSymbol.execute(p: DeleteDeleteV1TradingAccountsAccountIdWatchlistsWatchlistIdSymbol, c: alpaca.Client) -> alpaca.core.Response
@@ -2805,6 +3008,7 @@ pub fn GetV1TransfersJitLedgerIdBalances.request(p: GetV1TransfersJitLedgerIdBal
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/transfers/jit/${alpaca.core.segment(p.ledger_id)?}/balances", format: .Json }
     if p.start_date is .Some(x) { r.param("start_date", x) }
     if p.end_date is .Some(x) { r.param("end_date", x) }
+    r.validate()?
     r
 }
 pub fn GetV1TransfersJitLedgerIdBalances.decode(response: alpaca.core.Response) -> alpaca.models.broker.GetV1TransfersJitLedgerIdBalancesResult fails { alpaca.core.Error } {
@@ -2816,10 +3020,12 @@ pub fn GetV1TransfersJitLedgerIdBalances.execute(p: GetV1TransfersJitLedgerIdBal
 }
 
 /// GET /v1/transfers/jit/ledgers
+@derive(Copy)
 pub struct GetV1TransfersJitLedgers {
 }
 pub fn GetV1TransfersJitLedgers.request(p: GetV1TransfersJitLedgers) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/transfers/jit/ledgers", format: .Json }
+    r.validate()?
     r
 }
 pub fn GetV1TransfersJitLedgers.decode(response: alpaca.core.Response) -> Vec<alpaca.models.broker.JitLedgerAccount> fails { alpaca.core.Error } {
@@ -2837,6 +3043,7 @@ pub struct GetV1TransfersJitLimits {
 pub fn GetV1TransfersJitLimits.request(p: GetV1TransfersJitLimits) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/transfers/jit/limits", format: .Json }
     if p.asset_class is .Some(x) { r.param("asset_class", x) }
+    r.validate()?
     r
 }
 pub fn GetV1TransfersJitLimits.decode(response: alpaca.core.Response) -> alpaca.models.broker.DailyTradingLimit fails { alpaca.core.Error } {
@@ -2856,10 +3063,13 @@ pub struct GetV1TransfersJitReports {
 }
 pub fn GetV1TransfersJitReports.request(p: GetV1TransfersJitReports) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/transfers/jit/reports", format: .Json }
+    if p.report_type.is_empty() { fail .Invalid }
     r.param("report_type", p.report_type)
+    if p.system_date.is_empty() { fail .Invalid }
     r.param("system_date", p.system_date)
     if p.asset_class is .Some(x) { r.param("asset_class", x) }
     if p.response_type is .Some(x) { r.param("response_type", x) }
+    r.validate()?
     r
 }
 pub fn GetV1TransfersJitReports.decode(response: alpaca.core.Response) -> alpaca.models.broker.JitReportDownloadUrl fails { alpaca.core.Error } {
@@ -2883,6 +3093,7 @@ pub fn GetCryptoTransferEstimate.request(p: GetCryptoTransferEstimate) -> alpaca
     if p.from_address is .Some(x) { r.param("from_address", x) }
     if p.to_address is .Some(x) { r.param("to_address", x) }
     if p.amount is .Some(x) { r.param("amount", x) }
+    r.validate()?
     r
 }
 pub fn GetCryptoTransferEstimate.decode(response: alpaca.core.Response) -> alpaca.models.broker.GetCryptoTransferEstimateResult fails { alpaca.core.Error } {
@@ -2910,10 +3121,13 @@ pub fn SearchVasPs.request(p: SearchVasPs) -> alpaca.core.Request fails { alpaca
     if p.email_domain is .Some(x) { r.param("emailDomain", x) }
     if p.chainalysis_name is .Some(x) { r.param("chainalysisName", x) }
     if p.fields is .Some(x) { r.param("fields", x) }
+    if p.page is .Some(x) { if x < 0 { fail .Invalid } }
     if p.page is .Some(x) { r.param("page", "${x}") }
+    if p.per_page is .Some(x) { if x < 1 || x > 100 { fail .Invalid } }
     if p.per_page is .Some(x) { r.param("per_page", "${x}") }
     if p.order is .Some(x) { r.param("order", x) }
     if p.include_subsidiary_vas_ps is .Some(x) { r.param("includeSubsidiaryVASPs", "${x}") }
+    r.validate()?
     r
 }
 pub fn SearchVasPs.decode(response: alpaca.core.Response) -> alpaca.models.broker.SearchVasPsResponse fails { alpaca.core.Error } {
@@ -2931,6 +3145,7 @@ pub struct GetAccountActivityEvent {
 }
 pub fn GetAccountActivityEvent.request(p: GetAccountActivityEvent) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v2beta1/accounts/${alpaca.core.segment(p.account_id)?}/events/activities/${alpaca.core.segment(p.event_id)?}", format: .Events }
+    r.validate()?
     r
 }
 
@@ -2947,6 +3162,7 @@ pub fn SubscribeToActivitiesSse.request(p: SubscribeToActivitiesSse) -> alpaca.c
     if p.until is .Some(x) { r.param("until", x) }
     if p.since_id is .Some(x) { r.param("since_id", x) }
     if p.until_id is .Some(x) { r.param("until_id", x) }
+    r.validate()?
     r
 }
 
@@ -2962,6 +3178,7 @@ pub fn Calendar.request(p: Calendar) -> alpaca.core.Request fails { alpaca.core.
     if p.start is .Some(x) { r.param("start", x) }
     if p.end is .Some(x) { r.param("end", x) }
     if p.timezone is .Some(x) { r.param("timezone", x) }
+    r.validate()?
     r
 }
 pub fn Calendar.decode(response: alpaca.core.Response) -> alpaca.models.broker.PublicCalendarResp fails { alpaca.core.Error } {
@@ -2981,6 +3198,7 @@ pub fn Clock.request(p: Clock) -> alpaca.core.Request fails { alpaca.core.Error 
     let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v2/clock", format: .Json }
     if p.markets is .Some(x) { r.param("markets", x) }
     if p.time is .Some(x) { r.param("time", x) }
+    r.validate()?
     r
 }
 pub fn Clock.decode(response: alpaca.core.Response) -> alpaca.models.broker.ClockResp fails { alpaca.core.Error } {
@@ -3004,6 +3222,7 @@ pub fn SubscribeToAdminActionSse.request(p: SubscribeToAdminActionSse) -> alpaca
     if p.until is .Some(x) { r.param("until", x) }
     if p.since_id is .Some(x) { r.param("since_id", x) }
     if p.until_id is .Some(x) { r.param("until_id", x) }
+    r.validate()?
     r
 }
 
@@ -3020,6 +3239,7 @@ pub fn SubscribeToFundingStatusSse.request(p: SubscribeToFundingStatusSse) -> al
     if p.until is .Some(x) { r.param("until", x) }
     if p.since_id is .Some(x) { r.param("since_id", x) }
     if p.until_id is .Some(x) { r.param("until_id", x) }
+    r.validate()?
     r
 }
 
@@ -3036,6 +3256,7 @@ pub fn SubscribeToIpoEventsSse.request(p: SubscribeToIpoEventsSse) -> alpaca.cor
     if p.until is .Some(x) { r.param("until", x) }
     if p.since_id is .Some(x) { r.param("since_id", x) }
     if p.until_id is .Some(x) { r.param("until_id", x) }
+    r.validate()?
     r
 }
 
@@ -3054,6 +3275,7 @@ pub fn SubscribeToJournalStatusV2Sse.request(p: SubscribeToJournalStatusV2Sse) -
     if p.since_id is .Some(x) { r.param("since_id", x) }
     if p.until_id is .Some(x) { r.param("until_id", x) }
     if p.id is .Some(x) { r.param("id", x) }
+    r.validate()?
     r
 }
 
@@ -3072,6 +3294,7 @@ pub fn SubscribeToRebalancerEventsSse.request(p: SubscribeToRebalancerEventsSse)
     if p.since_id is .Some(x) { r.param("since_id", x) }
     if p.until_id is .Some(x) { r.param("until_id", x) }
     if p.last_event_id is .Some(x) { r.header("Last-Event-Id", x) }
+    r.validate()?
     r
 }
 
@@ -3088,6 +3311,7 @@ pub fn SubscribeToSystemEventV2Sse.request(p: SubscribeToSystemEventV2Sse) -> al
     if p.until is .Some(x) { r.param("until", x) }
     if p.since_id is .Some(x) { r.param("since_id", x) }
     if p.until_id is .Some(x) { r.param("until_id", x) }
+    r.validate()?
     r
 }
 
@@ -3104,5 +3328,6 @@ pub fn SubscribeToTradeV2Sse.request(p: SubscribeToTradeV2Sse) -> alpaca.core.Re
     if p.until is .Some(x) { r.param("until", x) }
     if p.since_id is .Some(x) { r.param("since_id", x) }
     if p.until_id is .Some(x) { r.param("until_id", x) }
+    r.validate()?
     r
 }

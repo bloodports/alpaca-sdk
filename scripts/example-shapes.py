@@ -1,7 +1,7 @@
-"""Probe pinned success example shapes without storing upstream examples in the SDK."""
+"""Audit operations and probe pinned success example shapes without storing upstream examples in the SDK."""
 import hashlib
 import json
-import shutil
+import re
 import subprocess
 import sys
 import tempfile
@@ -35,6 +35,40 @@ def resolve(d, x):
     return obj
 
 
+def audit(document, family, rows):
+    """Compare the actual Blood declarations to raw OpenAPI, without the generator or snapshot."""
+    source = (ROOT / "sdk/generated" / f"{family}.blood").read_text()
+    cases = (ROOT / "sdk/generated" / f"{family}_tests.blood").read_text()
+    count = 0
+    for path, group in document["paths"].items():
+        for verb, operation in group.items():
+            if verb == "parameters":
+                continue
+            row = rows.pop((family, verb.upper(), path))
+            name = row["builder"].split(".")[-1]
+            ident = operation["operationId"]
+            body = source.split(f"pub fn {name}.request(", 1)[1].split("\n}", 1)[0]
+            test = cases.split(f'test "{family} {ident} wire" {{', 1)[1].split("\n}", 1)[0]
+            template = re.search(r'path: "([^"]+)"', body)[1]
+            # The pinned path names all map directly to Blood identifiers. An upstream
+            # keyword or naming change should force review of this comparison.
+            template = re.sub(r'\$\{alpaca\.core\.segment\(p\.(\w+)\)\?\}', r'{\1}', template)
+            if (template != path or row["operation"] != ident or f"method: .{verb.title()}," not in body
+                    or row["builder"] not in test or f"assert op.method is .{verb.title()}" not in test):
+                raise ValueError(f"Route or contract mismatch for {family}.{ident}")
+            params = [resolve(document, p) for p in group.get("parameters", []) + operation.get("parameters", [])]
+            for location, method in (("query", "param"), ("header", "header")):
+                expected = {p["name"] for p in params if p["in"] == location}
+                emitted = set(re.findall(r'r\.' + method + r'\("([^"]+)"', body))
+                if expected != emitted:
+                    raise ValueError(f"{family}.{ident} {location} differs by {expected ^ emitted}")
+            success = {status for status in operation["responses"] if status.startswith("2") or status == "301"}
+            if set(row["success"]) != success or ("requestBody" in operation) != ("r.body = .Some(" in body):
+                raise ValueError(f"Body or status mismatch for {family}.{ident}")
+            count += 1
+    return count
+
+
 def examples(spec, name, ops):
     for route, group in spec["paths"].items():
         for method, op in group.items():
@@ -59,12 +93,20 @@ if __name__ == "__main__":
     pins = json.loads((ROOT / "docs/upstream.json").read_text())["specs"]
     rows = json.loads((ROOT / "docs/coverage.json").read_text())
     builders = {(x["api"], x["method"], x["path"]): x["builder"] for x in rows}
+    remaining = {(x["api"], x["method"], x["path"]): x for x in rows}
     tests = []
+    operations = 0
     for name, pin in pins.items():
         raw = (Path(sys.argv[1]) / f"{name}.json").read_bytes()
         if hashlib.sha256(raw).hexdigest() != pin["sha256"]:
             sys.exit(f"Unexpected input digest for {name}")
-        tests.extend(examples(json.loads(raw), name.replace("-", "_"), builders))
+        document = json.loads(raw)
+        family = name.replace("-", "_")
+        operations += audit(document, family, remaining)
+        tests.extend(examples(document, family, builders))
+    if remaining or len(rows) != operations:
+        sys.exit("Unexpected coverage rows outside the pinned specifications")
+    print(f"Audited {operations} operations against raw OpenAPI", flush=True)
     with tempfile.TemporaryDirectory() as tmp:
         target = Path(tmp) / "consumer"
         subprocess.run([ROOT / "scripts/new-consumer", target], check=True)

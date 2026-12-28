@@ -95,16 +95,19 @@ After the one-time dependency fetch, the gate runs offline. It checks generated 
 
 To measure a branch, open [SDK benchmarks](https://github.com/bloodports/alpaca-sdk/actions/workflows/benchmark.yml) and select **Run workflow**. Choose 5 or 15 processes per SDK. The Blacksmith job reports latency, throughput, variation across processes, startup and peak memory. Download the raw JSON and Markdown report from the run. The checked-in comparison below stays unchanged.
 
-The [offline benchmark](benchmarks/README.md) compares Blood to pinned official Python, TypeScript and Go SDKs on identical synthetic inputs. The table reports median throughput from [Blacksmith run 52342746408](https://github.com/bloodports/alpaca-sdk/actions/runs/52342746408) on one logical AMD EPYC CPU. Each SDK ran in five fresh processes with 125 measured batches per workload.
+The [offline benchmark](benchmarks/README.md) compares Blood to pinned official Python, TypeScript and Go SDKs on identical synthetic inputs. The table reports median throughput from [Blacksmith run 52346983107](https://github.com/bloodports/alpaca-sdk/actions/runs/52346983107) on one logical AMD EPYC CPU. Each SDK ran in five fresh processes with 125 measured batches per workload. The trade comparison uses Blood’s typed US stock decoder. The last row shows the same frames decoded into generic events.
 
 <!-- benchmark-table -->
 | Workload | Blood | alpaca-py | TypeScript | Go |
 |---|---:|---:|---:|---:|
-| JSON bars/s | 4,521,570 | 344,146 | 3,575,450 | 1,265,881 |
-| Orders serialized/s | 7,023,705 | 111,338 | 3,362,537 | 1,407,746 |
-| Paginated bars/s | 4,527,667 | 345,694 | 3,702,176 | 1,045,189 |
-| MessagePack trades/s | 3,120,467 | 317,957 | 1,277,327 | 4,262,564 |
+| JSON bars/s | 4,919,009 | 330,542 | 3,502,831 | 1,173,995 |
+| Orders serialized/s | 7,650,241 | 106,664 | 3,229,876 | 1,289,783 |
+| Paginated bars/s | 4,773,012 | 334,271 | 3,467,602 | 967,149 |
+| MessagePack trades/s | 7,870,566 | 309,343 | 1,232,184 | 2,728,004 |
+| MessagePack trades/s (generic Blood events) | 3,125,229 | — | — | — |
 <!-- /benchmark-table -->
+
+In the [15-process repeat](benchmarks/extended/RESULTS.md), Blood’s typed dispatcher processed 8.24 million trades/s, compared with 3.22 million for generic Blood events and 4.30 million for Go. [Compare both runs](benchmarks/README.md#typed-stock-dispatch) for the process ranges and method.
 
 These runners differ in validation, representations and allocation. Network conditions and order execution are outside the measurement. [Batch p50/p95, startup and memory](benchmarks/RESULTS.md) · [Raw samples](benchmarks/results.json)
 

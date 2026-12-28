@@ -35,7 +35,17 @@ def dispatch():
     return sum(stream._cast(t).id for t in msgpack.unpackb(frame) if t["T"] == "t")
 
 
+def projection():
+    b = BarSet(json.loads(pages[0])["bars"]).data["SYN"][0]
+    t = stream._cast(msgpack.unpackb(frame)[0])
+    return dict(bar=dict(o=b.open, h=b.high, l=b.low, c=b.close, n=b.trade_count,
+                         v=b.volume, vw=b.vwap, t=b.timestamp.isoformat()),
+                trade=dict(i=t.id, x=t.exchange, p=t.price, s=t.size, t=t.timestamp.isoformat(),
+                           z=t.tape, c=t.conditions), symbol=t.symbol)
+
+
 print(order())
+print(json.dumps(projection(), separators=(",", ":")))
 for kind, job in [
     ("json", lambda: sum(page(0) for _ in range(8))),
     ("request", lambda: sum(len(order()) for _ in range(256))),

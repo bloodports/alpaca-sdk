@@ -45,6 +45,20 @@ priv fn work(kind: str, pages: Vec<str>, frame: [u8]) -> u64 fails { alpaca.core
     sum
 }
 
+/// An untimed projection for cross-checking the same records in every SDK.
+priv fn projection(raw: str, frame: [u8]) -> str fails { alpaca.core.Error } {
+    let data = std.json.decode<alpaca.models.market_data.StockBarsResp>(raw) catch { _ => fail .Malformed }
+    let .Some(bars) = data.bars else { fail .Malformed }
+    let .Some(rows) = bars.get_view("SYN") else { fail .Malformed }
+    let events = alpaca.streaming.decode_frame(.MessagePack, frame, false, 128)?
+    let .StockTrade(trade) = events[0].message(.Sip)? else { fail .Malformed }
+    let sample = std.json.object()
+    sample.push("bar", std.json.Value.parse(std.json.encode(rows[0])) catch { _ => fail .Malformed })
+    sample.push("trade", std.json.Value.parse(std.json.encode(trade)) catch { _ => fail .Malformed })
+    sample.push("symbol", .Str(events[0].symbol.clone() ?? ""))
+    sample.finish().encode()
+}
+
 pub fn main() fails { std.sys.IoError, std.Malformed, alpaca.core.Error } {
     provide { std.sys.Host } {
         if std.os.args().len() > 0 { return }
@@ -52,6 +66,7 @@ pub fn main() fails { std.sys.IoError, std.Malformed, alpaca.core.Error } {
         let frame = std.sys.Fs.read("benchmarks/fixtures/trades.msgpack")?
         assert pages.len() == 64
         std.sys.Stdio.write_out("${order()?}\n")?
+        std.sys.Stdio.write_out("${projection(pages[0], frame)?}\n")?
         for kind in ["json", "request", "pages", "stream"] {
             for i in 0..30 {
                 let start = std.perf.now_ns()

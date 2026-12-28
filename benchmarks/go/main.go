@@ -33,6 +33,29 @@ func order() []byte {
 	return data
 }
 
+func projection(page, frame []byte) string {
+	var response struct {
+		Bars map[string][]marketdata.Bar `json:"bars"`
+	}
+	must(json.Unmarshal(page, &response))
+	var trade stream.Trade
+	dispatch := stream.OfflineDispatcher(func(t stream.Trade) {
+		if trade.Symbol == "" {
+			trade = t
+		}
+	})
+	must(dispatch(frame))
+	data, err := json.Marshal(map[string]any{
+		"bar": response.Bars["SYN"][0], "symbol": trade.Symbol,
+		"trade": map[string]any{
+			"i": trade.ID, "p": trade.Price, "x": trade.Exchange, "s": trade.Size,
+			"t": trade.Timestamp, "z": trade.Tape, "c": trade.Conditions,
+		},
+	})
+	must(err)
+	return string(data)
+}
+
 func main() {
 	if len(os.Args) > 1 {
 		return
@@ -57,6 +80,7 @@ func main() {
 	total := 0
 	dispatch := stream.OfflineDispatcher(func(t stream.Trade) { total += int(t.ID) })
 	fmt.Println(string(order()))
+	fmt.Println(projection(pages[0], frame))
 	for _, kind := range []string{"json", "request", "pages", "stream"} {
 		for trial := 0; trial < 30; trial++ {
 			start := time.Now()

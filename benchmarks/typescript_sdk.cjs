@@ -33,7 +33,17 @@ function dispatch() {
     return sum;
 }
 
+function projection() {
+    const b = sdk.marketData.StockBarsRespFromJSON(JSON.parse(pages[0])).bars.SYN[0];
+    const t = sdk.streaming.mapTrade(decode(frame)[0]);
+    return {
+        bar: b, symbol: t.symbol,
+        trade: { i: t.id, p: t.price, x: t.exchange, t: t.timestamp, s: t.size, z: t.tape, c: t.conditions },
+    };
+}
+
 console.log(order());
+console.log(JSON.stringify(projection()));
 for (const [kind, n, job] of [
     ['json', 8, () => page(0)], ['request', 256, () => order().length],
     ['pages', 64, page], ['stream', 16, dispatch],

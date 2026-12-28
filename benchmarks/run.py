@@ -10,6 +10,7 @@ import statistics
 import subprocess
 import tempfile
 import time
+from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
 
@@ -46,22 +47,44 @@ def child(argv):
         return f.read().decode().splitlines(), elapsed, int(Path("build/rss-kib").read_text()) if measuring else 0
 
 
-def validate(lines):
-    wire = lines[0]
+def source_digest():
+    paths = [p for p in Path("sdk").rglob("*.blood") if not p.name.endswith("_tests.blood")]
+    paths.extend([Path("workspace.blood"), Path("package.lock"), *Path("benchmarks/blood").glob("*.blood")])
+    digest = hashlib.sha256()
+    for path in sorted(paths):
+        digest.update(f"{path}\0{hashlib.sha256(path.read_bytes()).hexdigest()}\n".encode())
+    return digest.hexdigest()
+
+
+def compare(wire, projection):
+    observed = json.loads(projection, parse_float=Decimal)
+    assert observed["symbol"] == "SYN"
+    for key in ("bar", "trade"):
+        instant = datetime.fromisoformat(observed[key].pop("t").replace("Z", "+00:00"))
+        assert instant == datetime(2026, 1, 2, 14, 30, tzinfo=timezone.utc), (key, instant)
+    first = json.loads((OUT / "fixtures/page.json").read_bytes(), parse_float=Decimal)["bars"]["SYN"][0]
+    first.pop("t")
+    assert observed["bar"] == first, observed["bar"]
+    assert observed["trade"] == dict(i=1000, x="V", p=Decimal("118.25"), s=100, z="C", c=["@"]), observed["trade"]
     order = json.loads(wire, parse_float=Decimal)
     for name, value in dict(symbol="SYN", side="buy", type="limit", time_in_force="day",
                             client_order_id="bench").items():
         assert order[name] == value
     assert Decimal(order["qty"]) == 5 and Decimal(order["limit_price"]) == Decimal("123.45")
     assert not order.get("notional") and not order.get("extended_hours")
+
+
+def validate(lines):
+    wire, projection = lines[:2]
+    compare(wire, projection)
     samples = {k: [] for k in UNITS}
     checks = dict(json=2048, pages=16384, stream=16 * sum(range(1000, 1064)), request=len(wire) * 256)
-    for line in lines[1:]:
+    for line in lines[2:]:
         kind, ns, checksum = line.split()
         assert int(checksum) == checks[kind] and int(ns) > 0, line
         samples[kind].append(int(ns))
     assert all(len(v) == 25 for v in samples.values())
-    return wire, samples
+    return wire, projection, samples
 
 
 def measure():
@@ -84,7 +107,8 @@ def measure():
                 go=call(refs / "go/bin/go", "version"), node=call("node", "--version"),
                 python=call(py, "-V"), refs=versions)
     files = [Path("build/pages.ndjson"), *sorted(Path("benchmarks/fixtures").glob("*"))]
-    result = dict(host=host, units_per_sample=UNITS, warmups=5, samples=25,
+    result = dict(host=host, blood_source_sha256=source_digest(), blood_build="--release --frozen",
+                  units_per_sample=UNITS, warmups=5, samples=25,
                   sha256={str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in files}, runs=[])
     for i in range(RUNS):
         names = list(runners)
@@ -93,21 +117,31 @@ def measure():
             cmd = runners[name]
             _, startup, _ = child(cmd + ["startup"])
             lines, _, rss = child(cmd)
-            wire, samples = validate(lines)
+            wire, projection, samples = validate(lines)
             result["runs"].append(dict(run=i+1, sdk=name, startup_ns=startup,
-                                       peak_rss_kib=rss, order=wire, elapsed_ns=samples))
+                                       peak_rss_kib=rss, order=wire, projection=projection, elapsed_ns=samples))
     RAW.write_text(json.dumps(result, indent=2) + "\n")
 
 
 def summarize():
     data = json.loads(RAW.read_text())
+    assert data["units_per_sample"] == UNITS and data["samples"] == 25 and data["warmups"] == 5
+    pins = json.loads(Path("docs/upstream.json").read_text())["references"]
+    assert len(data["host"]["refs"]) == 3 and all(pins[k] == v for k, v in data["host"]["refs"].items())
+    assert len(data["runs"]) == RUNS * 4
+    for run in data["runs"]:
+        compare(run["order"], run["projection"])
+        assert run["peak_rss_kib"] > 0 and run["startup_ns"] > 0
+        for kind in UNITS:
+            samples = run["elapsed_ns"][kind]
+            assert len(samples) == data["samples"] and all(isinstance(n, int) and n > 0 for n in samples)
     rows = ["# Offline measurements", "", "Each latency is for the entire batch. Throughput uses the median batch time.", "",
             "| SDK | Batch | Items | p50 ms | p95 ms | Items/s |", "|---|---|---:|---:|---:|---:|"]
     resources = ["| SDK | Median startup ms | Median peak RSS MiB |", "|---|---:|---:|"]
     rates = {kind: [] for kind in UNITS}
     for name in ("Blood", "alpaca-py", "TypeScript", "Go"):
         runs = [r for r in data["runs"] if r["sdk"] == name]
-        assert len(runs) == RUNS
+        assert sorted(r["run"] for r in runs) == list(range(1, RUNS + 1))
         for kind, n in UNITS.items():
             values = sorted(ns for r in runs for ns in r["elapsed_ns"][kind])
             median = statistics.median(values)
@@ -134,7 +168,9 @@ def summarize():
         for key, value in data["sha256"].items():
             if key.startswith("benchmarks/") and hashlib.sha256(Path(key).read_bytes()).hexdigest() != value:
                 raise SystemExit(f"Stale fixture {key}")
-        print("Verified benchmark summaries and fixture digests")
+        if source_digest() != data["blood_source_sha256"]:
+            print("Note: results describe an earlier SDK source snapshot.")
+        print("Verified raw measurements, SDK projections, summaries and fixture digests")
         return
     results.write_text(report)
     readme.write_text(updated)

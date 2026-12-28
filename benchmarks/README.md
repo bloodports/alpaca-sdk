@@ -2,20 +2,55 @@
 
 [Measured results](RESULTS.md) · [All samples and host details](results.json) · [SDK commits](../docs/upstream.json)
 
-The four runners process identical synthetic inputs. They do no HTTP, connect to no market feeds and never submit a request. The checked-in measurements describe local processing on a Blacksmith Linux x86-64 runner. They cannot predict execution quality, fill time, connection latency or performance in another environment.
+Five SDKs process identical synthetic inputs on Linux x86-64. No HTTP, feed connections or order submissions occur during measurement. These numbers describe specific SDKs, adapters and compiler profiles. Live execution quality and network latency are outside the comparison.
+
+* [Standard run](https://github.com/bloodports/alpaca-sdk/actions/runs/52372922725) · `e9fe50f` · [5 processes per SDK](RESULTS.md) · [Raw samples](results.json) · [Native builds](BUILDS.md) · [Build samples](builds.json)
+* [Extended run](https://github.com/bloodports/alpaca-sdk/actions/runs/52371149028) · `8a32f5f` · [15 processes per SDK](extended/RESULTS.md) · [Raw samples](extended/results.json) · [Throughput graphic](../assets/campaign/alpaca-benchmarks.png) · [Memory and startup graphic](../assets/campaign/alpaca-memory-startup.png)
 
 ## Typed stock dispatch
 
-Two Blacksmith jobs measured the same commit (`a968c67`), toolchains and synthetic trade frames. The table shows median trades per second with the slowest and fastest process medians in parentheses. Each process contributed 25 timed batches of 1,024 trades per path.
+The jobs used the same runtime benchmark code, toolchains and fixtures. Each process contributed 25 timed batches of 1,024 trades per path. Values are pooled median rates in millions of trades per second. Parentheses show the slowest and fastest process medians.
 
-| Processes per SDK | Blood typed | Blood generic | Go |
+| Trade decoder | 5 processes | 15 processes |
+|---|---:|---:|
+| Blood typed | 7.35 (7.11–7.45) | 6.98 (6.59–7.25) |
+| Blood generic | 2.82 (2.63–2.98) | 2.75 (2.31–2.90) |
+| Go | 3.69 (2.39–3.80) | 3.38 (2.19–3.73) |
+| Rust | 1.35 (1.22–1.37) | 1.30 (1.24–1.34) |
+| TypeScript | 1.15 (1.12–1.19) | 1.13 (1.07–1.18) |
+| Python | 0.28 (0.23–0.29) | 0.27 (0.25–0.28) |
+
+Each Blood process runs both decoders. In the extended run, the typed path processed 2.54 times as many trades per second as the generic path. This comparison applies to US stock trades. Quotes, control messages and other channels still use the general decoder. Treat small differences between jobs cautiously, especially when process ranges overlap.
+
+## Native development builds
+
+[Build report](BUILDS.md) · [Raw trials](builds.json) · [Build graphic](../assets/campaign/alpaca-builds.png)
+
+The graphic shows medians. These ranges span all three trials. The one-line edit ranges for Go and Rust overlap, so their small median difference deserves caution.
+
+| SDK | Clean (s) | Unchanged (ms) | One-line edit (ms) |
 |---|---:|---:|---:|
-| [5](https://github.com/bloodports/alpaca-sdk/actions/runs/52346983107) | 7.87M (7.46–8.33M) | 3.13M (3.06–3.19M) | 2.73M (2.56–4.14M) |
-| [15](https://github.com/bloodports/alpaca-sdk/actions/runs/52347300253) | 8.24M (7.86–8.55M) | 3.22M (2.51–3.37M) | 4.30M (2.76–4.45M) |
+| Blood | 4.82–5.69 | 37–54 | 261–312 |
+| Go | 12.16–16.30 | 50–58 | 330–402 |
+| Rust | 24.08–32.46 | 62–111 | 384–782 |
 
-The most consistent comparison is between Blood’s two paths in each process. The pooled typed rate was 2.52× the generic rate in the shorter run and 2.56× in the longer run. Go varied more between runs. Its higher median in the 15-process run puts Blood’s typed rate at 1.92× Go’s. Both jobs measure decoding and dispatch only. The new path applies to US stock trades. Quotes, control messages and other channels still use the general decoder.
+The build test measures what happens when a developer or agent builds the benchmark program against each SDK. It runs after the runtime comparison. It rotates the order of Blood, Go and Rust across three independent trials per SDK, each on up to two logical CPUs. Every trial uses a new directory and builds the same target three times.
 
-See the [extended report](extended/RESULTS.md) and [extended samples](extended/results.json). To verify the archived measurements against their source, run `python3 benchmarks/run.py --check --output-dir benchmarks/extended` at this documentation commit. The regular CI check covers the five-process baseline.
+1. **Clean** starts with an empty compiler cache. Dependency sources and toolchains are already available. The OS page cache is left alone.
+2. **Unchanged** rebuilds the same program in place.
+3. **Edit** changes one client order ID literal and rebuilds with the existing cache.
+
+Times include the build command, compiler and linker. After every build the harness executes the binary offline and checks the serialized ID outside the timer. This detects a stale executable after an edit. Disk usage is the allocated space reported by GNU `du -s -B1` for the isolated cache and output tree after each step. The table shows the post-edit footprint, counting hard links once. The binary column shows the executable’s file length separately. Downloaded packages, shared tools and source checkouts are excluded.
+
+| Consumer | Development command | Isolated storage |
+|---|---|---|
+| Blood | `blood build measure.main --dev --frozen` | `BLOOD_CACHE_DIR` and output binary |
+| Go | `go build -mod=readonly` with the benchmark overlay and `-a` for clean builds only | `GOCACHE` and output binary |
+| Rust | `cargo +1.94.0 build --frozen` | Cargo target directory, including debug output |
+
+We discarded an earlier run in which the first Go build took about as long as a warm edit and wrote almost no compiler cache. To guard against shared build caches, the harness disables Go environment overrides and external cache programs, forces recompilation with `-a` on the first step, and records the local package archive count. All three trials recorded 214 package archives each. The check rejects a clean build with fewer than 100 archives.
+
+Profiles, debug information and dependency graphs differ. This is a small consumer edit. Changing SDK interfaces or dependencies may invalidate much more work. The Python and Node runners load installed packages directly and have no corresponding native executable build. Their import costs appear in the startup comparison.
 
 ## Earlier decoder improvements
 
@@ -33,37 +68,39 @@ The unchanged order builder also measured 7.5% faster across runs. The changes c
 
 ## Run on GitHub
 
-Open [Actions → SDK benchmarks](https://github.com/bloodports/alpaca-sdk/actions/workflows/benchmark.yml), select **Run workflow**, pick a trusted branch and choose **5** (standard) or **15** (extended) fresh processes per SDK. The CLI equivalent is
+Open [Actions → SDK benchmarks](https://github.com/bloodports/alpaca-sdk/actions/workflows/benchmark.yml), select **Run workflow**, pick a trusted branch and choose **5** (standard) or **15** (extended) fresh processes per SDK. Enable **Include three isolated build trials per native SDK** to measure development builds as well. The CLI equivalent with builds enabled is
 
 ```sh
-gh workflow run benchmark.yml --repo bloodports/alpaca-sdk --ref main -f rounds=5
+gh workflow run benchmark.yml --repo bloodports/alpaca-sdk --ref main -f rounds=5 -f builds=true
 ```
 
 The manual job uses one `blacksmith-2vcpu-ubuntu-2404` runner. The organization must enable the [Blacksmith GitHub app](https://docs.blacksmith.sh/introduction/quickstart) for this repository. The job fetches the pinned compiler, runtimes, SDKs and dependencies before measuring. The timed workloads use only synthetic data. No Alpaca credentials are needed.
 
-Read the **Summary** tab and download the `sdk-benchmarks-…` artifact within 30 days. It contains `RESULTS.md` and `results.json` with the commit, UTC timestamp, host, tool versions, checksums and all 2,125 or 6,375 timed batches. The workflow has read-only repository permissions and leaves the baseline alone. Push and PR checks validate the saved benchmark and compile the Blood harness. They never run the four-way timing suite.
+Read the **Summary** tab and download the `sdk-benchmarks-…` artifact within 30 days. It contains `RESULTS.md` and `results.json` with the commit, UTC timestamp, host, tool versions, checksums and all 2,625 or 7,875 timed batches. The optional build step adds `BUILDS.md` and `builds.json`. The workflow has read-only repository permissions and leaves the baseline alone. Push and PR checks validate the saved benchmark and compile the Blood harness. They never run the timing suite.
 
 Compare runs on the same runner class and check the CPU model. Each row reports the fastest and slowest process medians alongside the pooled rate. Wide ranges can make small differences inconclusive. Overall throughput includes every timed batch, so occasional stalls can lower it even when p50 stays flat. The runner can vary between jobs.
 
 ## Reproduce
 
-Use Blood 0.0.25 with Clang 18.1.3 (Blacksmith) or Clang 19 (local), Python 3.12, Node 24 with npm, GNU time, Git and a writable scratch directory. Complete the SDK’s one-time `blood pkg fetch` first. Exact versions are in the result file. From the repository root run the following.
+Use Blood 0.0.25 with Clang 18.1.3 (Blacksmith) or Clang 19 (local), Python 3.12, Node 24 with npm, rustup, pkg-config, OpenSSL development headers, GNU time and du, Git and a writable scratch directory. Complete the SDK’s one-time `blood pkg fetch` first. Exact versions are in the result file. From the repository root run the following.
 
 ```sh
 export ALPACA_REFS="$(mktemp -d)"
 benchmarks/setup         # network required for tools and pinned references
 benchmarks/run --rounds 5 --output-dir build/benchmark
 python3 benchmarks/run.py --check --output-dir build/benchmark
+python3 benchmarks/build_times.py     # optional, three trials per native SDK
+python3 benchmarks/build_times.py --check
 ```
 
 Use `--rounds 15` for a longer run. To deliberately replace the checked-in baseline, run `benchmarks/run` without arguments. This updates the raw data, report and root README table. Use `python3 benchmarks/run.py --summary-only` to regenerate the tables from existing measurements.
 
-The online step fetches the three commits into scratch. Python packages are pinned in `requirements.txt`, the TypeScript checkout supplies its npm lock, and the Go checkout supplies go.mod and go.sum. The source build of alpaca-py uses a dynamic version, so the commit is the identifier. The Go toolchain archive is checksum-verified. The offline build uses a Go overlay to expose the SDK's private message dispatcher to the harness without changing the reference checkout. Only the comparison workflow needs all four runtimes.
+The online step fetches the three commits into scratch. Python packages are pinned in `requirements.txt`, the TypeScript checkout supplies its npm lock, and the Go checkout supplies go.mod and go.sum. The source build of alpaca-py uses a dynamic version, so the commit is the identifier. The Go toolchain archive is checksum-verified. The offline build uses a Go overlay to expose the SDK's private message dispatcher to the harness without changing the reference checkout. The setup script installs rustc 1.94.0 via rustup and fetches the crates in `rust/Cargo.lock`. These runtimes are only needed for benchmarking.
 
 ## Method
 
-* Five fresh processes per SDK by default, or 15 for extended runs, rotating their order. Each workload discards five warm-up batches and measures 25 more. Each summary pools 125 or 375 samples per SDK and workload. p50 is the median, p95 uses nearest rank. Median items/s divides batch size by p50 seconds. All four runners use monotonic nanosecond clocks and the same order for shared workloads. Blood runs the additional typed stream workload last.
-* One logical CPU via Linux affinity. Go and OpenBLAS each use one worker. Blood uses `blood build measure.main --release --frozen`, Go uses `go build`, TypeScript uses the official tsup build, and CPython runs the installed wheel. Fixture reads, result output and startup are outside the timed loops.
+* Five fresh processes per SDK by default, or 15 for extended runs, rotating their order. Each workload discards five warm-up batches and measures 25 more. Each summary pools 125 or 375 samples per SDK and workload. p50 is the median, p95 uses nearest rank. Median items/s divides batch size by p50 seconds. All five runners use monotonic nanosecond clocks and the same order for shared workloads. Blood runs the additional typed stream workload last.
+* One logical CPU via Linux affinity. Go and OpenBLAS each use one worker. Blood uses `blood build measure.main --release --frozen`, Go uses `go build`, Rust uses `cargo +1.94.0 build --release --frozen`, TypeScript uses the official tsup build, and CPython runs the installed wheel. Fixture reads, result output and startup are outside the timed loops.
 * Startup measures spawning through exiting an otherwise empty runner with its imports. This includes interpreter and module initialization. No filesystem caches were flushed. GNU time reports peak resident memory for the entire workload process in KiB. The summary uses the median across the process measurements, including runtime and fixtures. Memory is not allocated bytes per operation.
 * Outside the timed loops each SDK also decodes the first SYN candle and trade. The controller checks their timestamps, opening price, high, low, close, volume, trade count, VWAP, price, size, symbol, ID, exchange, conditions and tape against the fixture values. It accepts different UTC and decimal spellings. It checks every measured count and ID sum. It compares the seven common limit-order fields, normalizing quantities and prices with decimal arithmetic. Raw outputs retain different key orders, omitted fields, numeric representations and Go's additional null/default fields.
 
@@ -73,10 +110,30 @@ The online step fetches the three commits into scratch. Python packages are pinn
 | request | Construct and serialize 256 equivalent day limit orders with a stable client ID. No transmission. |
 | pages | Decode 64 successive 256-bar responses, validate each next token including the terminal null, and count 16,384 bars. No HTTP or page accumulation. |
 | stream | Decode 16 copies of a MessagePack batch of 64 trades with timestamp extensions, dispatch trades by type and sum the IDs. Blood uses its original generic event decoder. |
-| typed_stream | Repeat the same workload in Blood with `decode_stock_frame`. The other three SDKs already dispatch mapped trades in `stream`. |
+| typed_stream | Repeat the same workload in Blood with `decode_stock_frame`. The other four SDKs already dispatch mapped trades in `stream`. |
 
 Each Blood process measures both stream paths. Before timing, the harness compares all modeled fields and symbols for all 64 trades between the two paths. The typed path reads US equity trades into the same owned `StockTrade` records returned by `Event.message`. It avoids building a JSON object for each ordinary trade. Both paths format timestamps as RFC 3339 and preserve numeric text. The timed loops exclude session login, replay detection and socket I/O.
 
 `fixtures.py` materializes the checked-in first page and frame and the larger ignored NDJSON file. Their SHA-256 values are recorded. The raw file also records a digest of the SDK and Blood runner sources, workspace and lockfile. `python3 benchmarks/run.py --check` rechecks all recorded projections, run counts, fixture digests and summaries offline. It flags an older source digest without altering the recorded measurements. Blood uses the generated StockBarsResp, exact numbers, the validated order builder and both stream decoders. Python uses BarSet, LimitOrderRequest and DataStream._cast. TypeScript uses StockBarsRespFromJSON, orders.buildLimitOrder plus CreateOrderRequestToJSON, and mapTrade with its MessagePack dependency. Go uses encoding/json with marketdata.Bar, PlaceOrderRequest with decimal values and the SDK's own stream decoder and callback.
 
+Rust uses [apca 0.31.0](https://docs.rs/apca/0.31.0/), a [community SDK](https://docs.alpaca.markets/us/docs/sdks-and-tools). The [adapter](rust/src/main.rs) wraps its single-symbol bar type with the trade count and the multi-symbol page envelope. It constructs orders with `CreateReqInit`. The benchmark frame carries binary timestamps, so the adapter decodes them with rmp-serde, constructs apca trades and retains exchange, tape and conditions alongside each trade. The Rust figures include this conversion. The controller checks the shared projection and the Rust runner verifies all 64 trade IDs and subsecond timestamps before timing.
+
 SDKs do different amounts of validation, allocation, date conversion and numerical coercion. Python and JavaScript use their SDKs' normal numeric paths here. The fixtures intentionally use ordinary values for cross-language agreement. Separate Blood tests cover exact numbers and IDs above JavaScript's safe integer limit. These comparisons do not establish general SDK parity.
+
+## Check the archived reports and regenerate the graphics
+
+Run these checks at the documentation revision that recorded the samples. They need no network access. The regular CI check covers the standard runtime report.
+
+```sh
+python3 benchmarks/run.py --check
+python3 benchmarks/run.py --check --output-dir benchmarks/extended
+python3 benchmarks/build_times.py --check --output-dir benchmarks
+```
+
+[The chart generator](cards.py) uses the extended runtime report and the three-trial build report. It reads raw samples and checks the displayed measures against the corresponding report rows. With Inkscape 1.4, Python fontTools 4.61.1 and IBM Plex Mono 2.3 installed, point it to the folder containing `IBMPlexMono-Regular.ttf` and `IBMPlexMono-SemiBold.ttf`.
+
+```sh
+python3 benchmarks/cards.py --fonts /path/to/IBM-Plex-Mono
+```
+
+The generator writes editable SVGs with outlined type and 1800 × 2250 PNGs to `build/cards/`. To use newer Blacksmith AMD EPYC artifacts, pass their extracted directories with `--runtime` and `--builds`. Review the units, labels and rounding before replacing files in `assets/campaign/`.

@@ -93,21 +93,23 @@ After the one-time dependency fetch, the gate runs offline. It checks generated 
 
 ## Offline performance
 
-To measure a branch, open [SDK benchmarks](https://github.com/bloodports/alpaca-sdk/actions/workflows/benchmark.yml) and select **Run workflow**. Choose 5 or 15 processes per SDK. The Blacksmith job reports latency, throughput, variation across processes, startup and peak memory. Download the raw JSON and Markdown report from the run. The checked-in comparison below stays unchanged.
+To measure a branch, open [SDK benchmarks](https://github.com/bloodports/alpaca-sdk/actions/workflows/benchmark.yml) and select **Run workflow**. Choose 5 or 15 processes per SDK. Optionally include three isolated development build trials per native SDK. The Blacksmith job reports latency, throughput, variation across processes, startup and peak memory. Download the raw JSON and Markdown report from the run. The checked-in comparison below stays unchanged.
 
-The [offline benchmark](benchmarks/README.md) compares Blood to pinned official Python, TypeScript and Go SDKs on identical synthetic inputs. The table reports median throughput from [Blacksmith run 52346983107](https://github.com/bloodports/alpaca-sdk/actions/runs/52346983107) on one logical AMD EPYC CPU. Each SDK ran in five fresh processes with 125 measured batches per workload. The trade comparison uses Blood’s typed US stock decoder. The last row shows the same frames decoded into generic events.
+The [offline benchmark](benchmarks/README.md) compares Blood to the official Python, TypeScript and Go SDKs and the community Rust SDK `apca` 0.31.0 on identical synthetic inputs. The table reports median throughput from [Blacksmith run 52372922725](https://github.com/bloodports/alpaca-sdk/actions/runs/52372922725) on one logical AMD EPYC CPU. Each SDK ran in five fresh processes with 125 measured batches per workload. The trade comparison uses Blood’s typed US stock decoder. The last row shows the same frames decoded into generic events.
 
 <!-- benchmark-table -->
-| Workload | Blood | alpaca-py | TypeScript | Go |
-|---|---:|---:|---:|---:|
-| JSON bars/s | 4,919,009 | 330,542 | 3,502,831 | 1,173,995 |
-| Orders serialized/s | 7,650,241 | 106,664 | 3,229,876 | 1,289,783 |
-| Paginated bars/s | 4,773,012 | 334,271 | 3,467,602 | 967,149 |
-| MessagePack trades/s | 7,870,566 | 309,343 | 1,232,184 | 2,728,004 |
-| MessagePack trades/s (generic Blood events) | 3,125,229 | — | — | — |
+| Workload | Blood | alpaca-py | TypeScript | Go | Rust |
+|---|---:|---:|---:|---:|---:|
+| JSON bars/s | 4,308,006 | 294,024 | 3,294,087 | 1,110,750 | 346,136 |
+| Orders serialized/s | 6,786,671 | 100,058 | 3,064,474 | 1,220,821 | 295,838 |
+| Paginated bars/s | 4,374,906 | 296,785 | 3,216,717 | 908,736 | 339,194 |
+| MessagePack trades/s | 7,345,135 | 279,803 | 1,147,766 | 3,691,793 | 1,346,890 |
+| MessagePack trades/s (generic Blood events) | 2,819,671 | — | — | — | — |
 <!-- /benchmark-table -->
 
-In the [15-process repeat](benchmarks/extended/RESULTS.md), Blood’s typed dispatcher processed 8.24 million trades/s, compared with 3.22 million for generic Blood events and 4.30 million for Go. [Compare both runs](benchmarks/README.md#typed-stock-dispatch) for the process ranges and method.
+The [15-process run](benchmarks/extended/RESULTS.md) measured 6.98 million trades/s for typed Blood events, 3.38 million for Go and 1.30 million for Rust. Rust had the lowest median peak RSS at 4.75 MiB. Blood had the shortest median startup at 0.552 ms. [Compare process ranges](benchmarks/README.md#typed-stock-dispatch) · [Throughput graphic](assets/campaign/alpaca-benchmarks.png) · [Memory and startup graphic](assets/campaign/alpaca-memory-startup.png)
+
+[Development builds](benchmarks/README.md#native-development-builds) measure clean builds, unchanged rebuilds and a one-line edit with dependencies already downloaded. Blood took a median of 5.10 s clean, 38 ms unchanged and 262 ms after the edit, with 99.31 MiB of cache and output. The [build report](benchmarks/BUILDS.md) and [graphic](assets/campaign/alpaca-builds.png) compare Blood, Go and Rust on two logical CPUs and include cache and output sizes.
 
 These runners differ in validation, representations and allocation. Network conditions and order execution are outside the measurement. [Batch p50/p95, startup and memory](benchmarks/RESULTS.md) · [Raw samples](benchmarks/results.json)
 

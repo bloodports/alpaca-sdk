@@ -51,6 +51,12 @@ Open the scene in Blender 5.2.6 LTS and render frame 1 with F12. The six collect
 
 The artwork lives outside the Blood package. The installation helper copies the SDK and examples without these design files.
 
+## benchmark graphics
+
+[Throughput](campaign/alpaca-benchmarks.png) · [Peak memory and startup](campaign/alpaca-memory-startup.png) · [Build time and disk usage](campaign/alpaca-builds.png)
+
+Each 1800 × 2250 PNG uses the same artwork and outlined type. The [chart generator](../benchmarks/README.md#check-the-archived-reports-and-regenerate-the-graphics) produces layered SVGs and PNGs from the recorded Blacksmith results.
+
 ## repository
 
 The root README uses this fragment. GitHub selects the logo for the reader’s color scheme. The light version is the fallback.

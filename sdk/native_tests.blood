@@ -1,0 +1,20 @@
+namespace alpaca
+
+/// Resolve nothing. The real native HTTP driver must encounter the injected
+/// failure before any address, socket or TLS handshake is available.
+priv layer DenyResolution: http.HostLookup {
+    fn resolve(host: str) -> Vec<str> fails { http.FetchError } {
+        assert host == "paper-api.alpaca.markets"
+        fail http.FetchError.NoAddress { host: host.clone() }
+    }
+}
+
+test "native client uses the injected resolver and maps preflight failure" {
+    provide {
+        std.sys.Host, DenyResolution, std.tasks.PoolTasks, http.Client.Live,
+        alpaca.auth.Bearer("mock"), alpaca.transport.System,
+    } {
+        let paper = Client { retries: 0 }
+        assert (try paper.account()) is .Err(.Disconnected)
+    }
+}

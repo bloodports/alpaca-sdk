@@ -55,7 +55,7 @@ The artwork lives outside the Blood package. The installation helper copies the 
 
 [Throughput](campaign/alpaca-benchmarks.png) · [Peak memory and startup](campaign/alpaca-memory-startup.png) · [Build time and disk usage](campaign/alpaca-builds.png)
 
-Each 1800 × 2250 PNG uses the same artwork and outlined type. The [chart generator](../benchmarks/README.md#check-the-archived-reports-and-regenerate-the-graphics) produces layered SVGs and PNGs from the recorded Blacksmith results.
+Each 1800 × 2250 PNG includes the Blood version recorded in the raw measurements. The [chart generator](../benchmarks/README.md#check-the-archived-reports-and-regenerate-the-graphics) produces layered SVGs and PNGs from the recorded Blacksmith results.
 
 ## repository
 

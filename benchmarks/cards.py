@@ -138,10 +138,12 @@ def save(name):
     subprocess.run(["inkscape", str(path), "-w", "1800", "-o", str(path.with_suffix(".png"))], check=True)
 
 
-def footer(rounds):
+def footer(method, host):
+    compiler, version, *_ = host["blood"].split()
+    assert compiler == "blood"
     group("method")
-    text(59, 1383, f"offline medians · {rounds} processes per SDK", 37, G, 0, -1.35)
-    text(59, 1453, "Blacksmith / AMD EPYC", 33, G, 0, -1)
+    text(59, 1383, method, 37, G, 0, -1.35)
+    text(59, 1453, f"blood {version} · Blacksmith / AMD EPYC", 32, G, 0, -1)
     url(1140, 1453, 35)
     end()
 
@@ -191,7 +193,7 @@ def throughput():
     panel(636, 536, "request", "order encoding", "orders/s")
     panel(60, 957, "json", "JSON decoding", "bars/s")
     panel(636, 957, "pages", "pagination", "bars/s")
-    footer(r["rounds"])
+    footer(f"offline medians · {r['rounds']} processes per SDK", r["host"])
     save("alpaca-benchmarks")
 
 
@@ -242,7 +244,7 @@ def resources():
         add(f'<circle cx="{x}" cy="{y - 14}" r="13" fill="{col}"/>')
         text(1140, y, f"{t:.3f}", 42, W, 1, -1.9, "end")
     end()
-    footer(r["rounds"])
+    footer(f"offline medians · {r['rounds']} processes per SDK", r["host"])
     save("alpaca-memory-startup")
 
 
@@ -285,11 +287,8 @@ def developer():
     chart(636, 540, "rebuild", "no changes · ms", "unchanged_ns", 1e6, 0)
     chart(60, 961, "one-line edit", "rebuild · ms", "edit_ns", 1e6, 0)
     chart(636, 961, "disk usage", "cache + output · MiB", "edit_disk_bytes", 2**20, 1)
-    group("method")
-    text(59, 1383, f"native dev builds · median of {data['trials']} trials", 37, G, 0, -1.35)
-    text(59, 1453, f"Blacksmith / AMD EPYC / {len(data['host']['logical_cpus'])} CPUs", 33, G, 0, -1)
-    url(1140, 1453, 35)
-    end()
+    cpus = len(data["host"]["logical_cpus"])
+    footer(f"dev builds · median of {data['trials']} trials · {cpus} CPUs", data["host"])
     save("alpaca-builds")
 
 

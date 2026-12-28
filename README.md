@@ -1,0 +1,102 @@
+<p align="center"><img src="assets/alpaca.svg" width="144" height="144" alt="Ivory alpaca with a crimson drop in its fleece"></p>
+
+# Alpaca for Blood
+
+A native [Blood](https://github.com/anomalyco/blood) SDK for Alpaca Trading, Market Data and Broker. Build requests locally, use typed wire records, page through historical data and consume WebSocket or SSE events. The SDK has no foreign-language runtime dependency.
+
+**Experimental · private · unreleased.** Blood 0.0.25 is pre-alpha. Its TLS and cryptography are unaudited. This package has been tested offline only. Do not use it in production or with real funds. This is an independent project, unaffiliated with and not endorsed by Alpaca.
+
+[Operation index](docs/operations.md) · [Coverage and limitations](docs/COVERAGE.md) · [Examples](examples/) · [Benchmarks](benchmarks/README.md) · [Security](SECURITY.md)
+
+## Install
+
+Use a local checkout while the project is private. The review branch is not published to a registry. You need Clang 16 or later, Git, curl and the pinned compiler. Python 3.10+ is used for maintenance and CI only.
+
+```sh
+# From this checkout, install the official checksum-pinned compiler and std-store.
+scripts/install-blood
+export PATH="$HOME/.local/blood-0.0.25:$PATH"
+blood pkg fetch
+blood run demo.main --frozen
+```
+
+For a separate app, run `scripts/new-consumer "$HOME/my-alpaca-app"` from this checkout. It creates a **new** directory containing the SDK, the example app, the pinned workspace and lockfile, and notices. In that directory run `blood run demo.main --frozen`. Replace the files under `app/` with your own. For an existing workspace, copy `sdk/` as a member and merge the dependency and transitive grants shown in [the example manifest](examples/package.blood) and [workspace](workspace.blood). Keep the package at Blood 0.0.25 and lock dependencies before building.
+
+### First trade lookup, entirely offline
+
+Use this as `app/main.blood`. The stub answers locally. No credentials, account or open market are needed.
+
+```blood
+namespace demo
+
+pub fn main() fails { alpaca.core.Error } {
+    provide { http.Client.Stub(.empty()), alpaca.auth.Keys("mock", "only"), alpaca.transport.Offline } {
+        http.ClientStubCtrl.on_get("/v2/stocks/SYN/trades/latest", 200,
+            r#"{"trade":{"i":9007199254740993,"p":123.4500}}"#)
+        let trade = alpaca.Client.data().latest_trade("SYN")?
+        assert trade.i == .Some(9007199254740993)
+        assert trade.p is .Some(price) && price.text == "123.4500"
+    }
+}
+```
+
+Blood resolves public definitions by namespace. The numeric price stays a JSON number with its original digits. Monetary strings, fractional quantities, 64-bit trade IDs, nanosecond timestamps and opaque tokens need no conversion to binary floating point.
+
+## API surface
+
+| Family | Operations | Includes |
+|---|---:|---|
+| Trading | 58 | Accounts, assets, orders, replacements, cancellations, positions, options, watchlists, portfolio history, clocks and calendars |
+| Market Data | 64 | Historical and latest equities, crypto, options, international equities, fixed income, indices, event contracts, snapshots, news and corporate actions |
+| Broker | 165 | Onboarding, documents, funding, transfers, journals, activities, trading, rebalancing, reporting and events |
+
+The [pinned specifications](docs/upstream.json) define **287 operations**, including 15 SSE routes. Each has a builder and an offline contract test. Two Broker document downloads stop at their documented redirect. The SDK exposes **586 generated records**, **48 endpoint-aware pagers** and **20 WebSocket feed variants**. These counts describe wire coverage. Some fields remain open JSON, and the SDK does not validate every server-side business rule. See the [operation matrix](docs/coverage.json) and [capability matrix](docs/capabilities.json).
+
+* Start with [historical data and latest trades](examples/market_data.blood), [offline order and Broker construction](examples/requests.blood), or [stream replay](examples/stream.blood).
+* `alpaca.Client.paper()`, `.data()` and `.broker_sandbox()` select common hosts. The default client is paper. Explicit `environment` choices are `.Paper`, `.Live`, `.Data`, `.DataSandbox`, `.BrokerSandbox` and `.BrokerLive`. A mismatched family fails before credentials are attached. Paper Trading uses the regular data host for quotes. Data sandbox is for Broker sandbox.
+* All builders in `alpaca.trading.wire`, `alpaca.market_data.wire` and `alpaca.broker.wire` expose `request()?` for inspection before I/O. For HTTP, use `execute(client)?` or `client.send(request)?` to keep status, bytes, headers, rate limits and request ID. For supported lists, call `pages(maximum)?` and pull one response at a time with `next(client)?`.
+* For high-level orders, `alpaca.trading.Order` separates quantity from notional and represents limit, stop and trailing prices as strings. `with_exit` builds brackets and OTO, `Oco` builds paired exits, and `Spread` supports two to four unique option legs. [More examples](sdk/advanced_tests.blood) include exact price comparisons and asset-specific checks.
+
+## Authentication, transport and errors
+
+Inject `alpaca.auth.Keys` for APCA headers, `Basic` for Broker credentials or `Bearer` for an existing access token. The optional `alpaca.auth.exchange` supports client-secret POST and a caller-signed JWT assertion for Broker and Market Data. Reuse the returned token until near expiry. The SDK does not store keys or sign JWTs. Keep credentials in server-side services. Never log prepared requests, stream login frames, signed URLs or raw account data.
+
+The offline pair is `http.Client.Stub` with `alpaca.transport.Offline`. For experimental native HTTP, the corresponding host layers are `http.Client.Host` and `alpaca.transport.System`. Callers may supply their own HTTP, authentication and timing layers. Keep verification enabled and disable provider-level automatic redirects and retries. [Security guidance](SECURITY.md) explains the trust boundary.
+
+Calls fail with `alpaca.core.Error`. A `.Remote` failure carries status, optional numeric code, request ID and rate metadata, without echoing the body. Cancellation, timeout, malformed data and wrong environments are distinct failures. The default is two retries on transient **GET** failures with exponential delay, jitter and server hints. A mutation is attempted once. If its outcome is ambiguous, reconcile by client order ID before taking further action.
+
+## Streaming
+
+`alpaca.streaming.Session` tracks desired subscriptions through login, unsubscribe and reconnect. Use `Session.change` for data channels and `listen` for Trading updates. Options force MessagePack. Other feeds accept JSON or MessagePack. `Event.message(feed)` projects known payloads onto typed models. Unknown payloads remain accessible. The synchronous sink can stop delivery, and oversized batches fail with `.Backpressure`.
+
+Use `Replay` or `Chunks` for fixtures. The experimental `NativeSocket` and `NativeEvents` layers use Blood's WebSocket and HTTP streaming transports. SSE requests feed `alpaca.streaming.Events`, which resumes using the appropriate ID field after successful delivery. Reconnects cannot guarantee complete history or exactly-once delivery. See [protocol examples and tests](sdk/streaming/stream_tests.blood) and [native wiring](sdk/streaming/adapters_tests.blood).
+
+## Verify
+
+```sh
+scripts/ci
+blood test --release --frozen
+```
+
+After the one-time dependency fetch, the gate runs offline. It checks generated output and whitespace, verifies the lock, runs Blood check and lint, builds the demo and benchmark, runs the demo and executes native tests. Blood 0.0.25 has no source formatter. Pushes and PRs target Linux x86-64. Manual dispatch adds Linux arm64 and macOS arm64. Only Linux x86-64 was verified here.
+
+## Local performance
+
+The [offline benchmark](benchmarks/README.md) compares Blood to pinned official Python, TypeScript and Go SDKs on identical synthetic inputs. Median throughput on one logical CPU of an AMD EPYC 9V74 Cloud host, with five processes and 125 measured batches per SDK per workload, was as follows.
+
+<!-- benchmark-table -->
+| Workload | Blood | alpaca-py | TypeScript | Go |
+|---|---:|---:|---:|---:|
+| JSON bars/s | 1,370,223 | 236,697 | 1,451,779 | 465,194 |
+| Orders serialized/s | 3,779,156 | 72,293 | 2,036,498 | 611,507 |
+| Paginated bars/s | 1,287,145 | 226,893 | 1,405,676 | 484,188 |
+| MessagePack trades/s | 786,493 | 190,200 | 415,519 | 2,385,756 |
+<!-- /benchmark-table -->
+
+These runners differ in validation, representations and allocation. Network conditions and order execution are outside the measurement. [Batch p50/p95, startup and memory](benchmarks/RESULTS.md) · [Raw samples](benchmarks/results.json)
+
+## Project
+
+[MIT](LICENSE) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Third-party notices](THIRD_PARTY_NOTICES)
+
+The official OpenAPI documents and current [Alpaca documentation](https://docs.alpaca.markets/) govern wire behavior. [alpaca-py](https://github.com/alpacahq/alpaca-py) was the primary behavioral reference. The official TypeScript, Go, Java and C# clients informed client design, transport, generated APIs and gap checks. Original [SVG artwork](assets/alpaca.svg) and [PNG](assets/alpaca.png) are included.

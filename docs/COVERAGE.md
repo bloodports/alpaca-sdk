@@ -1,0 +1,46 @@
+# Coverage and compatibility
+
+[All operations and source links](operations.md) · [Machine-readable operations](coverage.json) · [Capabilities, limits and gaps](capabilities.json) · [Upstream pins](upstream.json)
+
+## What is counted
+
+One operation is one HTTP method and templated path in one API family. An SSE operation is counted once. The 20 WebSocket feed variants and the documented AuthX exchange are tracked separately. No operation has been tested against a real account.
+
+| Snapshot | Operations | HTTP excluding SSE | SSE | Partial |
+|---|---:|---:|---:|---:|
+| Trading 2.0.1 | 58 | 57 | 1 | 0 |
+| Market Data 1.1 | 64 | 63 | 1 | 0 |
+| Broker 1.1.1 | 165 | 152 | 13 | 2 |
+| **Total** | **287** | **272** | **15** | **2** |
+
+All 287 have a Blood request builder and a synthetic contract test. The inventory classifies 285 as implemented at the specified wire boundary and two Broker document operations as partial. Both partial operations expose the documented 301 response, including its Location. They do not download from a second host. No pinned method/path is missing. Coverage of a method/path does not establish full validation of all field combinations or full behavioral parity with any other SDK.
+
+* **239 JSON operations** have a typed decoder and an execution method. Open responses and some unions use `std.json.Value`. Some success codes may have additional variants. Use the raw response to examine the actual status and body.
+* **29 bodyless successes**, **one PNG operation**, **one mixed JIT report** and **two redirects** return `alpaca.core.Response`. For a JIT `download_url` response, call `GetV1TransfersJitReports.decode(reply)`. Inline CSV and PDF stay as bytes. Treat signed URLs as credentials.
+* **15 SSE operations** produce requests for `alpaca.streaming.Events`. This includes the single-activity endpoint that the specification advertises as `text/event-stream`. The shared SSE parser, replay and cancellation behavior have representative offline tests. It is the application's responsibility to stop when a finite query is complete.
+* **48 pagers** support 40 envelope tokens, four last-activity IDs, two ACATS `page_token_next` variants and two array offsets. Other time windows and order ID cursors are explicit query parameters. A page cap raises `PageLimit` if more results would be needed. Cursor repetition raises `PageCycle`. Calling `next` never prefetches.
+
+## How to use a row
+
+A row identifies the public builder, format, authentication options, declared success status and media types, query bounds, paging strategy and native test. The generated index links directly to the fields and methods. For example, the stock bars route is `alpaca.market_data.wire.StockBars`. Required route and query fields have no default. Optional values use `.Some(value)` or `.None`. Use `field_type`, `field_as` and similar names where a wire key is a Blood keyword. The JSON and URL names remain unchanged.
+
+Calling `request()` is local. `execute(client)` uses the caller's services. To keep the status, rate data, response headers and request ID, call `client.send(op.request()?)` and pass the response to the operation's `decode` method. An error response never includes a raw server message or response body in the SDK error.
+
+The generator creates 586 named records. It models nullable or absent properties as `Option` on the typed projection and omits absent fields when serializing. To distinguish explicit null from absence or retain unknown fields, read `reply.json()?` and use `alpaca.core.field`. Unknown enum strings remain strings. To send an explicit null in a patch, construct a JSON object containing `.Null` and use its encoding as the local request body. Do not round-trip a typed record if unknown fields or explicit nulls must survive.
+
+## Behavioral boundaries
+
+The deployed server, account permissions and subscription determine which requests are acceptable. The SDK enforces nonempty path segments, escaping, header safety, required top-level members on structured request bodies, supported query bounds, selected order invariants and stream channel compatibility. It does not enforce every schema constraint, venue rule, buying-power check, entitlement, date range or server-side idempotency condition. Inline shapes, recursion, polymorphic results and some additional properties fall back to exact JSON. Inspect the normalized facts in [spec](../spec/) for the full field list.
+
+* The Broker GETs for recipient banks and account transfers omit the `account_id` parameter declaration. The builders take it from the path template.
+* The corporate action stream uses `stream.data`, including its own sandbox host. Trading paper credentials normally use the production data host. Broker sandbox data is separate.
+* The Broker v1 event cursor prefers `event_ulid` and sends `since_ulid`. Newer streams use `event_id` with `since_id`. Corporate actions and rebalancer can supply SSE IDs. Consumers should persist successfully processed cursors and tolerate replay. The SDK's bounded in-memory duplicate tracking is not durable.
+* WebSocket messages are delivered synchronously with a per-frame event capacity and a 4 MiB decoder ceiling. Native WebSocket defaults also bound individual frames at 1 MiB. Unknown events remain available as JSON. Options require MessagePack. Paper Trading may send JSON in binary frames. MessagePack timestamps retain nanoseconds within the supported timestamp range. When the producer sends a binary float, the codec preserves its round-trip decimal representation. It cannot recover digits lost before transmission.
+* The native stream drivers perform bounded reconnects on transient loss and timeouts. The WebSocket driver answers pings, issues an idle ping, and resubscribes. It has no historical backfill. Its stop signal is checked between reads, so an idle socket may take a read deadline to stop. SSE reads observe task cancellation. Callers may inject alternative drivers.
+* HTTP retries are limited to transient GET failures. The SDK honors both forms of Retry-After and avoids an early retry when the server's delay exceeds the configured ceiling. It does not coordinate a global quota across processes. The guide snapshots behind the limits table are pinned in [upstream.json](upstream.json).
+
+## Evidence and gaps
+
+The generator and its cases share the normalized facts. A stale-file check catches drift, but correlated generator errors remain possible. Independently written native tests exercise public clients, header isolation, timeout and retry behavior, bidirectional encodings, order validation, pagination, replay and cancellation. The external comparison additionally verifies representative order fields, bar counts, page tokens and trade-ID sums. There are no live or account-backed test results.
+
+Explicitly unsupported or unverified capabilities are listed in [capabilities.json](capabilities.json). They include account-backed compatibility, automatic redirect downloads, key management and signing, durable stream delivery, production transport assurance, and host platforms outside the review environment. The project does not provide an unauthenticated browser client or an automatic financial workflow.

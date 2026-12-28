@@ -60,7 +60,7 @@ def snapshot(api, spec):
                 notes.append("Uses stream.data host")
             ops.append(dict(id=item["operationId"], method=method.upper(), path=path, params=params,
                             request=content(body), body_required=body.get("required", False),
-                            responses=responses, notes=notes))
+                            responses=responses, notes=notes, **({"deprecated": True} if item.get("deprecated") else {})))
     return dict(schemas=models, operations=ops)
 
 

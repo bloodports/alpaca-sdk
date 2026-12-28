@@ -75,13 +75,16 @@ pub struct GetFundingWalletRecipientBank {
     pub account_id: str,
 }
 pub fn GetFundingWalletRecipientBank.request(p: GetFundingWalletRecipientBank) -> alpaca.core.Request fails { alpaca.core.Error } {
-    let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1beta/accounts/${alpaca.core.segment(p.account_id)?}/funding_wallet/recipient_bank", format: .Empty, pagination: .None }
+    let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1beta/accounts/${alpaca.core.segment(p.account_id)?}/funding_wallet/recipient_bank", format: .Json, pagination: .None }
     r.validate()?
     r
 }
-pub fn GetFundingWalletRecipientBank.execute(p: GetFundingWalletRecipientBank, c: alpaca.Client) -> alpaca.core.Response
+pub fn GetFundingWalletRecipientBank.decode(response: alpaca.core.Response) -> alpaca.models.broker.FundingWalletRecipientBank fails { alpaca.core.Error } {
+    response.decode<alpaca.models.broker.FundingWalletRecipientBank>()?
+}
+pub fn GetFundingWalletRecipientBank.execute(p: GetFundingWalletRecipientBank, c: alpaca.Client) -> alpaca.models.broker.FundingWalletRecipientBank
     needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
-    c.send(p.request()?)?
+    GetFundingWalletRecipientBank.decode(c.send(p.request()?)?)?
 }
 
 /// POST /v1beta/accounts/{account_id}/funding_wallet/recipient_bank
@@ -340,7 +343,7 @@ pub struct GetV1beta1LogosSymbol {
     pub placeholder: Option<str> = .None,
 }
 pub fn GetV1beta1LogosSymbol.request(p: GetV1beta1LogosSymbol) -> alpaca.core.Request fails { alpaca.core.Error } {
-    let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1beta1/logos/${alpaca.core.segment(p.symbol)?}", format: .Empty, pagination: .None }
+    let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1beta1/logos/${alpaca.core.segment(p.symbol)?}", format: .Binary, pagination: .None }
     if p.placeholder is .Some(x) { r.param("placeholder", x) }
     r.validate()?
     r
@@ -1438,17 +1441,20 @@ pub fn GetCorporateAnnouncements.execute(p: GetCorporateAnnouncements, c: alpaca
 }
 
 /// GET /v1/corporate_actions/announcements/{id}
-pub struct GetGetV1CorporateActionsAnnouncementsId {
+pub struct GetV1CorporateActionsAnnouncementsId {
     pub id: str,
 }
-pub fn GetGetV1CorporateActionsAnnouncementsId.request(p: GetGetV1CorporateActionsAnnouncementsId) -> alpaca.core.Request fails { alpaca.core.Error } {
-    let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/corporate_actions/announcements/${alpaca.core.segment(p.id)?}", format: .Empty, pagination: .None }
+pub fn GetV1CorporateActionsAnnouncementsId.request(p: GetV1CorporateActionsAnnouncementsId) -> alpaca.core.Request fails { alpaca.core.Error } {
+    let r = alpaca.core.Request { family: .Broker, method: .Get, path: "/v1/corporate_actions/announcements/${alpaca.core.segment(p.id)?}", format: .Json, pagination: .None }
     r.validate()?
     r
 }
-pub fn GetGetV1CorporateActionsAnnouncementsId.execute(p: GetGetV1CorporateActionsAnnouncementsId, c: alpaca.Client) -> alpaca.core.Response
+pub fn GetV1CorporateActionsAnnouncementsId.decode(response: alpaca.core.Response) -> alpaca.models.broker.Announcement fails { alpaca.core.Error } {
+    response.decode<alpaca.models.broker.Announcement>()?
+}
+pub fn GetV1CorporateActionsAnnouncementsId.execute(p: GetV1CorporateActionsAnnouncementsId, c: alpaca.Client) -> alpaca.models.broker.Announcement
     needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
-    c.send(p.request()?)?
+    GetV1CorporateActionsAnnouncementsId.decode(c.send(p.request()?)?)?
 }
 
 /// GET /v1/country-info
@@ -2320,15 +2326,19 @@ pub struct PostV1RebalancingRuns {
     pub body: alpaca.models.broker.PostV1RebalancingRunsPayload,
 }
 pub fn PostV1RebalancingRuns.request(p: PostV1RebalancingRuns) -> alpaca.core.Request fails { alpaca.core.Error } {
-    let r = alpaca.core.Request { family: .Broker, method: .Post, path: "/v1/rebalancing/runs", format: .Empty, pagination: .None }
+    let r = alpaca.core.Request { family: .Broker, method: .Post, path: "/v1/rebalancing/runs", format: .OptionalJson, pagination: .None }
     if p.body.account_id is .None || p.body.field_type is .None { fail .Invalid }
     r.body = .Some(std.json.encode(p.body))
     r.validate()?
     r
 }
-pub fn PostV1RebalancingRuns.execute(p: PostV1RebalancingRuns, c: alpaca.Client) -> alpaca.core.Response
+pub fn PostV1RebalancingRuns.decode(response: alpaca.core.Response) -> Option<alpaca.models.broker.PortfolioRun> fails { alpaca.core.Error } {
+    if response.body.is_empty() { return .None }
+    .Some(response.decode<alpaca.models.broker.PortfolioRun>()?)
+}
+pub fn PostV1RebalancingRuns.execute(p: PostV1RebalancingRuns, c: alpaca.Client) -> Option<alpaca.models.broker.PortfolioRun>
     needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
-    c.send(p.request()?)?
+    PostV1RebalancingRuns.decode(c.send(p.request()?)?)?
 }
 
 /// DELETE /v1/rebalancing/runs/{run_id}
@@ -2563,22 +2573,22 @@ pub fn GetTradingAccount.execute(p: GetTradingAccount, c: alpaca.Client) -> alpa
 }
 
 /// PATCH /v1/trading/accounts/{account_id}/account/configurations
-pub struct PatchPatchV1TradingAccountsAccountIdAccountConfigurations {
+pub struct PatchV1TradingAccountsAccountIdAccountConfigurations {
     pub account_id: str,
     pub body: Option<alpaca.models.broker.AccountConfigurations> = .None,
 }
-pub fn PatchPatchV1TradingAccountsAccountIdAccountConfigurations.request(p: PatchPatchV1TradingAccountsAccountIdAccountConfigurations) -> alpaca.core.Request fails { alpaca.core.Error } {
+pub fn PatchV1TradingAccountsAccountIdAccountConfigurations.request(p: PatchV1TradingAccountsAccountIdAccountConfigurations) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Broker, method: .Patch, path: "/v1/trading/accounts/${alpaca.core.segment(p.account_id)?}/account/configurations", format: .Json, pagination: .None }
     if p.body is .Some(data) { r.body = .Some(std.json.encode(data)) }
     r.validate()?
     r
 }
-pub fn PatchPatchV1TradingAccountsAccountIdAccountConfigurations.decode(response: alpaca.core.Response) -> alpaca.models.broker.AccountConfigurations fails { alpaca.core.Error } {
+pub fn PatchV1TradingAccountsAccountIdAccountConfigurations.decode(response: alpaca.core.Response) -> alpaca.models.broker.AccountConfigurations fails { alpaca.core.Error } {
     response.decode<alpaca.models.broker.AccountConfigurations>()?
 }
-pub fn PatchPatchV1TradingAccountsAccountIdAccountConfigurations.execute(p: PatchPatchV1TradingAccountsAccountIdAccountConfigurations, c: alpaca.Client) -> alpaca.models.broker.AccountConfigurations
+pub fn PatchV1TradingAccountsAccountIdAccountConfigurations.execute(p: PatchV1TradingAccountsAccountIdAccountConfigurations, c: alpaca.Client) -> alpaca.models.broker.AccountConfigurations
     needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
-    PatchPatchV1TradingAccountsAccountIdAccountConfigurations.decode(c.send(p.request()?)?)?
+    PatchV1TradingAccountsAccountIdAccountConfigurations.decode(c.send(p.request()?)?)?
 }
 
 /// GET /v1/trading/accounts/{account_id}/account/portfolio/history
@@ -3031,19 +3041,23 @@ pub fn ReplaceWatchlistForAccountById.execute(p: ReplaceWatchlistForAccountById,
 }
 
 /// DELETE /v1/trading/accounts/{account_id}/watchlists/{watchlist_id}/{symbol}
-pub struct DeleteDeleteV1TradingAccountsAccountIdWatchlistsWatchlistIdSymbol {
+pub struct DeleteV1TradingAccountsAccountIdWatchlistsWatchlistIdSymbol {
     pub account_id: str,
     pub watchlist_id: str,
     pub symbol: str,
 }
-pub fn DeleteDeleteV1TradingAccountsAccountIdWatchlistsWatchlistIdSymbol.request(p: DeleteDeleteV1TradingAccountsAccountIdWatchlistsWatchlistIdSymbol) -> alpaca.core.Request fails { alpaca.core.Error } {
-    let r = alpaca.core.Request { family: .Broker, method: .Delete, path: "/v1/trading/accounts/${alpaca.core.segment(p.account_id)?}/watchlists/${alpaca.core.segment(p.watchlist_id)?}/${alpaca.core.segment(p.symbol)?}", format: .Empty, pagination: .None }
+pub fn DeleteV1TradingAccountsAccountIdWatchlistsWatchlistIdSymbol.request(p: DeleteV1TradingAccountsAccountIdWatchlistsWatchlistIdSymbol) -> alpaca.core.Request fails { alpaca.core.Error } {
+    let r = alpaca.core.Request { family: .Broker, method: .Delete, path: "/v1/trading/accounts/${alpaca.core.segment(p.account_id)?}/watchlists/${alpaca.core.segment(p.watchlist_id)?}/${alpaca.core.segment(p.symbol)?}", format: .OptionalJson, pagination: .None }
     r.validate()?
     r
 }
-pub fn DeleteDeleteV1TradingAccountsAccountIdWatchlistsWatchlistIdSymbol.execute(p: DeleteDeleteV1TradingAccountsAccountIdWatchlistsWatchlistIdSymbol, c: alpaca.Client) -> alpaca.core.Response
+pub fn DeleteV1TradingAccountsAccountIdWatchlistsWatchlistIdSymbol.decode(response: alpaca.core.Response) -> Option<alpaca.models.broker.Watchlist> fails { alpaca.core.Error } {
+    if response.body.is_empty() { return .None }
+    .Some(response.decode<alpaca.models.broker.Watchlist>()?)
+}
+pub fn DeleteV1TradingAccountsAccountIdWatchlistsWatchlistIdSymbol.execute(p: DeleteV1TradingAccountsAccountIdWatchlistsWatchlistIdSymbol, c: alpaca.Client) -> Option<alpaca.models.broker.Watchlist>
     needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
-    c.send(p.request()?)?
+    DeleteV1TradingAccountsAccountIdWatchlistsWatchlistIdSymbol.decode(c.send(p.request()?)?)?
 }
 
 /// GET /v1/transfers/jit/{ledger_id}/balances

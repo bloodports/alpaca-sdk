@@ -35,14 +35,14 @@ priv fn verify(op: alpaca.core.Request, status: u16) fails { alpaca.core.Error }
     provide { http.Client.Stub(.empty()), alpaca.auth.Basic("mock", "only"), alpaca.transport.Offline } {
         let c = alpaca.Client { environment: env }
         let body: Vec<u8> = match op.format {
-            .Json | .Mixed => std.bytes.of_str(r#"{"new_field":true}"#),
+            .Json | .OptionalJson | .Mixed => std.bytes.of_str(r#"{"new_field":true}"#),
             .Binary => [137, 80, 78, 71, 255],
             _ => [],
         }
         http.ClientStubCtrl.set_default_reply(.Some(.Ok { status, body }))
         let resp = c.send(op)?
         assert resp.status == status
-        if op.format == .Json || op.format == .Mixed {
+        if op.format == .Json || op.format == .OptionalJson || op.format == .Mixed {
             let v = resp.json()?
             assert v.get_view("new_field") is .Some(x) && x.as_bool() == .Some(true)
         } else if op.format == .Binary {
@@ -122,4 +122,31 @@ test "zero-based directory paging preserves filters and handles omitted counts" 
     assert search.current()?.target().ends_with("&page=1")
     search.observe(fixture(r#"{"vasps":[{}]}"#))?
     assert (try search.current()) is .Err(.PageLimit)
+}
+
+test "Broker GET descriptions preserve the declared entities and raw logo bytes" {
+    provide { http.Client.Stub(.empty()), alpaca.auth.Basic("mock", "only"), alpaca.transport.Offline } {
+        let c = alpaca.Client.broker_sandbox()
+        http.ClientStubCtrl.on_get("/v1beta/accounts/mock/funding_wallet/recipient_bank", 200,
+            r#"{"id":"bank","currency":"USD","account_number":"00010"}"#)
+        let bank = alpaca.broker.wire.GetFundingWalletRecipientBank { account_id: "mock" }.execute(c)?
+        assert bank.account_number == .Some("00010")
+        http.ClientStubCtrl.on_get("/v1/corporate_actions/announcements/example", 200, r#"{"cash":"0.010000"}"#)
+        let announcement = alpaca.broker.wire.GetV1CorporateActionsAnnouncementsId { id: "example" }.execute(c)?
+        assert announcement.cash == .Some("0.010000")
+        http.ClientStubCtrl.on_bytes(.Get, .Exact { path: "/v1beta1/logos/SYN" }, 200, [137, 80, 78, 71, 255])
+        let image = alpaca.broker.wire.GetV1beta1LogosSymbol { symbol: "SYN" }.execute(c)?
+        assert image.body[4] == 255
+        assert http.ClientStubCtrl.requests()[2].headers.get("Accept") == .Some("*/*")
+    }
+}
+
+test "Broker mutation results tolerate an empty body without hiding malformed JSON" {
+    let data = fixture(r#"{"id":"r","status":"QUEUED"}"#)
+    assert alpaca.broker.wire.PostV1RebalancingRuns.decode(data)? is .Some(run) && run.status == .Some("QUEUED")
+    assert alpaca.broker.wire.PostV1RebalancingRuns.decode(fixture(""))? is .None
+    assert (try alpaca.broker.wire.PostV1RebalancingRuns.decode(fixture("{"))) is .Err(.Malformed)
+    let reply = fixture(r#"{"name":"local","assets":[{"symbol":"SYN"}]}"#)
+    let result = alpaca.broker.wire.DeleteV1TradingAccountsAccountIdWatchlistsWatchlistIdSymbol.decode(reply)?
+    assert result is .Some(list) && list.name == .Some("local")
 }

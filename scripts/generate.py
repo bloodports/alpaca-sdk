@@ -121,14 +121,37 @@ def example_value(schema, depth=0):
     return {"boolean": True, "number": 73, "integer": 42, "string": "synthetic"}.get(base(s), {})
 
 
+# The Broker document omits content on these 200 responses. Use its operation
+# descriptions, sibling response shapes and alpaca-py. Never require a body
+# for a mutation whose response shape is only inferred from the reference.
+BROKER_RESPONSES = {
+    ("GET", "/v1beta/accounts/{account_id}/funding_wallet/recipient_bank"):
+        ("Json", "FundingWalletRecipientBank", "Same entity as the POST response, per the GET description."),
+    ("GET", "/v1/corporate_actions/announcements/{id}"):
+        ("Json", "Announcement", "The response description identifies the entity returned by the collection."),
+    ("GET", "/v1beta1/logos/{symbol}"):
+        ("Binary", None, "The operation description specifies raw image bytes."),
+    ("POST", "/v1/rebalancing/runs"):
+        ("OptionalJson", "PortfolioRun", "alpaca-py create_manual_run reads the created run when present."),
+    ("DELETE", "/v1/trading/accounts/{account_id}/watchlists/{watchlist_id}/{symbol}"):
+        ("OptionalJson", "Watchlist", "alpaca-py remove_asset_from_watchlist_for_account_by_id reads the updated watchlist when present."),
+}
+
+
 def generate(op):
-    name = title(op["id"])
+    name = re.sub(r"^(Get|Delete|Patch)\1V", r"\1V", title(op["id"]))
     method = op["method"].title()
     params = op["params"]
     status = success(op)
     content = op["responses"][status]
     kind = ("Redirect" if status == "301" else "Events" if "text/event-stream" in content else
             "Mixed" if len(content) > 1 else "Binary" if content and "application/json" not in content else "Json" if content else "Empty")
+    overlay = BROKER_RESPONSES.get((op["method"], op["path"])) if api == "broker" else None
+    if overlay:
+        assert not content, "A reviewed schema gap has been filled upstream. Reconcile the overlay."
+        kind, entity, note = overlay
+        content = {"application/json": {"ref": entity}} if entity else {"image/*": {}}
+        op["notes"].append("No OpenAPI content declaration. " + note)
     paging = "None"
     if "page" in params and "per_page" in params:
         paging = "PageNumber"
@@ -222,13 +245,19 @@ def generate(op):
     if paging != "None":
         decl.extend([f"pub fn {name}.pages(p: {name}, maximum: u64) -> alpaca.Pages fails {{ alpaca.core.Error }} {{",
                      "    alpaca.Pages.new(p.request()?, maximum)?", "}"])
-    if kind in ("Json", "Mixed"):
+    if kind in ("Json", "Mixed", "OptionalJson"):
         typ = model_type(content["application/json"], prefix=prefix)
-        decl.extend([f"pub fn {name}.decode(response: alpaca.core.Response) -> {typ} fails {{ alpaca.core.Error }} {{",
-                     f"    response.decode<{typ}>()?", "}"])
+        result = f"Option<{typ}>" if kind == "OptionalJson" else typ
+        decl.append(f"pub fn {name}.decode(response: alpaca.core.Response) -> {result} fails {{ alpaca.core.Error }} {{")
+        if kind == "OptionalJson":
+            decl.extend(["    if response.body.is_empty() { return .None }", f"    .Some(response.decode<{typ}>()?)", "}"])
+        else:
+            decl.extend([f"    response.decode<{typ}>()?", "}"])
     if kind != "Events":
-        result = typ if kind == "Json" else "alpaca.core.Response"
-        expr = f"{name}.decode(c.send(p.request()?)?)?" if kind == "Json" else "c.send(p.request()?)?"
+        typed = kind in ("Json", "OptionalJson")
+        if not typed:
+            result = "alpaca.core.Response"
+        expr = f"{name}.decode(c.send(p.request()?)?)?" if typed else "c.send(p.request()?)?"
         decl.extend([f"pub fn {name}.execute(p: {name}, c: alpaca.Client) -> {result}",
                      "    needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {",
                      f"    {expr}", "}"])
@@ -248,9 +277,11 @@ def generate(op):
     if paging != "None":
         tests.append("    check_page(op)?")
     tests.append(f'    verify(op, {status})?')
-    if kind in ("Json", "Mixed"):
+    if kind in ("Json", "Mixed", "OptionalJson"):
         sample = json.dumps(example_value(content["application/json"]), separators=(",", ":"))
         decoder = f"alpaca.{api}.wire.{name}.decode"
+        if kind == "OptionalJson":
+            tests.append(f'    assert {decoder}(fixture(""))? is .None')
         tests.append(f'    let _ = {decoder}(fixture(r#"{sample}"#))?')
         tests.append(f'    assert (try {decoder}(fixture("["))) is .Err(.Malformed)')
     tests.append("}")
@@ -264,6 +295,12 @@ def generate(op):
                status="implemented", notes=op["notes"],
                automatic_pagination=paging, pagination=[k for k in params if k in ("page_token", "page", "offset", "after", "before", "cursor", "since")],
                limits={k: v for k, v in params.items() if "maximum" in v or "minimum" in v})
+    if op.get("deprecated"):
+        row["deprecated"] = True
+        row["notes"].append("Deprecated by Alpaca in the pinned OpenAPI document.")
+    if overlay:
+        row["openapi_media"] = []
+        row["response_inferred"] = True
     if paging == "NumericToken":
         row["notes"].append("next_page_token is an integer offset. Accepts null at the end.")
     if paging == "PageNumber":
@@ -346,5 +383,7 @@ if __name__ == "__main__":
                 continue
             name = row["builder"].split(".")[-1]
             link = f"[`{name}`](../sdk/generated/{family}.blood#L{lines[name]})"
+            if row.get("deprecated"):
+                link += " (deprecated)"
             index.append(f"| {row['method']} | `{row['path']}` | {link} | {row['format']} | {row['automatic_pagination']} |")
     (ROOT / "docs/operations.md").write_text("\n".join(index) + "\n")

@@ -106,7 +106,7 @@
     "operation": "getFundingWalletRecipientBank",
     "method": "GET",
     "path": "/v1beta/accounts/{account_id}/funding_wallet/recipient_bank",
-    "format": "Empty",
+    "format": "Json",
     "builder": "alpaca.broker.wire.GetFundingWalletRecipientBank",
     "implemented": true,
     "tested": true,
@@ -118,12 +118,18 @@
     "success": [
       "200"
     ],
-    "media": [],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
-    "notes": [],
+    "notes": [
+      "No OpenAPI content declaration. Same entity as the POST response, per the GET description."
+    ],
     "automatic_pagination": "None",
     "pagination": [],
-    "limits": {}
+    "limits": {},
+    "openapi_media": [],
+    "response_inferred": true
   },
   {
     "api": "broker",
@@ -447,7 +453,7 @@
     "operation": "get-v1beta1-logos-symbol",
     "method": "GET",
     "path": "/v1beta1/logos/{symbol}",
-    "format": "Empty",
+    "format": "Binary",
     "builder": "alpaca.broker.wire.GetV1beta1LogosSymbol",
     "implemented": true,
     "tested": true,
@@ -459,12 +465,18 @@
     "success": [
       "200"
     ],
-    "media": [],
+    "media": [
+      "image/*"
+    ],
     "status": "implemented",
-    "notes": [],
+    "notes": [
+      "No OpenAPI content declaration. The operation description specifies raw image bytes."
+    ],
     "automatic_pagination": "None",
     "pagination": [],
-    "limits": {}
+    "limits": {},
+    "openapi_media": [],
+    "response_inferred": true
   },
   {
     "api": "broker",
@@ -1606,12 +1618,15 @@
       "application/json"
     ],
     "status": "implemented",
-    "notes": [],
+    "notes": [
+      "Deprecated by Alpaca in the pinned OpenAPI document."
+    ],
     "automatic_pagination": "None",
     "pagination": [
       "page"
     ],
-    "limits": {}
+    "limits": {},
+    "deprecated": true
   },
   {
     "api": "broker",
@@ -1868,20 +1883,23 @@
       "application/json"
     ],
     "status": "implemented",
-    "notes": [],
+    "notes": [
+      "Deprecated by Alpaca in the pinned OpenAPI document."
+    ],
     "automatic_pagination": "None",
     "pagination": [
       "since"
     ],
-    "limits": {}
+    "limits": {},
+    "deprecated": true
   },
   {
     "api": "broker",
     "operation": "get-GET-v1-corporate_actions-announcements-id",
     "method": "GET",
     "path": "/v1/corporate_actions/announcements/{id}",
-    "format": "Empty",
-    "builder": "alpaca.broker.wire.GetGetV1CorporateActionsAnnouncementsId",
+    "format": "Json",
+    "builder": "alpaca.broker.wire.GetV1CorporateActionsAnnouncementsId",
     "implemented": true,
     "tested": true,
     "evidence": "alpaca.contracts.broker get-GET-v1-corporate_actions-announcements-id wire",
@@ -1892,12 +1910,20 @@
     "success": [
       "200"
     ],
-    "media": [],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
-    "notes": [],
+    "notes": [
+      "No OpenAPI content declaration. The response description identifies the entity returned by the collection.",
+      "Deprecated by Alpaca in the pinned OpenAPI document."
+    ],
     "automatic_pagination": "None",
     "pagination": [],
-    "limits": {}
+    "limits": {},
+    "deprecated": true,
+    "openapi_media": [],
+    "response_inferred": true
   },
   {
     "api": "broker",
@@ -2030,12 +2056,15 @@
       "text/event-stream"
     ],
     "status": "implemented",
-    "notes": [],
+    "notes": [
+      "Deprecated by Alpaca in the pinned OpenAPI document."
+    ],
     "automatic_pagination": "None",
     "pagination": [
       "since"
     ],
-    "limits": {}
+    "limits": {},
+    "deprecated": true
   },
   {
     "api": "broker",
@@ -3028,7 +3057,7 @@
     "operation": "post-v1-rebalancing-runs",
     "method": "POST",
     "path": "/v1/rebalancing/runs",
-    "format": "Empty",
+    "format": "OptionalJson",
     "builder": "alpaca.broker.wire.PostV1RebalancingRuns",
     "implemented": true,
     "tested": true,
@@ -3040,12 +3069,18 @@
     "success": [
       "200"
     ],
-    "media": [],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
-    "notes": [],
+    "notes": [
+      "No OpenAPI content declaration. alpaca-py create_manual_run reads the created run when present."
+    ],
     "automatic_pagination": "None",
     "pagination": [],
-    "limits": {}
+    "limits": {},
+    "openapi_media": [],
+    "response_inferred": true
   },
   {
     "api": "broker",
@@ -3369,7 +3404,7 @@
     "method": "PATCH",
     "path": "/v1/trading/accounts/{account_id}/account/configurations",
     "format": "Json",
-    "builder": "alpaca.broker.wire.PatchPatchV1TradingAccountsAccountIdAccountConfigurations",
+    "builder": "alpaca.broker.wire.PatchV1TradingAccountsAccountIdAccountConfigurations",
     "implemented": true,
     "tested": true,
     "evidence": "alpaca.contracts.broker patch-PATCH-v1-trading-accounts-account_id-account-configurations wire",
@@ -3964,8 +3999,8 @@
     "operation": "delete-DELETE-v1-trading-accounts-account_id-watchlists-watchlist_id-symbol",
     "method": "DELETE",
     "path": "/v1/trading/accounts/{account_id}/watchlists/{watchlist_id}/{symbol}",
-    "format": "Empty",
-    "builder": "alpaca.broker.wire.DeleteDeleteV1TradingAccountsAccountIdWatchlistsWatchlistIdSymbol",
+    "format": "OptionalJson",
+    "builder": "alpaca.broker.wire.DeleteV1TradingAccountsAccountIdWatchlistsWatchlistIdSymbol",
     "implemented": true,
     "tested": true,
     "evidence": "alpaca.contracts.broker delete-DELETE-v1-trading-accounts-account_id-watchlists-watchlist_id-symbol wire",
@@ -3976,12 +4011,18 @@
     "success": [
       "200"
     ],
-    "media": [],
+    "media": [
+      "application/json"
+    ],
     "status": "implemented",
-    "notes": [],
+    "notes": [
+      "No OpenAPI content declaration. alpaca-py remove_asset_from_watchlist_for_account_by_id reads the updated watchlist when present."
+    ],
     "automatic_pagination": "None",
     "pagination": [],
-    "limits": {}
+    "limits": {},
+    "openapi_media": [],
+    "response_inferred": true
   },
   {
     "api": "broker",
@@ -6954,12 +6995,15 @@
       "application/json"
     ],
     "status": "implemented",
-    "notes": [],
+    "notes": [
+      "Deprecated by Alpaca in the pinned OpenAPI document."
+    ],
     "automatic_pagination": "None",
     "pagination": [
       "since"
     ],
-    "limits": {}
+    "limits": {},
+    "deprecated": true
   },
   {
     "api": "trading",
@@ -6983,10 +7027,13 @@
       "application/json"
     ],
     "status": "implemented",
-    "notes": [],
+    "notes": [
+      "Deprecated by Alpaca in the pinned OpenAPI document."
+    ],
     "automatic_pagination": "None",
     "pagination": [],
-    "limits": {}
+    "limits": {},
+    "deprecated": true
   },
   {
     "api": "trading",

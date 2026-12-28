@@ -56,10 +56,12 @@ test "broker getFundingWalletRecipientBank wire" {
     assert op.method is .Get
     assert op.family == .Broker
     assert op.target() == "/v1beta/accounts/a%2Fb%20%2B/funding_wallet/recipient_bank"
-    assert op.format == .Empty
+    assert op.format == .Json
     assert op.body is .None
     assert op.pagination == .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetFundingWalletRecipientBank.decode(fixture(r#"{"account_number":"synthetic","bic_swift":"synthetic","city":"synthetic","company_name":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.GetFundingWalletRecipientBank.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker createFundingWalletRecipientBank wire" {
@@ -225,7 +227,7 @@ test "broker get-v1beta1-logos-symbol wire" {
     assert op.method is .Get
     assert op.family == .Broker
     assert op.target() == "/v1beta1/logos/a%2Fb%20%2B?placeholder=a%2Fb%20%2B"
-    assert op.format == .Empty
+    assert op.format == .Binary
     assert op.body is .None
     assert op.pagination == .None
     verify(op, 200)?
@@ -906,14 +908,16 @@ test "broker getCorporateAnnouncements wire" {
 }
 
 test "broker get-GET-v1-corporate_actions-announcements-id wire" {
-    let op = alpaca.broker.wire.GetGetV1CorporateActionsAnnouncementsId { id: "a/b +" }.request()?
+    let op = alpaca.broker.wire.GetV1CorporateActionsAnnouncementsId { id: "a/b +" }.request()?
     assert op.method is .Get
     assert op.family == .Broker
     assert op.target() == "/v1/corporate_actions/announcements/a%2Fb%20%2B"
-    assert op.format == .Empty
+    assert op.format == .Json
     assert op.body is .None
     assert op.pagination == .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetV1CorporateActionsAnnouncementsId.decode(fixture(r#"{"ca_sub_type":"synthetic","ca_type":"synthetic","cash":"synthetic","corporate_action_id":"synthetic","declaration_date":"synthetic","ex_date":"synthetic","id":"synthetic","initiating_original_cusip":"synthetic","initiating_symbol":"synthetic","new_rate":"synthetic","old_rate":"synthetic","payable_date":"synthetic","record_date":"synthetic","target_original_cusip":"synthetic","target_symbol":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.GetV1CorporateActionsAnnouncementsId.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker queryCountryInfos wire" {
@@ -1437,10 +1441,13 @@ test "broker post-v1-rebalancing-runs wire" {
     assert op.method is .Post
     assert op.family == .Broker
     assert op.target() == "/v1/rebalancing/runs"
-    assert op.format == .Empty
+    assert op.format == .OptionalJson
     assert op.body == .Some(r#"{"account_id":"synthetic","amount":"synthetic","type":"synthetic","weights":[{}]}"#)
     assert op.pagination == .None
     verify(op, 200)?
+    assert alpaca.broker.wire.PostV1RebalancingRuns.decode(fixture(""))? is .None
+    let _ = alpaca.broker.wire.PostV1RebalancingRuns.decode(fixture(r#"{"account_id":"synthetic","canceled_at":"synthetic","completed_at":"synthetic","failed_orders":[{"asset_class":"synthetic","asset_id":"synthetic","broker_reason":{},"cancel_requested_at":"synthetic","canceled_at":"synthetic","client_order_id":"synthetic","commission":"synthetic","commission_bps":"synthetic","commission_type":"synthetic","created_at":"synthetic","expired_at":"synthetic","extended_hours":true,"failed_at":"synthetic","filled_at":"synthetic","filled_avg_price":"synthetic","filled_qty":"synthetic","group_id":"synthetic","group_role":"synthetic","hwm":"synthetic","id":"synthetic","legs":[{}],"limit_price":"synthetic","notional":"synthetic","order_class":"synthetic","order_type":"synthetic","origin":{},"position_intent":"synthetic","qty":"synthetic","replaced_at":"synthetic","replaced_by":"synthetic","replaces":"synthetic","settlement_currency":"synthetic","side":"synthetic","status":"synthetic","stop_price":"synthetic","submitted_at":"synthetic","swap_fee_bps":"synthetic","swap_rate":"synthetic","symbol":"synthetic"}]}"#))?
+    assert (try alpaca.broker.wire.PostV1RebalancingRuns.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker delete-v1-rebalancing-runs-run_id wire" {
@@ -1586,7 +1593,7 @@ test "broker getTradingAccount wire" {
 }
 
 test "broker patch-PATCH-v1-trading-accounts-account_id-account-configurations wire" {
-    let op = alpaca.broker.wire.PatchPatchV1TradingAccountsAccountIdAccountConfigurations { account_id: "a/b +", body: .Some(std.json.decode<alpaca.models.broker.AccountConfigurations>(r#"{"disable_overnight_trading":true,"fractional_trading":true,"max_margin_multiplier":"synthetic","max_options_trading_level":42}"#)?) }.request()?
+    let op = alpaca.broker.wire.PatchV1TradingAccountsAccountIdAccountConfigurations { account_id: "a/b +", body: .Some(std.json.decode<alpaca.models.broker.AccountConfigurations>(r#"{"disable_overnight_trading":true,"fractional_trading":true,"max_margin_multiplier":"synthetic","max_options_trading_level":42}"#)?) }.request()?
     assert op.method is .Patch
     assert op.family == .Broker
     assert op.target() == "/v1/trading/accounts/a%2Fb%20%2B/account/configurations"
@@ -1594,8 +1601,8 @@ test "broker patch-PATCH-v1-trading-accounts-account_id-account-configurations w
     assert op.body == .Some(r#"{"disable_overnight_trading":true,"fractional_trading":true,"max_margin_multiplier":"synthetic","max_options_trading_level":42}"#)
     assert op.pagination == .None
     verify(op, 200)?
-    let _ = alpaca.broker.wire.PatchPatchV1TradingAccountsAccountIdAccountConfigurations.decode(fixture(r#"{"disable_overnight_trading":true,"fractional_trading":true,"max_margin_multiplier":"synthetic","max_options_trading_level":42}"#))?
-    assert (try alpaca.broker.wire.PatchPatchV1TradingAccountsAccountIdAccountConfigurations.decode(fixture("["))) is .Err(.Malformed)
+    let _ = alpaca.broker.wire.PatchV1TradingAccountsAccountIdAccountConfigurations.decode(fixture(r#"{"disable_overnight_trading":true,"fractional_trading":true,"max_margin_multiplier":"synthetic","max_options_trading_level":42}"#))?
+    assert (try alpaca.broker.wire.PatchV1TradingAccountsAccountIdAccountConfigurations.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker get-v1-trading-accounts-account_id-account-portfolio-history wire" {
@@ -1881,14 +1888,17 @@ test "broker replaceWatchlistForAccountById wire" {
 }
 
 test "broker delete-DELETE-v1-trading-accounts-account_id-watchlists-watchlist_id-symbol wire" {
-    let op = alpaca.broker.wire.DeleteDeleteV1TradingAccountsAccountIdWatchlistsWatchlistIdSymbol { account_id: "a/b +", watchlist_id: "a/b +", symbol: "a/b +" }.request()?
+    let op = alpaca.broker.wire.DeleteV1TradingAccountsAccountIdWatchlistsWatchlistIdSymbol { account_id: "a/b +", watchlist_id: "a/b +", symbol: "a/b +" }.request()?
     assert op.method is .Delete
     assert op.family == .Broker
     assert op.target() == "/v1/trading/accounts/a%2Fb%20%2B/watchlists/a%2Fb%20%2B/a%2Fb%20%2B"
-    assert op.format == .Empty
+    assert op.format == .OptionalJson
     assert op.body is .None
     assert op.pagination == .None
     verify(op, 200)?
+    assert alpaca.broker.wire.DeleteV1TradingAccountsAccountIdWatchlistsWatchlistIdSymbol.decode(fixture(""))? is .None
+    let _ = alpaca.broker.wire.DeleteV1TradingAccountsAccountIdWatchlistsWatchlistIdSymbol.decode(fixture(r#"{"account_id":"synthetic","assets":[{"attributes":["synthetic"],"borrow_status":"synthetic","class":"synthetic","exchange":"synthetic","fractionable":true,"id":"synthetic","maintenance_margin_requirement":73,"margin_requirement_long":"synthetic","margin_requirement_short":"synthetic","marginable":true,"min_order_size":"synthetic","min_trade_increment":"synthetic","name":"synthetic","price_increment":"synthetic","shortable":true,"status":"synthetic","symbol":"synthetic","tradable":true}],"created_at":"synthetic","id":"synthetic","name":"synthetic","updated_at":"synthetic"}"#))?
+    assert (try alpaca.broker.wire.DeleteV1TradingAccountsAccountIdWatchlistsWatchlistIdSymbol.decode(fixture("["))) is .Err(.Malformed)
 }
 
 test "broker get-v1-transfers-jit-ledger_id-balances wire" {

@@ -5,6 +5,7 @@ pub fn main() fails { alpaca.core.Error, std.sys.IoError } {
         market_data()?
         requests()?
         stream()?
+        events()?
         std.sys.Stdio.write_out("Verified synthetic market data, request builders and stream replay.\n")?
     }
 }

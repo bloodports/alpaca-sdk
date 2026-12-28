@@ -64,6 +64,9 @@ test "trading subscribeToActivitiesSSE wire" {
     assert op.body is .None
     assert op.pagination == .None
     verify(op, 200)?
+    let _ = alpaca.trading.wire.SubscribeToActivitiesSse {  }.events()?
+    let _ = alpaca.trading.wire.SubscribeToActivitiesSse.decode_event(event_sample(r#"{"activity_subtype":"synthetic","activity_type":"synthetic","asset":{"cusip":"synthetic","id":"synthetic","isin":"synthetic","symbol":"synthetic"},"at":"synthetic","currency":"synthetic","event_id":"synthetic","executed_at":"synthetic","net_amount":"synthetic","previous_id":"synthetic","price":"synthetic","qty":"synthetic","ref_id":"synthetic","settle_date":"synthetic","status":"synthetic","swap_fee_bps":"synthetic","swap_rate":"synthetic","details":{}}"#)?)?
+    assert (try alpaca.trading.wire.SubscribeToActivitiesSse.decode_event(event_sample("[]")?)) is .Err(.Malformed)
 }
 
 test "trading getAccount wire" {

@@ -1977,7 +1977,9 @@
     "pagination": [
       "since"
     ],
-    "limits": {}
+    "limits": {},
+    "event_decoder": "alpaca.broker.wire.SubscribeToAccountStatusSse.decode_event",
+    "event_type": "alpaca.models.broker.AccountStatusEvent"
   },
   {
     "api": "broker",
@@ -2005,7 +2007,9 @@
     "pagination": [
       "since"
     ],
-    "limits": {}
+    "limits": {},
+    "event_decoder": "alpaca.broker.wire.SubscribeToJournalStatusSse.decode_event",
+    "event_type": "alpaca.models.broker.JournalStatusEvent"
   },
   {
     "api": "broker",
@@ -2033,7 +2037,9 @@
     "pagination": [
       "since"
     ],
-    "limits": {}
+    "limits": {},
+    "event_decoder": "alpaca.broker.wire.GetV1EventsNta.decode_event",
+    "event_type": "alpaca.models.broker.NonTradeActivityEvent"
   },
   {
     "api": "broker",
@@ -2064,6 +2070,8 @@
       "since"
     ],
     "limits": {},
+    "event_decoder": "alpaca.broker.wire.SubscribeToTransferStatusSse.decode_event",
+    "event_type": "alpaca.models.broker.TransferStatusEvent",
     "deprecated": true
   },
   {
@@ -4226,7 +4234,9 @@
     "notes": [],
     "automatic_pagination": "None",
     "pagination": [],
-    "limits": {}
+    "limits": {},
+    "event_decoder": "alpaca.broker.wire.GetAccountActivityEvent.decode_event",
+    "event_type": "alpaca.models.broker.ActivityEventV2"
   },
   {
     "api": "broker",
@@ -4254,7 +4264,9 @@
     "pagination": [
       "since"
     ],
-    "limits": {}
+    "limits": {},
+    "event_decoder": "alpaca.broker.wire.SubscribeToActivitiesSse.decode_event",
+    "event_type": "alpaca.models.broker.ActivityEventV2"
   },
   {
     "api": "broker",
@@ -4334,7 +4346,17 @@
     "pagination": [
       "since"
     ],
-    "limits": {}
+    "limits": {},
+    "event_decoder": "alpaca.broker.wire.SubscribeToAdminActionSse.decode_event",
+    "event_type": "alpaca.broker.wire.AdminActionEvent",
+    "discriminator": "type",
+    "variants": {
+      "note_admin_event": "alpaca.models.broker.AdminActionLegacyNote",
+      "legacy_note_admin_event": "alpaca.models.broker.AdminActionLegacyNote",
+      "liquidation_admin_event": "alpaca.models.broker.AdminActionLiquidation",
+      "transaction_cancel_admin_event": "alpaca.models.broker.AdminActionTransactionCancel",
+      "acats_status_admin_event": "alpaca.models.broker.AdminActionAcatsStatus"
+    }
   },
   {
     "api": "broker",
@@ -4362,7 +4384,9 @@
     "pagination": [
       "since"
     ],
-    "limits": {}
+    "limits": {},
+    "event_decoder": "alpaca.broker.wire.SubscribeToFundingStatusSse.decode_event",
+    "event_type": "alpaca.models.broker.StatusFundingEvent"
   },
   {
     "api": "broker",
@@ -4390,7 +4414,9 @@
     "pagination": [
       "since"
     ],
-    "limits": {}
+    "limits": {},
+    "event_decoder": "alpaca.broker.wire.SubscribeToIpoEventsSse.decode_event",
+    "event_type": "alpaca.models.broker.IpoEvent"
   },
   {
     "api": "broker",
@@ -4418,7 +4444,9 @@
     "pagination": [
       "since"
     ],
-    "limits": {}
+    "limits": {},
+    "event_decoder": "alpaca.broker.wire.SubscribeToJournalStatusV2Sse.decode_event",
+    "event_type": "alpaca.models.broker.JournalStatusEventV2"
   },
   {
     "api": "broker",
@@ -4446,7 +4474,15 @@
     "pagination": [
       "since"
     ],
-    "limits": {}
+    "limits": {},
+    "event_decoder": "alpaca.broker.wire.SubscribeToRebalancerEventsSse.decode_event",
+    "event_type": "alpaca.broker.wire.RebalancerEvent",
+    "discriminator": "event_type",
+    "variants": {
+      "portfolio.status_changed": "alpaca.models.broker.RebalancerPortfolioStatusChangedEvent",
+      "run.created": "alpaca.models.broker.RebalancerRunCreatedEvent",
+      "run.status_changed": "alpaca.models.broker.RebalancerRunStatusChangedEvent"
+    }
   },
   {
     "api": "broker",
@@ -4474,7 +4510,9 @@
     "pagination": [
       "since"
     ],
-    "limits": {}
+    "limits": {},
+    "event_decoder": "alpaca.broker.wire.SubscribeToSystemEventV2Sse.decode_event",
+    "event_type": "alpaca.models.broker.SystemEventV2"
   },
   {
     "api": "broker",
@@ -4502,7 +4540,9 @@
     "pagination": [
       "since"
     ],
-    "limits": {}
+    "limits": {},
+    "event_decoder": "alpaca.broker.wire.SubscribeToTradeV2Sse.decode_event",
+    "event_type": "alpaca.models.broker.TradeUpdateEventV2"
   },
   {
     "api": "market_data",
@@ -4533,7 +4573,28 @@
     "pagination": [
       "since"
     ],
-    "limits": {}
+    "limits": {},
+    "event_decoder": "alpaca.market_data.wire.SubscribeToCorporateActionsEventsSse.decode_event",
+    "event_type": "alpaca.market_data.wire.CorporateActionEvent",
+    "discriminator": "event_type",
+    "variants": {
+      "capital_gains_distribution_corporateaction_event": "alpaca.models.market_data.CorporateActionEventCapitalGainsDistribution",
+      "cash_dividend_corporateaction_event": "alpaca.models.market_data.CorporateActionEventCashDividend",
+      "cash_merger_corporateaction_event": "alpaca.models.market_data.CorporateActionEventCashMerger",
+      "equity_partial_call_corporateaction_event": "alpaca.models.market_data.CorporateActionEventEquityPartialCall",
+      "forward_split_corporateaction_event": "alpaca.models.market_data.CorporateActionEventForwardSplit",
+      "name_change_corporateaction_event": "alpaca.models.market_data.CorporateActionEventNameChange",
+      "redemption_corporateaction_event": "alpaca.models.market_data.CorporateActionEventRedemption",
+      "reorganization_corporateaction_event": "alpaca.models.market_data.CorporateActionEventReorganization",
+      "reverse_split_corporateaction_event": "alpaca.models.market_data.CorporateActionEventReverseSplit",
+      "rights_distribution_corporateaction_event": "alpaca.models.market_data.CorporateActionEventRightsDistribution",
+      "spin_off_corporateaction_event": "alpaca.models.market_data.CorporateActionEventSpinOff",
+      "stock_and_cash_merger_corporateaction_event": "alpaca.models.market_data.CorporateActionEventStockAndCashMerger",
+      "stock_dividend_corporateaction_event": "alpaca.models.market_data.CorporateActionEventStockDividend",
+      "stock_merger_corporateaction_event": "alpaca.models.market_data.CorporateActionEventStockMerger",
+      "unit_split_corporateaction_event": "alpaca.models.market_data.CorporateActionEventUnitSplit",
+      "worthless_removal_corporateaction_event": "alpaca.models.market_data.CorporateActionEventWorthlessRemoval"
+    }
   },
   {
     "api": "market_data",
@@ -6679,7 +6740,9 @@
     "pagination": [
       "since"
     ],
-    "limits": {}
+    "limits": {},
+    "event_decoder": "alpaca.trading.wire.SubscribeToActivitiesSse.decode_event",
+    "event_type": "alpaca.models.trading.ActivityEventV2"
   },
   {
     "api": "trading",

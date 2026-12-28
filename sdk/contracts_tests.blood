@@ -182,3 +182,8 @@ test "cash and securities journal variants and inline entries have typed amounts
     let request = alpaca.broker.wire.CreateBatchJournal { body: batch }.request()?
     assert (request.body ?? "").contains(r#""amount":"100.0000001""#)
 }
+
+priv fn event_sample(text: str) -> alpaca.streaming.Event fails { alpaca.core.Error } {
+    let payload = std.json.Value.parse(text) catch { _ => fail .Malformed }
+    alpaca.streaming.Event { kind: "message", symbol: .None, payload }
+}

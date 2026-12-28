@@ -23,6 +23,49 @@ pub fn SubscribeToCorporateActionsEventsSse.request(p: SubscribeToCorporateActio
     r.validate()?
     r
 }
+pub fn SubscribeToCorporateActionsEventsSse.events(p: SubscribeToCorporateActionsEventsSse) -> alpaca.streaming.Events fails { alpaca.core.Error } {
+    alpaca.streaming.Events.new(p.request()?)?
+}
+pub enum CorporateActionEvent {
+    CapitalGainsDistribution(alpaca.models.market_data.CorporateActionEventCapitalGainsDistribution),
+    CashDividend(alpaca.models.market_data.CorporateActionEventCashDividend),
+    CashMerger(alpaca.models.market_data.CorporateActionEventCashMerger),
+    EquityPartialCall(alpaca.models.market_data.CorporateActionEventEquityPartialCall),
+    ForwardSplit(alpaca.models.market_data.CorporateActionEventForwardSplit),
+    NameChange(alpaca.models.market_data.CorporateActionEventNameChange),
+    Redemption(alpaca.models.market_data.CorporateActionEventRedemption),
+    Reorganization(alpaca.models.market_data.CorporateActionEventReorganization),
+    ReverseSplit(alpaca.models.market_data.CorporateActionEventReverseSplit),
+    RightsDistribution(alpaca.models.market_data.CorporateActionEventRightsDistribution),
+    SpinOff(alpaca.models.market_data.CorporateActionEventSpinOff),
+    StockAndCashMerger(alpaca.models.market_data.CorporateActionEventStockAndCashMerger),
+    StockDividend(alpaca.models.market_data.CorporateActionEventStockDividend),
+    StockMerger(alpaca.models.market_data.CorporateActionEventStockMerger),
+    UnitSplit(alpaca.models.market_data.CorporateActionEventUnitSplit),
+    WorthlessRemoval(alpaca.models.market_data.CorporateActionEventWorthlessRemoval),
+    Unknown(std.json.Value),
+}
+pub fn SubscribeToCorporateActionsEventsSse.decode_event(item: alpaca.streaming.Event) -> CorporateActionEvent fails { alpaca.core.Error } {
+    match alpaca.core.text(item.payload, "event_type")? {
+        "capital_gains_distribution_corporateaction_event" => .CapitalGainsDistribution(item.decode<alpaca.models.market_data.CorporateActionEventCapitalGainsDistribution>()?),
+        "cash_dividend_corporateaction_event" => .CashDividend(item.decode<alpaca.models.market_data.CorporateActionEventCashDividend>()?),
+        "cash_merger_corporateaction_event" => .CashMerger(item.decode<alpaca.models.market_data.CorporateActionEventCashMerger>()?),
+        "equity_partial_call_corporateaction_event" => .EquityPartialCall(item.decode<alpaca.models.market_data.CorporateActionEventEquityPartialCall>()?),
+        "forward_split_corporateaction_event" => .ForwardSplit(item.decode<alpaca.models.market_data.CorporateActionEventForwardSplit>()?),
+        "name_change_corporateaction_event" => .NameChange(item.decode<alpaca.models.market_data.CorporateActionEventNameChange>()?),
+        "redemption_corporateaction_event" => .Redemption(item.decode<alpaca.models.market_data.CorporateActionEventRedemption>()?),
+        "reorganization_corporateaction_event" => .Reorganization(item.decode<alpaca.models.market_data.CorporateActionEventReorganization>()?),
+        "reverse_split_corporateaction_event" => .ReverseSplit(item.decode<alpaca.models.market_data.CorporateActionEventReverseSplit>()?),
+        "rights_distribution_corporateaction_event" => .RightsDistribution(item.decode<alpaca.models.market_data.CorporateActionEventRightsDistribution>()?),
+        "spin_off_corporateaction_event" => .SpinOff(item.decode<alpaca.models.market_data.CorporateActionEventSpinOff>()?),
+        "stock_and_cash_merger_corporateaction_event" => .StockAndCashMerger(item.decode<alpaca.models.market_data.CorporateActionEventStockAndCashMerger>()?),
+        "stock_dividend_corporateaction_event" => .StockDividend(item.decode<alpaca.models.market_data.CorporateActionEventStockDividend>()?),
+        "stock_merger_corporateaction_event" => .StockMerger(item.decode<alpaca.models.market_data.CorporateActionEventStockMerger>()?),
+        "unit_split_corporateaction_event" => .UnitSplit(item.decode<alpaca.models.market_data.CorporateActionEventUnitSplit>()?),
+        "worthless_removal_corporateaction_event" => .WorthlessRemoval(item.decode<alpaca.models.market_data.CorporateActionEventWorthlessRemoval>()?),
+        _ => .Unknown(item.payload.clone()),
+    }
+}
 
 /// GET /v1beta1/fixed_income/latest/prices
 pub struct FixedIncomeLatestPrices {

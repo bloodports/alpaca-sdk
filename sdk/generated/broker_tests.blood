@@ -942,6 +942,9 @@ test "broker subscribeToAccountStatusSSE wire" {
     assert op.body is .None
     assert op.pagination == .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.SubscribeToAccountStatusSse {  }.events()?
+    let _ = alpaca.broker.wire.SubscribeToAccountStatusSse.decode_event(event_sample(r#"{"account_blocked":true,"account_id":"synthetic","account_number":"synthetic","admin_configurations":{"acct_daily_transfer_limit":{"from":"synthetic","to":"synthetic"},"allow_instant_ach":true,"disable_algodash_access":true,"disable_api_key":true},"at":"synthetic","cash_interest":{"apr_tier_name_from":"synthetic","apr_tier_name_to":"synthetic","currency":"synthetic","status_from":"synthetic"},"crypto_status_from":"synthetic","crypto_status_to":"synthetic","event_id":42,"event_ulid":"synthetic"}"#)?)?
+    assert (try alpaca.broker.wire.SubscribeToAccountStatusSse.decode_event(event_sample("[]")?)) is .Err(.Malformed)
 }
 
 test "broker subscribeToJournalStatusSSE wire" {
@@ -953,6 +956,9 @@ test "broker subscribeToJournalStatusSSE wire" {
     assert op.body is .None
     assert op.pagination == .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.SubscribeToJournalStatusSse {  }.events()?
+    let _ = alpaca.broker.wire.SubscribeToJournalStatusSse.decode_event(event_sample(r#"{"at":"synthetic","entry_type":"synthetic","event_id":42,"event_ulid":"synthetic","journal_id":"synthetic","status_from":"synthetic","status_to":"synthetic"}"#)?)?
+    assert (try alpaca.broker.wire.SubscribeToJournalStatusSse.decode_event(event_sample("[]")?)) is .Err(.Malformed)
 }
 
 test "broker get-v1-events-nta wire" {
@@ -964,6 +970,9 @@ test "broker get-v1-events-nta wire" {
     assert op.body is .None
     assert op.pagination == .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetV1EventsNta {  }.events()?
+    let _ = alpaca.broker.wire.GetV1EventsNta.decode_event(event_sample(r#"{"account_id":"synthetic","at":"synthetic","cusip":"synthetic","description":"synthetic","entry_type":"synthetic","event_id":42,"event_ulid":"synthetic","id":"synthetic","net_amount":73,"per_share_amount":73,"price":"synthetic","qty":73,"settle_date":"synthetic","status":"synthetic","symbol":"synthetic","system_date":"synthetic"}"#)?)?
+    assert (try alpaca.broker.wire.GetV1EventsNta.decode_event(event_sample("[]")?)) is .Err(.Malformed)
 }
 
 test "broker subscribeToTransferStatusSSE wire" {
@@ -975,6 +984,9 @@ test "broker subscribeToTransferStatusSSE wire" {
     assert op.body is .None
     assert op.pagination == .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.SubscribeToTransferStatusSse {  }.events()?
+    let _ = alpaca.broker.wire.SubscribeToTransferStatusSse.decode_event(event_sample(r#"{"account_id":"synthetic","at":"synthetic","event_id":42,"event_ulid":"synthetic","status_from":"synthetic","status_to":"synthetic","transfer_id":"synthetic"}"#)?)?
+    assert (try alpaca.broker.wire.SubscribeToTransferStatusSse.decode_event(event_sample("[]")?)) is .Err(.Malformed)
 }
 
 test "broker get-v1-fpsl-analytics-account-loans wire" {
@@ -1989,6 +2001,9 @@ test "broker getAccountActivityEvent wire" {
     assert op.body is .None
     assert op.pagination == .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.GetAccountActivityEvent { account_id: "a/b +", event_id: "a/b +" }.events()?
+    let _ = alpaca.broker.wire.GetAccountActivityEvent.decode_event(event_sample(r#"{"account_id":"synthetic","activity_subtype":"synthetic","activity_type":"synthetic","asset":{"cusip":"synthetic","id":"synthetic","isin":"synthetic","symbol":"synthetic"},"at":"synthetic","currency":"synthetic","event_id":"synthetic","executed_at":"synthetic","net_amount":"synthetic","previous_id":"synthetic","price":"synthetic","qty":"synthetic","ref_id":"synthetic","settle_date":"synthetic","status":"synthetic","swap_fee_bps":"synthetic","swap_rate":"synthetic","details":{}}"#)?)?
+    assert (try alpaca.broker.wire.GetAccountActivityEvent.decode_event(event_sample("[]")?)) is .Err(.Malformed)
 }
 
 test "broker subscribeToActivitiesSSE wire" {
@@ -2000,6 +2015,9 @@ test "broker subscribeToActivitiesSSE wire" {
     assert op.body is .None
     assert op.pagination == .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.SubscribeToActivitiesSse {  }.events()?
+    let _ = alpaca.broker.wire.SubscribeToActivitiesSse.decode_event(event_sample(r#"{"account_id":"synthetic","activity_subtype":"synthetic","activity_type":"synthetic","asset":{"cusip":"synthetic","id":"synthetic","isin":"synthetic","symbol":"synthetic"},"at":"synthetic","currency":"synthetic","event_id":"synthetic","executed_at":"synthetic","net_amount":"synthetic","previous_id":"synthetic","price":"synthetic","qty":"synthetic","ref_id":"synthetic","settle_date":"synthetic","status":"synthetic","swap_fee_bps":"synthetic","swap_rate":"synthetic","details":{}}"#)?)?
+    assert (try alpaca.broker.wire.SubscribeToActivitiesSse.decode_event(event_sample("[]")?)) is .Err(.Malformed)
 }
 
 test "broker Calendar wire" {
@@ -2037,6 +2055,14 @@ test "broker subscribeToAdminActionSSE wire" {
     assert op.body is .None
     assert op.pagination == .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.SubscribeToAdminActionSse {  }.events()?
+    assert alpaca.broker.wire.SubscribeToAdminActionSse.decode_event(event_sample(r#"{"at":"synthetic","belongs_to":{"id_reference":"synthetic","kind":"synthetic"},"belongs_to_id_reference":"synthetic","belongs_to_kind":"synthetic","category":"synthetic","correspondent":"synthetic","created_by":{"id_reference":"synthetic","kind":"synthetic"},"created_by_id_reference":"synthetic","created_by_kind":"synthetic","event_id":"synthetic","note":"synthetic","replaces_event_id":"synthetic","type":"note_admin_event","visibility":"synthetic","context":{}}"#)?)? is .LegacyNote(_)
+    assert alpaca.broker.wire.SubscribeToAdminActionSse.decode_event(event_sample(r#"{"at":"synthetic","belongs_to":{"id_reference":"synthetic","kind":"synthetic"},"belongs_to_id_reference":"synthetic","belongs_to_kind":"synthetic","category":"synthetic","correspondent":"synthetic","created_by":{"id_reference":"synthetic","kind":"synthetic"},"created_by_id_reference":"synthetic","created_by_kind":"synthetic","event_id":"synthetic","note":"synthetic","replaces_event_id":"synthetic","type":"legacy_note_admin_event","visibility":"synthetic","context":{}}"#)?)? is .LegacyNote(_)
+    assert alpaca.broker.wire.SubscribeToAdminActionSse.decode_event(event_sample(r#"{"at":"synthetic","belongs_to":{"id_reference":"synthetic","kind":"synthetic"},"belongs_to_id_reference":"synthetic","belongs_to_kind":"synthetic","category":"synthetic","correspondent":"synthetic","created_by":{"id_reference":"synthetic","kind":"synthetic"},"created_by_id_reference":"synthetic","created_by_kind":"synthetic","event_id":"synthetic","note":"synthetic","replaces_event_id":"synthetic","type":"liquidation_admin_event","visibility":"synthetic","context":{"available_qty":"synthetic","error":"synthetic","reason":"synthetic","requested_qty":"synthetic"}}"#)?)? is .Liquidation(_)
+    assert alpaca.broker.wire.SubscribeToAdminActionSse.decode_event(event_sample(r#"{"at":"synthetic","belongs_to":{"id_reference":"synthetic","kind":"synthetic"},"belongs_to_id_reference":"synthetic","belongs_to_kind":"synthetic","category":"synthetic","correspondent":"synthetic","created_by":{"id_reference":"synthetic","kind":"synthetic"},"created_by_id_reference":"synthetic","created_by_kind":"synthetic","event_id":"synthetic","note":"synthetic","replaces_event_id":"synthetic","type":"transaction_cancel_admin_event","visibility":"synthetic","context":{"entry_type":"synthetic","external_id":"synthetic","transaction_id":"synthetic"}}"#)?)? is .TransactionCancel(_)
+    assert alpaca.broker.wire.SubscribeToAdminActionSse.decode_event(event_sample(r#"{"at":"synthetic","belongs_to":{"id_reference":"synthetic","kind":"synthetic"},"belongs_to_id_reference":"synthetic","belongs_to_kind":"synthetic","category":"synthetic","correspondent":"synthetic","created_by":{"id_reference":"synthetic","kind":"synthetic"},"created_by_id_reference":"synthetic","created_by_kind":"synthetic","event_id":"synthetic","note":"synthetic","replaces_event_id":"synthetic","type":"acats_status_admin_event","visibility":"synthetic","context":{"acats_id":"synthetic","status_details":{"broker_name":"synthetic","broker_number":"synthetic","dtcc_reject_reason":"synthetic","dtcc_status":"synthetic","rejection_message":"synthetic","transfer_direction":"synthetic","transfer_status":"synthetic","transfer_type":"synthetic"},"transfer_identifier":"synthetic"}}"#)?)? is .AcatsStatus(_)
+    assert alpaca.broker.wire.SubscribeToAdminActionSse.decode_event(event_sample(r#"{"type":"future"}"#)?)? is .Unknown(_)
+    assert (try alpaca.broker.wire.SubscribeToAdminActionSse.decode_event(event_sample("[]")?)) is .Err(.Malformed)
 }
 
 test "broker subscribeToFundingStatusSSE wire" {
@@ -2048,6 +2074,9 @@ test "broker subscribeToFundingStatusSSE wire" {
     assert op.body is .None
     assert op.pagination == .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.SubscribeToFundingStatusSse {  }.events()?
+    let _ = alpaca.broker.wire.SubscribeToFundingStatusSse.decode_event(event_sample(r#"{"account_id":"synthetic","at":"synthetic","correspondent":"synthetic","entity_id":"synthetic","entity_type":"synthetic","event_id":"synthetic","reason":"synthetic","status_from":"synthetic","status_to":"synthetic"}"#)?)?
+    assert (try alpaca.broker.wire.SubscribeToFundingStatusSse.decode_event(event_sample("[]")?)) is .Err(.Malformed)
 }
 
 test "broker subscribeToIPOEventsSSE wire" {
@@ -2059,6 +2088,9 @@ test "broker subscribeToIPOEventsSSE wire" {
     assert op.body is .None
     assert op.pagination == .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.SubscribeToIpoEventsSse {  }.events()?
+    let _ = alpaca.broker.wire.SubscribeToIpoEventsSse.decode_event(event_sample(r#"{"account_id":"synthetic","at":"synthetic","correspondent":"synthetic","event_id":"synthetic","offering_reference":"synthetic","payload":{},"received_at":"synthetic","verb":"synthetic"}"#)?)?
+    assert (try alpaca.broker.wire.SubscribeToIpoEventsSse.decode_event(event_sample("[]")?)) is .Err(.Malformed)
 }
 
 test "broker subscribeToJournalStatusV2SSE wire" {
@@ -2070,6 +2102,9 @@ test "broker subscribeToJournalStatusV2SSE wire" {
     assert op.body is .None
     assert op.pagination == .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.SubscribeToJournalStatusV2Sse {  }.events()?
+    let _ = alpaca.broker.wire.SubscribeToJournalStatusV2Sse.decode_event(event_sample(r#"{"at":"synthetic","batch_error_message":"synthetic","description":"synthetic","entry_type":"synthetic","event_id":"synthetic","idempotency_key":"synthetic","idempotency_key_type":"synthetic","journal_id":"synthetic","status_from":"synthetic","status_to":"synthetic"}"#)?)?
+    assert (try alpaca.broker.wire.SubscribeToJournalStatusV2Sse.decode_event(event_sample("[]")?)) is .Err(.Malformed)
 }
 
 test "broker subscribeToRebalancerEventsSSE wire" {
@@ -2082,6 +2117,12 @@ test "broker subscribeToRebalancerEventsSSE wire" {
     assert op.body is .None
     assert op.pagination == .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.SubscribeToRebalancerEventsSse {  }.events()?
+    assert alpaca.broker.wire.SubscribeToRebalancerEventsSse.decode_event(event_sample(r#"{"at":"synthetic","event_id":"synthetic","event_type":"portfolio.status_changed","portfolio":{"cooldown_days":42,"created_at":"synthetic","description":"synthetic","id":"synthetic","name":"synthetic","rebalance_conditions":[{}],"status":"synthetic","updated_at":"synthetic","weights":[{}]}}"#)?)? is .PortfolioStatusChanged(_)
+    assert alpaca.broker.wire.SubscribeToRebalancerEventsSse.decode_event(event_sample(r#"{"at":"synthetic","event_id":"synthetic","event_type":"run.created","run":{"account_id":"synthetic","canceled_at":"synthetic","completed_at":"synthetic","created_at":"synthetic","id":"synthetic","initiated_from":"synthetic","portfolio_id":"synthetic","reason":"synthetic","status":"synthetic","type":"synthetic","updated_at":"synthetic"}}"#)?)? is .RunCreated(_)
+    assert alpaca.broker.wire.SubscribeToRebalancerEventsSse.decode_event(event_sample(r#"{"at":"synthetic","event_id":"synthetic","event_type":"run.status_changed","run":{"account_id":"synthetic","canceled_at":"synthetic","completed_at":"synthetic","created_at":"synthetic","id":"synthetic","initiated_from":"synthetic","portfolio_id":"synthetic","reason":"synthetic","status":"synthetic","type":"synthetic","updated_at":"synthetic"}}"#)?)? is .RunStatusChanged(_)
+    assert alpaca.broker.wire.SubscribeToRebalancerEventsSse.decode_event(event_sample(r#"{"event_type":"future"}"#)?)? is .Unknown(_)
+    assert (try alpaca.broker.wire.SubscribeToRebalancerEventsSse.decode_event(event_sample("[]")?)) is .Err(.Malformed)
 }
 
 test "broker subscribeToSystemEventV2SSE wire" {
@@ -2093,6 +2134,9 @@ test "broker subscribeToSystemEventV2SSE wire" {
     assert op.body is .None
     assert op.pagination == .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.SubscribeToSystemEventV2Sse {  }.events()?
+    let _ = alpaca.broker.wire.SubscribeToSystemEventV2Sse.decode_event(event_sample(r#"{"at":"synthetic","description":"synthetic","event_id":"synthetic","system_date":"synthetic","type":"synthetic"}"#)?)?
+    assert (try alpaca.broker.wire.SubscribeToSystemEventV2Sse.decode_event(event_sample("[]")?)) is .Err(.Malformed)
 }
 
 test "broker subscribeToTradeV2SSE wire" {
@@ -2104,4 +2148,7 @@ test "broker subscribeToTradeV2SSE wire" {
     assert op.body is .None
     assert op.pagination == .None
     verify(op, 200)?
+    let _ = alpaca.broker.wire.SubscribeToTradeV2Sse {  }.events()?
+    let _ = alpaca.broker.wire.SubscribeToTradeV2Sse.decode_event(event_sample(r#"{"account_id":"synthetic","at":"synthetic","event":"synthetic","event_id":"synthetic"}"#)?)?
+    assert (try alpaca.broker.wire.SubscribeToTradeV2Sse.decode_event(event_sample("[]")?)) is .Err(.Malformed)
 }

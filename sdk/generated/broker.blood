@@ -1497,6 +1497,12 @@ pub fn SubscribeToAccountStatusSse.request(p: SubscribeToAccountStatusSse) -> al
     r.validate()?
     r
 }
+pub fn SubscribeToAccountStatusSse.events(p: SubscribeToAccountStatusSse) -> alpaca.streaming.Events fails { alpaca.core.Error } {
+    alpaca.streaming.Events.new(p.request()?)?
+}
+pub fn SubscribeToAccountStatusSse.decode_event(item: alpaca.streaming.Event) -> alpaca.models.broker.AccountStatusEvent fails { alpaca.core.Error } {
+    item.decode<alpaca.models.broker.AccountStatusEvent>()?
+}
 
 /// GET /v1/events/journals/status
 pub struct SubscribeToJournalStatusSse {
@@ -1519,6 +1525,12 @@ pub fn SubscribeToJournalStatusSse.request(p: SubscribeToJournalStatusSse) -> al
     if p.id is .Some(x) { r.param("id", x) }
     r.validate()?
     r
+}
+pub fn SubscribeToJournalStatusSse.events(p: SubscribeToJournalStatusSse) -> alpaca.streaming.Events fails { alpaca.core.Error } {
+    alpaca.streaming.Events.new(p.request()?)?
+}
+pub fn SubscribeToJournalStatusSse.decode_event(item: alpaca.streaming.Event) -> alpaca.models.broker.JournalStatusEvent fails { alpaca.core.Error } {
+    item.decode<alpaca.models.broker.JournalStatusEvent>()?
 }
 
 /// GET /v1/events/nta
@@ -1547,6 +1559,12 @@ pub fn GetV1EventsNta.request(p: GetV1EventsNta) -> alpaca.core.Request fails { 
     r.validate()?
     r
 }
+pub fn GetV1EventsNta.events(p: GetV1EventsNta) -> alpaca.streaming.Events fails { alpaca.core.Error } {
+    alpaca.streaming.Events.new(p.request()?)?
+}
+pub fn GetV1EventsNta.decode_event(item: alpaca.streaming.Event) -> alpaca.models.broker.NonTradeActivityEvent fails { alpaca.core.Error } {
+    item.decode<alpaca.models.broker.NonTradeActivityEvent>()?
+}
 
 /// GET /v1/events/transfers/status
 pub struct SubscribeToTransferStatusSse {
@@ -1567,6 +1585,12 @@ pub fn SubscribeToTransferStatusSse.request(p: SubscribeToTransferStatusSse) -> 
     if p.until_ulid is .Some(x) { r.param("until_ulid", x) }
     r.validate()?
     r
+}
+pub fn SubscribeToTransferStatusSse.events(p: SubscribeToTransferStatusSse) -> alpaca.streaming.Events fails { alpaca.core.Error } {
+    alpaca.streaming.Events.new(p.request()?)?
+}
+pub fn SubscribeToTransferStatusSse.decode_event(item: alpaca.streaming.Event) -> alpaca.models.broker.TransferStatusEvent fails { alpaca.core.Error } {
+    item.decode<alpaca.models.broker.TransferStatusEvent>()?
 }
 
 /// GET /v1/fpsl/analytics/{account_id}/loans
@@ -3214,6 +3238,12 @@ pub fn GetAccountActivityEvent.request(p: GetAccountActivityEvent) -> alpaca.cor
     r.validate()?
     r
 }
+pub fn GetAccountActivityEvent.events(p: GetAccountActivityEvent) -> alpaca.streaming.Events fails { alpaca.core.Error } {
+    alpaca.streaming.Events.new(p.request()?)?
+}
+pub fn GetAccountActivityEvent.decode_event(item: alpaca.streaming.Event) -> alpaca.models.broker.ActivityEventV2 fails { alpaca.core.Error } {
+    item.decode<alpaca.models.broker.ActivityEventV2>()?
+}
 
 /// GET /v2beta1/events/activities
 pub struct SubscribeToActivitiesSse {
@@ -3230,6 +3260,12 @@ pub fn SubscribeToActivitiesSse.request(p: SubscribeToActivitiesSse) -> alpaca.c
     if p.until_id is .Some(x) { r.param("until_id", x) }
     r.validate()?
     r
+}
+pub fn SubscribeToActivitiesSse.events(p: SubscribeToActivitiesSse) -> alpaca.streaming.Events fails { alpaca.core.Error } {
+    alpaca.streaming.Events.new(p.request()?)?
+}
+pub fn SubscribeToActivitiesSse.decode_event(item: alpaca.streaming.Event) -> alpaca.models.broker.ActivityEventV2 fails { alpaca.core.Error } {
+    item.decode<alpaca.models.broker.ActivityEventV2>()?
 }
 
 /// GET /v2/calendar/{market}
@@ -3291,6 +3327,25 @@ pub fn SubscribeToAdminActionSse.request(p: SubscribeToAdminActionSse) -> alpaca
     r.validate()?
     r
 }
+pub fn SubscribeToAdminActionSse.events(p: SubscribeToAdminActionSse) -> alpaca.streaming.Events fails { alpaca.core.Error } {
+    alpaca.streaming.Events.new(p.request()?)?
+}
+pub enum AdminActionEvent {
+    LegacyNote(alpaca.models.broker.AdminActionLegacyNote),
+    Liquidation(alpaca.models.broker.AdminActionLiquidation),
+    TransactionCancel(alpaca.models.broker.AdminActionTransactionCancel),
+    AcatsStatus(alpaca.models.broker.AdminActionAcatsStatus),
+    Unknown(std.json.Value),
+}
+pub fn SubscribeToAdminActionSse.decode_event(item: alpaca.streaming.Event) -> AdminActionEvent fails { alpaca.core.Error } {
+    match alpaca.core.text(item.payload, "type")? {
+        "note_admin_event" | "legacy_note_admin_event" => .LegacyNote(item.decode<alpaca.models.broker.AdminActionLegacyNote>()?),
+        "liquidation_admin_event" => .Liquidation(item.decode<alpaca.models.broker.AdminActionLiquidation>()?),
+        "transaction_cancel_admin_event" => .TransactionCancel(item.decode<alpaca.models.broker.AdminActionTransactionCancel>()?),
+        "acats_status_admin_event" => .AcatsStatus(item.decode<alpaca.models.broker.AdminActionAcatsStatus>()?),
+        _ => .Unknown(item.payload.clone()),
+    }
+}
 
 /// GET /v2/events/funding/status
 pub struct SubscribeToFundingStatusSse {
@@ -3308,6 +3363,12 @@ pub fn SubscribeToFundingStatusSse.request(p: SubscribeToFundingStatusSse) -> al
     r.validate()?
     r
 }
+pub fn SubscribeToFundingStatusSse.events(p: SubscribeToFundingStatusSse) -> alpaca.streaming.Events fails { alpaca.core.Error } {
+    alpaca.streaming.Events.new(p.request()?)?
+}
+pub fn SubscribeToFundingStatusSse.decode_event(item: alpaca.streaming.Event) -> alpaca.models.broker.StatusFundingEvent fails { alpaca.core.Error } {
+    item.decode<alpaca.models.broker.StatusFundingEvent>()?
+}
 
 /// GET /v2/events/ipos
 pub struct SubscribeToIpoEventsSse {
@@ -3324,6 +3385,12 @@ pub fn SubscribeToIpoEventsSse.request(p: SubscribeToIpoEventsSse) -> alpaca.cor
     if p.until_id is .Some(x) { r.param("until_id", x) }
     r.validate()?
     r
+}
+pub fn SubscribeToIpoEventsSse.events(p: SubscribeToIpoEventsSse) -> alpaca.streaming.Events fails { alpaca.core.Error } {
+    alpaca.streaming.Events.new(p.request()?)?
+}
+pub fn SubscribeToIpoEventsSse.decode_event(item: alpaca.streaming.Event) -> alpaca.models.broker.IpoEvent fails { alpaca.core.Error } {
+    item.decode<alpaca.models.broker.IpoEvent>()?
 }
 
 /// GET /v2/events/journals/status
@@ -3344,6 +3411,12 @@ pub fn SubscribeToJournalStatusV2Sse.request(p: SubscribeToJournalStatusV2Sse) -
     r.validate()?
     r
 }
+pub fn SubscribeToJournalStatusV2Sse.events(p: SubscribeToJournalStatusV2Sse) -> alpaca.streaming.Events fails { alpaca.core.Error } {
+    alpaca.streaming.Events.new(p.request()?)?
+}
+pub fn SubscribeToJournalStatusV2Sse.decode_event(item: alpaca.streaming.Event) -> alpaca.models.broker.JournalStatusEventV2 fails { alpaca.core.Error } {
+    item.decode<alpaca.models.broker.JournalStatusEventV2>()?
+}
 
 /// GET /v2/events/rebalancer
 pub struct SubscribeToRebalancerEventsSse {
@@ -3363,6 +3436,23 @@ pub fn SubscribeToRebalancerEventsSse.request(p: SubscribeToRebalancerEventsSse)
     r.validate()?
     r
 }
+pub fn SubscribeToRebalancerEventsSse.events(p: SubscribeToRebalancerEventsSse) -> alpaca.streaming.Events fails { alpaca.core.Error } {
+    alpaca.streaming.Events.new(p.request()?)?
+}
+pub enum RebalancerEvent {
+    PortfolioStatusChanged(alpaca.models.broker.RebalancerPortfolioStatusChangedEvent),
+    RunCreated(alpaca.models.broker.RebalancerRunCreatedEvent),
+    RunStatusChanged(alpaca.models.broker.RebalancerRunStatusChangedEvent),
+    Unknown(std.json.Value),
+}
+pub fn SubscribeToRebalancerEventsSse.decode_event(item: alpaca.streaming.Event) -> RebalancerEvent fails { alpaca.core.Error } {
+    match alpaca.core.text(item.payload, "event_type")? {
+        "portfolio.status_changed" => .PortfolioStatusChanged(item.decode<alpaca.models.broker.RebalancerPortfolioStatusChangedEvent>()?),
+        "run.created" => .RunCreated(item.decode<alpaca.models.broker.RebalancerRunCreatedEvent>()?),
+        "run.status_changed" => .RunStatusChanged(item.decode<alpaca.models.broker.RebalancerRunStatusChangedEvent>()?),
+        _ => .Unknown(item.payload.clone()),
+    }
+}
 
 /// GET /v2/events/system
 pub struct SubscribeToSystemEventV2Sse {
@@ -3380,6 +3470,12 @@ pub fn SubscribeToSystemEventV2Sse.request(p: SubscribeToSystemEventV2Sse) -> al
     r.validate()?
     r
 }
+pub fn SubscribeToSystemEventV2Sse.events(p: SubscribeToSystemEventV2Sse) -> alpaca.streaming.Events fails { alpaca.core.Error } {
+    alpaca.streaming.Events.new(p.request()?)?
+}
+pub fn SubscribeToSystemEventV2Sse.decode_event(item: alpaca.streaming.Event) -> alpaca.models.broker.SystemEventV2 fails { alpaca.core.Error } {
+    item.decode<alpaca.models.broker.SystemEventV2>()?
+}
 
 /// GET /v2/events/trades
 pub struct SubscribeToTradeV2Sse {
@@ -3396,4 +3492,10 @@ pub fn SubscribeToTradeV2Sse.request(p: SubscribeToTradeV2Sse) -> alpaca.core.Re
     if p.until_id is .Some(x) { r.param("until_id", x) }
     r.validate()?
     r
+}
+pub fn SubscribeToTradeV2Sse.events(p: SubscribeToTradeV2Sse) -> alpaca.streaming.Events fails { alpaca.core.Error } {
+    alpaca.streaming.Events.new(p.request()?)?
+}
+pub fn SubscribeToTradeV2Sse.decode_event(item: alpaca.streaming.Event) -> alpaca.models.broker.TradeUpdateEventV2 fails { alpaca.core.Error } {
+    item.decode<alpaca.models.broker.TradeUpdateEventV2>()?
 }

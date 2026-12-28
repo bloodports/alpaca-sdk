@@ -1,0 +1,29 @@
+namespace demo
+
+priv layer OnAccountChange: alpaca.streaming.Sink {
+    fn stopped() -> bool { false }
+    fn accept(item: alpaca.streaming.Event) -> bool fails { alpaca.core.Error } {
+        let change = alpaca.broker.wire.SubscribeToAccountStatusSse.decode_event(item)?
+        assert change.status_to == .Some("ACTIVE")
+        assert item.cursor is .Some(key) && key.name == "since_ulid"
+        true
+    }
+}
+
+/// A bounded historical query. Both the HTTP server and credentials are synthetic.
+pub fn events() fails { alpaca.core.Error } {
+    let chunks: Vec<Vec<str>> = [[
+        ":heartbeat\n\ndata: {\"event_ulid\":\"example\",",
+        "\"status_to\":\"ACTIVE\"}\n\n",
+    ]]
+    provide {
+        alpaca.auth.Basic("mock", "only"), alpaca.transport.Offline,
+        OnAccountChange, alpaca.streaming.Chunks(move chunks),
+    } {
+        let stream = alpaca.broker.wire.SubscribeToAccountStatusSse {
+            since: .Some("2026-01-01"), until: .Some("2026-01-02"),
+        }.events()?
+        stream.run(alpaca.Client.broker_sandbox())?
+        assert stream.checkpoint() is .Some(last) && last.value == "example"
+    }
+}

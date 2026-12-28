@@ -216,6 +216,58 @@ BROKER_RESPONSES = {
 }
 
 
+def event_contract(name, media, prefix, params, args):
+    """An SSE connection delivers one record at a time, even for array schemas."""
+    item = media.get("items", media)
+    shape = expanded(item)
+    path_args = ", ".join(arg for arg, spec in zip(args, params.values(), strict=True) if spec["required"])
+    builder = f"alpaca.{api}.wire.{name}"
+    decl = [f"pub fn {name}.events(p: {name}) -> alpaca.streaming.Events fails {{ alpaca.core.Error }} {{",
+            "    alpaca.streaming.Events.new(p.request()?)?", "}"]
+    tests = [f"    let _ = {builder} {{ {path_args} }}.events()?"]
+    decode = f"{builder}.decode_event"
+    signature = f"pub fn {name}.decode_event(item: alpaca.streaming.Event)"
+    info = {"event_decoder": decode}
+    if "oneOf" in shape:
+        union, root, key = {
+            "SubscribeToCorporateActionsEventsSse": ("CorporateActionEvent", "CorporateActionEvent", "event_type"),
+            "SubscribeToRebalancerEventsSse": ("RebalancerEvent", "Rebalancer", "event_type"),
+            "SubscribeToAdminActionSse": ("AdminActionEvent", "AdminAction", "type"),
+        }[name]
+        info.update(event_type=f"alpaca.{api}.wire.{union}", discriminator=key, variants={})
+        variants = [f"pub enum {union} {{"]
+        body = [f"{signature} -> {union} fails {{ alpaca.core.Error }} {{",
+                f'    match alpaca.core.text(item.payload, "{key}")? {{']
+        for alt in shape["oneOf"]:
+            variant = title(alt["ref"]).removeprefix(root).removesuffix("Event")
+            typ = model_type(alt, prefix=prefix)
+            variants.append(f"    {variant}({typ}),")
+            values = expanded(alt)["fields"][key]["enum"]
+            match = " | ".join(map(json.dumps, values))
+            body.append(f"        {match} => .{variant}(item.decode<{typ}>()?),")
+            for tag in values:
+                assert tag not in info["variants"]
+                info["variants"][tag] = typ
+                sample = example_value(alt)
+                sample[key] = tag
+                data = json.dumps(sample, separators=(",", ":"))
+                tests.append(f'    assert {decode}(event_sample(r#"{data}"#)?)? is .{variant}(_)')
+        variants.extend(["    Unknown(std.json.Value),", "}"])
+        body.extend(["        _ => .Unknown(item.payload.clone()),", "    }", "}"])
+        decl.extend(variants + body)
+        tests.append(f'    assert {decode}(event_sample(r#"{{"{key}":"future"}}"#)?)? is .Unknown(_)')
+    else:
+        typ = model_type(item, prefix=prefix)
+        assert typ.startswith(prefix)
+        info["event_type"] = typ
+        decl.extend([f"{signature} -> {typ} fails {{ alpaca.core.Error }} {{",
+                     f"    item.decode<{typ}>()?", "}"])
+        data = json.dumps(example_value(item), separators=(",", ":"))
+        tests.append(f'    let _ = {decode}(event_sample(r#"{data}"#)?)?')
+    tests.append(f'    assert (try {decode}(event_sample("[]")?)) is .Err(.Malformed)')
+    return decl, tests, info
+
+
 def generate(op):
     name = re.sub(r"^(Get|Delete|Patch)\1V", r"\1V", title(op["id"]))
     method = op["method"].title()
@@ -362,6 +414,10 @@ def generate(op):
             tests.append(f'    assert {decoder}(fixture(""))? is .None')
         tests.append(f'    let _ = {decoder}(fixture(r#"{sample}"#))?')
         tests.append(f'    assert (try {decoder}(fixture("["))) is .Err(.Malformed)')
+    if kind == "Events":
+        event_code, event_tests, event_info = event_contract(name, content["text/event-stream"], prefix, params, args)
+        decl.extend(event_code)
+        tests.extend(event_tests)
     tests.append("}")
     row = dict(api=api, operation=op["id"], method=op["method"], path=op["path"], format=kind,
                builder=f"alpaca.{api}.wire.{name}", implemented=True, tested=True,
@@ -373,6 +429,8 @@ def generate(op):
                status="implemented", notes=op["notes"],
                automatic_pagination=paging, pagination=[k for k in params if k in ("page_token", "page", "offset", "after", "before", "cursor", "since")],
                limits={k: v for k, v in params.items() if "maximum" in v or "minimum" in v})
+    if kind == "Events":
+        row.update(event_info)
     if op.get("deprecated"):
         row["deprecated"] = True
         row["notes"].append("Deprecated by Alpaca in the pinned OpenAPI document.")

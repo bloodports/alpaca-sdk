@@ -106,6 +106,12 @@ pub fn SubscribeToActivitiesSse.request(p: SubscribeToActivitiesSse) -> alpaca.c
     r.validate()?
     r
 }
+pub fn SubscribeToActivitiesSse.events(p: SubscribeToActivitiesSse) -> alpaca.streaming.Events fails { alpaca.core.Error } {
+    alpaca.streaming.Events.new(p.request()?)?
+}
+pub fn SubscribeToActivitiesSse.decode_event(item: alpaca.streaming.Event) -> alpaca.models.trading.ActivityEventV2 fails { alpaca.core.Error } {
+    item.decode<alpaca.models.trading.ActivityEventV2>()?
+}
 
 /// GET /v2/account
 @derive(Copy)

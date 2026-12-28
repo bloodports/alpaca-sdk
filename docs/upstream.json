@@ -1,0 +1,28 @@
+{
+  "references": {
+    "alpaca-java": "4c77b47d21de9ca3b837afeae00c386d65e6ae07",
+    "alpaca-py": "d25b645fad5ca327d750e3c0bd63c0591f59ed46",
+    "alpaca-trade-api-csharp": "fcde428d7253f9a952140d93587a9f0b758bf2d8",
+    "alpaca-trade-api-go": "563c86e47110ece60daa45ebe8ddee3f042f02f5",
+    "alpaca-trade-api-js": "1f570f400073c046a346d257075b2d1d53f6c41e",
+    "blood": "427981f4d5a53da52eaa1f70b75170bd23c2de46",
+    "polymarket-blood-sdk": "40a4a140fe19c7e5c06c1db0e53857ee73e75857"
+  },
+  "specs": {
+    "broker": {
+      "url": "https://docs.alpaca.markets/us/openapi/broker-api.json",
+      "sha256": "b667ecb038498ab8d7b9bb1b9deece8c83a51bf81ce34e722bdc25d95ab2ffc8",
+      "version": "1.1.1"
+    },
+    "market-data": {
+      "url": "https://docs.alpaca.markets/us/openapi/market-data-api.json",
+      "sha256": "b5ff02e6cdb20dba3ebb9f7bc7ee71c4251e4413b9a8f808a47462e16ddaec2f",
+      "version": "1.1"
+    },
+    "trading": {
+      "url": "https://docs.alpaca.markets/us/openapi/trading-api.json",
+      "sha256": "2df1fa22b39699a51b8d4b8b32603a19d26ca28618a152c5cdb966eb57f77140",
+      "version": "2.0.1"
+    }
+  }
+}

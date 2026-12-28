@@ -1,0 +1,7 @@
+Package {
+    name: "demo"
+    caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler, .Stdio]
+    deps: [
+        Dep { name: "alpaca", caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+    ]
+}

@@ -18,15 +18,50 @@ priv fn verify(op: alpaca.core.Request, status: u16) fails { alpaca.core.Error }
         } else { assert wire.body is .Empty }
         if op.format == .Events { assert wire.headers.get("Accept") == .Some("text/event-stream") }
     }
-    let body = if op.format == .Json { std.bytes.of_str(r#"{"new_field":true}"#) } else { [] }
-    let resp = alpaca.transport.finish(http.ClientResponse { status, body }, op.format)?
-    assert resp.status == status
-    if op.format == .Json {
-        let v = resp.json()?
-        assert v.get_view("new_field") is .Some(x) && x.as_bool() == .Some(true)
+    if op.format == .Events {
+        let chunks: Vec<Vec<str>> = [[":heartbeat\n\ndata: {\"new_field\":true}\n\n"]]
+        provide {
+            alpaca.auth.Basic("mock", "only"), alpaca.transport.Offline,
+            CheckEvent, alpaca.streaming.Chunks(move chunks),
+        } {
+            let stream = alpaca.streaming.Events.new(op.clone())?
+            stream.run(alpaca.Client { environment: env })?
+            assert (try stream.resume()) is .Err(.Cancelled)
+        }
+        let error = http.ClientResponse { status: 403 }
+        assert (try alpaca.transport.finish(move error, .Events)) is .Err(.Remote { status: 403, .. })
+        return
     }
-    let error = http.ClientResponse { status: 422, body: std.bytes.of_str(r#"{"code":42210000}"#) }
-    assert (try alpaca.transport.finish(move error, op.format)) is .Err(.Remote { status: 422, code: .Some(42210000), .. })
+    provide { http.Client.Stub(.empty()), alpaca.auth.Basic("mock", "only"), alpaca.transport.Offline } {
+        let c = alpaca.Client { environment: env }
+        let body: Vec<u8> = match op.format {
+            .Json | .Mixed => std.bytes.of_str(r#"{"new_field":true}"#),
+            .Binary => [137, 80, 78, 71, 255],
+            _ => [],
+        }
+        http.ClientStubCtrl.set_default_reply(.Some(.Ok { status, body }))
+        let resp = c.send(op)?
+        assert resp.status == status
+        if op.format == .Json || op.format == .Mixed {
+            let v = resp.json()?
+            assert v.get_view("new_field") is .Some(x) && x.as_bool() == .Some(true)
+        } else if op.format == .Binary {
+            assert resp.body[4] == 255
+        } else { assert resp.body.is_empty() }
+        http.ClientStubCtrl.set_default_reply(.Some(.Ok {
+            status: 422, body: std.bytes.of_str(r#"{"code":42210000}"#),
+        }))
+        assert (try c.send(op)) is .Err(.Remote { status: 422, code: .Some(42210000), .. })
+        assert http.ClientStubCtrl.request_count() == 2
+    }
+}
+
+priv layer CheckEvent: alpaca.streaming.Sink {
+    fn stopped() -> bool { false }
+    fn accept(item: alpaca.streaming.Event) -> bool {
+        assert item.payload.get_view("new_field") is .Some(x) && x.as_bool() == .Some(true)
+        false
+    }
 }
 
 priv fn fixture(text: str) -> alpaca.core.Response {

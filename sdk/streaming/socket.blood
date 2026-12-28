@@ -53,7 +53,7 @@ pub layer Replay(move scripts: Vec<Vec<Vec<u8>>>): Link needs { Login, Sink } {
     fn pump(mut session: Session, env: alpaca.Environment, attempt: u64) fails { alpaca.core.Error } {
         if Sink.stopped() { fail .Cancelled }
         if attempt >= scripts.len() { fail .Disconnected }
-        let _ = session.begin()?
+        let _ = session.handshake()?
         for bytes in scripts[attempt] {
             if Sink.stopped() { fail .Cancelled }
             let batch = inspect_frame(mut session, bytes)?
@@ -92,12 +92,11 @@ pub layer NativeSocket: Link needs {
         if Sink.stopped() { fail .Cancelled }
         let url = session.url(env)?
         let encoding = session.encoding()
-        let headers: Vec<(str, str)> = [("Content-Type", encoding.media())]
-        let conn = http.WsConn.connect(url, headers, .None, http.WsDialConfig {}) catch { e => fail socket_error(e) }
+        let login = session.handshake()?
+        let conn = http.WsConn.connect(url, login.headers, .None, http.WsDialConfig {}) catch { e => fail socket_error(e) }
         defer http.WsConn.abort(move conn)
         let auth_deadline = http.read_deadline(std.sys.Clock.now(), 10000)
-        let login = session.begin()?
-        send(mut conn, encoding, login, auth_deadline)?
+        if login.frame is .Some(bytes) { send(mut conn, encoding, bytes, auth_deadline)? }
         let probing = false
         loop {
             if Sink.stopped() { fail .Cancelled }

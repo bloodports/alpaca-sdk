@@ -60,19 +60,46 @@ priv fn Feed.supports(f: Feed, c: Channel) -> bool {
     c == .Statuses || c == .Lulds || c == .Imbalances
 }
 
+/// Sensitive upgrade arguments. Do not print, persist or reuse on another host.
+pub struct Handshake {
+    pub headers: Vec<(str, str)> = [],
+    pub frame: Option<Vec<u8>> = .None,
+}
+
 pub service Login {
-    fn frame(encoding: Encoding) -> Vec<u8> fails { alpaca.core.Error }
+    fn prepare(feed: Feed, encoding: Encoding) -> Handshake fails { alpaca.core.Error }
+}
+
+/// Market Data permits authenticating during the upgrade instead of sending a frame.
+/// Only authentication headers from the injected provider cross this boundary.
+pub layer UpgradeHeaders: Login needs { alpaca.auth.Provider } {
+    fn prepare(feed: Feed, encoding: Encoding) -> Handshake fails { alpaca.core.Error } {
+        if feed == .TradeUpdates { fail .Authentication }
+        let h = http.ClientHeaders.new()
+        alpaca.auth.Provider.authorize(mut h, .MarketData)?
+        let auth = h.get("Authorization")
+        let key = h.get("APCA-API-KEY-ID")
+        let secret = h.get("APCA-API-SECRET-KEY")
+        if auth is .Some(value) {
+            if key is .Some(_) || secret is .Some(_) || value.trim().is_empty() { fail .Authentication }
+            return Handshake { headers: [("Authorization", value.clone())] }
+        }
+        let .Some(id) = key else { fail .Authentication }
+        let .Some(password) = secret else { fail .Authentication }
+        if id.trim().is_empty() || password.trim().is_empty() { fail .Authentication }
+        Handshake { headers: [("APCA-API-KEY-ID", id.clone()), ("APCA-API-SECRET-KEY", password.clone())] }
+    }
 }
 
 /// For Connect use key "oauth". For Broker access tokens use "access_token".
 pub layer Credentials(key: str, secret: str): Login {
-    fn frame(encoding: Encoding) -> Vec<u8> fails { alpaca.core.Error } {
+    fn prepare(feed: Feed, encoding: Encoding) -> Handshake fails { alpaca.core.Error } {
         if key.trim().is_empty() || secret.trim().is_empty() { fail .Authentication }
         let auth = std.json.object()
         auth.push("action", .Str("auth"))
         auth.push("key", .Str(key.clone()))
         auth.push("secret", .Str(secret.clone()))
-        encoding.control(auth.finish())?
+        Handshake { frame: .Some(encoding.control(auth.finish())?) }
     }
 }
 
@@ -110,12 +137,23 @@ pub fn Session.disconnected(mut s: Session) {
     if s.phase != .Cancelled { s.phase = .Offline }
 }
 
-/// The caller sends the returned bytes immediately after upgrade, without logging them.
-pub fn Session.begin(mut s: Session) -> Vec<u8> needs { Login } fails { alpaca.core.Error } {
+/// Call once per connection. Send a frame after upgrade only when one is present.
+pub fn Session.handshake(mut s: Session) -> Handshake needs { Login } fails { alpaca.core.Error } {
     if s.phase == .Cancelled { fail .Cancelled }
     if s.phase != .Offline { fail .Invalid }
-    let bytes = Login.frame(s.encoding)?
+    let login = Login.prepare(s.feed, s.encoding)?
+    login.headers.push(("Content-Type", s.encoding.media()))
     s.phase = .Authenticating
+    login
+}
+
+/// Convenience for a manual driver using message-based credentials after upgrade.
+pub fn Session.begin(mut s: Session) -> Vec<u8> needs { Login } fails { alpaca.core.Error } {
+    let login = s.handshake()?
+    let .Some(bytes) = login.frame else {
+        s.disconnected()
+        fail .Authentication
+    }
     bytes
 }
 

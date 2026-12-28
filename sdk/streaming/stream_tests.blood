@@ -282,3 +282,42 @@ test "activity replay uses ref_id and corporate actions distinguish sticky SSE I
         assert activity.checkpoint() is .Some(c) && c.value == "first"
     }
 }
+
+test "handshake authentication uses one mechanism and resubscribes after acknowledgement" {
+    provide { alpaca.auth.Keys("mock", "only"), UpgradeHeaders } {
+        let stream = Session.new(.Iex, .Json, 8)?
+        let _ = stream.change(.Trades, ["SYN"], true)?
+        let login = stream.handshake()?
+        assert login.frame is .None && login.headers.len() == 3
+        assert login.headers[0] == ("APCA-API-KEY-ID", "mock")
+        assert login.headers[1] == ("APCA-API-SECRET-KEY", "only")
+        assert login.headers[2] == ("Content-Type", "application/json")
+        assert stream.receive(auth_ok())?.reply is .Some(_)
+        stream.disconnected()
+        assert stream.handshake()?.frame is .None
+        assert stream.receive(auth_ok())?.reply is .Some(_)
+        let trades = Session.new(.TradeUpdates, .Json, 4)?
+        assert (try trades.handshake()) is .Err(.Authentication)
+        assert trades.phase() == .Offline
+    }
+    provide { alpaca.auth.Basic("mock", "only"), UpgradeHeaders } {
+        let stream = Session.new(.Opra, .Json, 8)?
+        let login = stream.handshake()?
+        assert login.frame is .None && login.headers.len() == 2
+        assert login.headers[0] == ("Authorization", "Basic bW9jazpvbmx5")
+        assert login.headers[1] == ("Content-Type", "application/msgpack")
+    }
+    provide { alpaca.auth.Bearer("mock"), UpgradeHeaders } {
+        let stream = Session.new(.News, .Json, 4)?
+        assert (try stream.begin()) is .Err(.Authentication)
+        assert stream.phase() == .Offline
+        let login = stream.handshake()?
+        assert login.headers[0] == ("Authorization", "Bearer mock")
+    }
+    provide { Credentials("oauth", "mock") } {
+        let stream = Session.new(.News, .Json, 4)?
+        let login = stream.handshake()?
+        assert login.headers.len() == 1
+        assert login.frame is .Some(bytes) && alpaca.core.text(stream.encoding().decode(bytes)?, "key")? == "oauth"
+    }
+}

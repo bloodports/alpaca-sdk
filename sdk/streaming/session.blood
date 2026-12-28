@@ -254,12 +254,12 @@ priv fn identity(item: Event) -> Option<str> {
 pub fn Session.receive(mut s: Session, bytes: [u8]) -> Batch fails { alpaca.core.Error } {
     let batch = inspect_frame(mut s, bytes)?
     let out = Batch { reply: batch.reply }
-    for item in batch.events {
+    for item in move batch.events {
         if identity(item) is .Some(key) {
             if seen_before(s.recent, key) { continue }
             remember(mut s.recent, key, s.capacity)
         }
-        out.events.push(item.clone())
+        out.events.push(move item)
     }
     out
 }
@@ -270,7 +270,7 @@ priv fn inspect_frame(mut s: Session, bytes: [u8]) -> Batch fails { alpaca.core.
     let trading = s.feed == .TradeUpdates
     let incoming = decode_frame(s.encoding, bytes, trading, s.capacity)?
     let out = Batch {}
-    for item in incoming {
+    for item in move incoming {
         if item.kind == "error" {
             let code = if item.payload.get_view("code") is .Some(n) { n.as_u64() ?? 0 } else { 0 }
             fail .Stream { code }
@@ -292,7 +292,7 @@ priv fn inspect_frame(mut s: Session, bytes: [u8]) -> Batch fails { alpaca.core.
             }
         } else {
             if s.phase != .Ready { fail .Authentication }
-            out.events.push(item.clone())
+            out.events.push(move item)
         }
     }
     out

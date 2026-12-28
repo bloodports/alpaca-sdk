@@ -321,3 +321,65 @@ test "handshake authentication uses one mechanism and resubscribes after acknowl
         assert login.frame is .Some(bytes) && alpaca.core.text(stream.encoding().decode(bytes)?, "key")? == "oauth"
     }
 }
+
+test "MessagePack and JSON retain ordered events and nested values after moving payloads" {
+    let json = r#"[{"T":"t","S":"SYN","i":18446744073709551615,"c":["@","東京"]},{"T":"q","S":"B","x":{"k":null,"k":true}},{"T":"n","headline":"a long headline that outlives its source buffer"}]"#
+    let w = msgpack.Writer.new()
+    w.write_array_len(3)
+    w.write_map_len(4)
+    w.write_str("T")?
+    w.write_str("t")?
+    w.write_str("S")?
+    w.write_str("SYN")?
+    w.write_str("i")?
+    w.write_uint64(std.u64.MAX)
+    w.write_str("c")?
+    w.write_array_len(2)
+    w.write_str("@")?
+    w.write_str("東京")?
+    w.write_map_len(3)
+    w.write_str("T")?
+    w.write_str("q")?
+    w.write_str("S")?
+    w.write_str("B")?
+    w.write_str("x")?
+    w.write_map_len(2)
+    w.write_str("k")?
+    w.write_nil()
+    w.write_str("k")?
+    w.write_bool(true)
+    w.write_map_len(2)
+    w.write_str("T")?
+    w.write_str("n")?
+    w.write_str("headline")?
+    w.write_str("a long headline that outlives its source buffer")?
+    let expected = std.json.Value.parse(json)?
+    assert (try decode_frame(.MessagePack, w.view_of(), false, 2)) is .Err(.Backpressure)
+    let binary = decode_frame(.MessagePack, w.finish(), false, 3)?
+    let plain = decode_frame(.Json, std.bytes.of_str(json), false, 3)?
+    assert binary.len() == 3 && plain.len() == 3
+    for i in 0..3 {
+        assert binary[i].payload == expected.at(i)?
+        assert plain[i].payload == binary[i].payload
+        assert plain[i].kind == binary[i].kind && plain[i].symbol == binary[i].symbol
+    }
+}
+
+test "MessagePack pull decoding bounds depth and rejects invalid scalars and trailing bytes" {
+    let codec: Encoding = .MessagePack
+    let nested: Vec<u8> = []
+    for _ in 0..32 { nested.push(0x91) }
+    nested.push(0xc0)
+    assert codec.decode(nested)?.is_array()
+    nested[32] = 0x80
+    assert (try codec.decode(nested)) is .Err(.Malformed)
+    assert (try codec.decode([0x90, 0xc0])) is .Err(.Malformed)
+    assert (try codec.decode([0x81, 0x01, 0x02])) is .Err(.Malformed)
+    assert (try codec.decode([0x81, 0xa1, 0x61])) is .Err(.Malformed)
+    assert (try codec.decode([0x81, 0xa1, 0xff, 0xc0])) is .Err(.Malformed)
+    assert (try codec.decode([0xa1, 0xff])) is .Err(.Malformed)
+    assert (try codec.decode([0xc4, 0x00])) is .Err(.Malformed)
+    assert (try codec.decode([0xd4, 0x01, 0x00])) is .Err(.Malformed)
+    assert (try codec.decode([0xca, 0x7f, 0x80, 0, 0])) is .Err(.Malformed)
+    assert (try codec.decode([0xdd, 0xff, 0xff, 0xff, 0xff])) is .Err(.Malformed)
+}

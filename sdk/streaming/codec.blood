@@ -9,7 +9,8 @@ pub fn Encoding.media(e: Encoding) -> str {
 
 /// Only convert IEEE values when that is the supplied MessagePack representation.
 /// Integer IDs and JSON decimal tokens never take this path.
-priv fn unpack(value: msgpack.Value) -> std.json.Value fails { alpaca.core.Error } {
+priv fn unpack(mut reader: msgpack.Reader, remaining_depth: u32) -> std.json.Value fails { alpaca.core.Error } {
+    let value = reader.next_event() catch { _ => fail .Malformed }
     match value {
         .Nil => .Null,
         .Bool(b) => .Bool(b),
@@ -23,24 +24,33 @@ priv fn unpack(value: msgpack.Value) -> std.json.Value fails { alpaca.core.Error
             if !std.f32.is_finite(x) { fail .Malformed }
             .Number(std.json.Number { text: std.json.encode(x) })
         },
-        .Str(s) => .Str(s.clone()),
+        .Str(s) => .Str(std.text.from_utf8_slice(s) catch { _ => fail .Malformed }),
         .Timestamp(ts) => {
             let sec = ts.seconds()
             if sec < -9223372036 || sec > 9223372035 { fail .Malformed }
             let ns = sec * 1000000000 + ts.nanoseconds().to_i64()
             .Str(std.time.format_rfc3339(std.time.Timestamp { ns }))
         },
-        .Map(entries) => {
-            let result = std.json.object()
-            for item in entries {
-                let .Str(key) = item.key else { fail .Malformed }
-                result.push(key, unpack(item.value)?)
+        .Map(n) => {
+            if remaining_depth == 0 { fail .Malformed }
+            let keys = std.buf.new<str>()
+            let values = std.buf.new<std.json.Value>()
+            // Limit speculative allocation on untrusted container headers.
+            if n <= 1024 {
+                keys.reserve(n.to_u64())
+                values.reserve(n.to_u64())
             }
-            result.finish()
+            for _ in 0..n.to_u64() {
+                keys.push(reader.read_str() catch { _ => fail .Malformed })
+                values.push(unpack(mut reader, remaining_depth - 1)?)
+            }
+            .Object { keys: move keys, values: move values }
         },
-        .Array(values) => {
+        .Array(n) => {
+            if remaining_depth == 0 { fail .Malformed }
             let items = std.buf.new<std.json.Value>()
-            for item in values { items.push(unpack(item)?) }
+            if n <= 1024 { items.reserve(n.to_u64()) }
+            for _ in 0..n.to_u64() { items.push(unpack(mut reader, remaining_depth - 1)?) }
             .List { items: move items }
         },
         .Ext(_) | .Bin(_) => fail .Malformed,
@@ -77,8 +87,11 @@ pub fn Encoding.decode(e: Encoding, bytes: [u8]) -> std.json.Value fails { alpac
     if bytes.len > 4194304 { fail .Backpressure }
     if e == .Json { return std.json.Value.parse_bytes(bytes) catch { _ => fail .Malformed } }
     let opts = msgpack.Options { max_bytes: 4194304, max_elements: 262144, max_depth: 32 }
-    let value = msgpack.decode_value_with(bytes, opts) catch { _ => fail .Malformed }
-    unpack(value)?
+    let reader = msgpack.Reader.with_options(bytes, opts) catch { _ => fail .Malformed }
+    // Pull events enforce byte and element limits. We own nesting and framing.
+    let value = unpack(mut reader, opts.max_depth)?
+    reader.expect_end() catch { _ => fail .Malformed }
+    value
 }
 
 pub struct Event {
@@ -93,10 +106,10 @@ pub fn Event.decode<T: std.Json>(event: Event) -> T fails { alpaca.core.Error } 
     std.json.decode<T>(event.payload.encode()) catch { _ => fail .Malformed }
 }
 
-priv fn event(v: std.json.Value, trading: bool) -> Event fails { alpaca.core.Error } {
+priv fn event(move v: std.json.Value, trading: bool) -> Event fails { alpaca.core.Error } {
     let kind = alpaca.core.text(v, if trading { "stream" } else { "T" })?
     if kind.is_empty() { fail .Malformed }
-    let data = if trading { v.get("data") catch { _ => fail .Malformed } } else { v.clone() }
+    let data = if trading { v.get("data") catch { _ => fail .Malformed } } else { move v }
     let symbol: Option<str> = if data.get_view("S") is .Some(s) { s.as_str() } else { .None }
     Event { kind, symbol, payload: data }
 }
@@ -104,13 +117,17 @@ priv fn event(v: std.json.Value, trading: bool) -> Event fails { alpaca.core.Err
 pub fn decode_frame(encoding: Encoding, bytes: [u8], trading: bool, capacity: u64) -> Vec<Event> fails { alpaca.core.Error } {
     let root = encoding.decode(bytes)?
     if capacity == 0 { fail .Backpressure }
-    if trading { return [event(root, true)?] }
-    if !root.is_array() { fail .Malformed }
-    if root.len() > capacity { fail .Backpressure }
-    let events: Vec<Event> = []
-    for i in 0..root.len() {
-        let .Some(v) = root.at_view(i) else { fail .Malformed }
-        events.push(event(v, false)?)
+    if trading { return [event(move root, true)?] }
+    let items = match move root {
+        .List { items } => move items,
+        _ => fail .Malformed,
     }
+    if items.len() > capacity { fail .Backpressure }
+    let events: Vec<Event> = []
+    events.reserve(items.len())
+    // A buf can transfer ownership from its tail. Restore wire order once
+    // after draining it so both JSON and MessagePack avoid payload clones.
+    while items.len() > 0 { events.push(event(items.pop(), false)?) }
+    events.reverse()
     events
 }

@@ -49,6 +49,7 @@
     "wire_transfer_directions":["OUTGOING"],
     "ach_transfer_directions":["INCOMING","OUTGOING"],
     "trading_event_contracts":{"paper_only":true,"minimum_limit":"0.01","maximum_limit":"0.99","whole_contracts":true},
+    "historical_bar_intervals":{"minute_range":[1,59],"hour_range":[1,23],"day":[1],"week":[1],"month":[1,2,3,4,6,12],"aliases":["T","H","D","W","M"]},
     "order_client_id_max_characters":128,
     "multi_leg_options":[2,4],
     "note":"Plan and venue restrictions can change. The client does not assume an entitlement or enforce plan quotas locally."
@@ -64,6 +65,7 @@
     {"name":"Linux arm64 and macOS arm64","status":"blocked","reason":"Manual CI targets only. The review environment is Linux x86-64."}
   ],
   "discrepancies":[
+    "Market Data 1.1 explicitly includes 4Month and 4M. The pinned Python TimeFrame omits this interval. Blood follows the specification.",
     "Five Broker responses omit content declarations. The recipient bank, announcement and logo follow the descriptions. The created run and updated watchlist are optional JSON per alpaca-py.",
     "Rebalancing page tokens are numeric offsets in OpenAPI. The Python reference models those tokens as strings.",
     "Two Broker GET templates omit account_id in the parameter table. The builders infer it from the path.",

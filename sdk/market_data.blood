@@ -18,9 +18,29 @@ pub fn Timeframe.wire(t: Timeframe) -> str fails { alpaca.core.Error } {
         .Hour(n) if n > 0 && n < 24 => "${n}Hour",
         .Day => "1Day",
         .Week => "1Week",
-        .Month(n) if n == 1 || n == 2 || n == 3 || n == 6 || n == 12 => "${n}Month",
+        .Month(n) if n == 1 || n == 2 || n == 3 || n == 4 || n == 6 || n == 12 => "${n}Month",
         _ => fail .Invalid,
     }
+}
+
+/// Accept official short and long forms. M denotes months, T denotes minutes.
+pub fn Timeframe.parse(input: str) -> Timeframe fails { alpaca.core.Error } {
+    for suffix in ["Min", "T", "Hour", "H", "Day", "D", "Week", "W", "Month", "M"] {
+        let .Ok(digits) = try std.text.strip_suffix(input, suffix) else { continue }
+        let count = std.num.parse_u64(digits) catch { _ => fail .Invalid }
+        if "$count" != digits { fail .Invalid }
+        let value: Timeframe = match suffix {
+            "Min" | "T" => .Minute(count),
+            "Hour" | "H" => .Hour(count),
+            "Day" | "D" if count == 1 => .Day,
+            "Week" | "W" if count == 1 => .Week,
+            "Month" | "M" => .Month(count),
+            _ => fail .Invalid,
+        }
+        let _ = value.wire()?
+        return value
+    }
+    fail .Invalid
 }
 
 pub fn symbols(items: Vec<str>) -> str fails { alpaca.core.Error } {

@@ -67,3 +67,17 @@ test "international and event bars require explicit start dates" {
     query.market = .International("xetr")
     assert (try query.typed_pages(1)) is .Err(.Invalid)
 }
+
+test "documented bar intervals distinguish minutes from months and include four months" {
+    for (alias, full) in [("1T", "1Min"), ("59T", "59Min"), ("1H", "1Hour"), ("23H", "23Hour"),
+            ("1D", "1Day"), ("1W", "1Week"), ("1M", "1Month"), ("2M", "2Month"),
+            ("3M", "3Month"), ("4M", "4Month"), ("6M", "6Month"), ("12M", "12Month")] {
+        assert Timeframe.parse(alias)?.wire()? == full
+        assert Timeframe.parse(full)?.wire()? == full
+    }
+    for invalid in ["", "0Min", "60T", "24H", "2D", "2Week", "M", "5M", "04M", "-1Hour", "4321"] {
+        assert (try Timeframe.parse(invalid)) is .Err(.Invalid)
+    }
+    let query = Bars { tickers: ["SYN"], timeframe: Timeframe.parse("4M")? }
+    assert query.request()?.target().ends_with("timeframe=4Month")
+}

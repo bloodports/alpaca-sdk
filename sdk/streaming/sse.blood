@@ -134,13 +134,48 @@ priv fn Events.eof(s: Events) fails { alpaca.core.Error } {
     if s.end == .Open || s.parser.has_data || s.parser.line.len() != 0 { fail .Disconnected }
 }
 
+// The generic SSE parser discards comments. Inspect only complete comment lines
+// before handing over the terminator, using its bounded buffer across chunks.
+priv fn check_notice(line: [u8], first: bool) fails { alpaca.core.Error } {
+    let i: u64 = if first && line.len() >= 3 && line[0] == 239 && line[1] == 187 && line[2] == 191 { 3 } else { 0 }
+    if i == line.len() || line[i] != ':' { return }
+    let text = std.text.from_utf8_slice(line[i + 1..line.len()]) catch { _ => fail .Malformed }
+    let notice = text.trim()
+    if notice.starts_with("you are reading too slowly, dropped ") { fail .Backpressure }
+    if notice == "internal server error" { fail .Disconnected }
+}
+
+priv fn can_replay(s: Events) -> bool {
+    if s.checkpoint is .Some(_) || s.end == .Single { return true }
+    for pair in s.operation.query {
+        if pair.name == "since" || pair.name == "since_id" || pair.name == "since_ulid" { return true }
+    }
+    for header in s.operation.headers {
+        if header.name == "Last-Event-Id" { return true }
+    }
+    false
+}
+
+priv fn feed_line(mut s: Events, bytes: [u8], mut offset: u64) -> bool
+    needs { Sink } fails { alpaca.core.Error } {
+    if s.stopped || Sink.stopped() { fail .Cancelled }
+    let eol = std.bytes.find_byte2(bytes, offset, bytes.len(), '\r', '\n')
+    let end = if eol < bytes.len() { eol + 1 } else { eol }
+    if eol < bytes.len() && (s.parser.first_line || s.parser.line.len() > 0 || bytes[offset] == ':') {
+        let _ = s.parser.step(bytes[0..eol], mut offset) catch { _ => fail .Malformed }
+        check_notice(s.parser.line.view_of(), s.parser.first_line)?
+    }
+    let raw = s.parser.step(bytes[0..end], mut offset) catch { _ => fail .Malformed }
+    if raw is .Some(item) && !s.dispatch(item)? { return false }
+    true
+}
+
 /// Supply arbitrary UTF-8 byte chunks, including partial CRLF, comments and multiline records.
 pub fn Events.feed(mut s: Events, bytes: [u8]) -> bool needs { Sink } fails { alpaca.core.Error } {
     if s.stopped || Sink.stopped() { fail .Cancelled }
     let offset: u64 = 0
     while offset < bytes.len() {
-        let raw = s.parser.step(bytes, mut offset) catch { _ => fail .Malformed }
-        if raw is .Some(item) && !s.dispatch(item)? { return false }
+        if !feed_line(mut s, bytes, mut offset)? { return false }
     }
     true
 }
@@ -203,12 +238,16 @@ pub layer NativeEvents: EventSource needs {
             if !events.opened(http.ClientResponse { status: stream.status(), headers: stream.headers() })? { return }
             loop {
                 if Sink.stopped() { fail .Cancelled }
-                let raw = stream.next_sse_with_cancel(mut events.parser, token) catch { e => fail read_error(e) }
+                let raw = stream.next_chunk_with_cancel(token) catch { e => fail read_error(e) }
                 let .Some(item) = raw else {
                     events.eof()?
                     return
                 }
-                if !events.dispatch(item)? { return }
+                let offset: u64 = 0
+                while offset < item.len() {
+                    if token.is_cancelled() { fail .Cancelled }
+                    if !feed_line(mut events, item, mut offset)? { return }
+                }
             }
         }
     }
@@ -234,7 +273,10 @@ pub fn Events.run(mut events: Events, c: alpaca.Client)
             .Ok(_) => return,
             .Err(e) => {
                 if events.sink_failed || attempt >= c.retries { fail e }
-                if !(e is .Disconnected || e is .Timeout || (e is .Remote { .. } && events.retry_hint is .Some(_))) { fail e }
+                // Reopening a live-only subscription without a cursor would silently skip the gap.
+                if e is .Backpressure {
+                    if !can_replay(events) { fail e }
+                } else if !(e is .Disconnected || e is .Timeout || (e is .Remote { .. } && events.retry_hint is .Some(_))) { fail e }
                 let hint = std.num.max(events.parser.retry_ms ?? 0, events.retry_hint ?? 0)
                 let delay = std.num.max(hint, wait + alpaca.transport.Timing.jitter().to_u64())
                 if delay > c.max_wait_ms { fail e }

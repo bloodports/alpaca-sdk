@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### 0.1.1 candidate
+
+* Pin Blood 0.0.28. Declare the source of each transitive capability grant. Native HTTP and WebSocket applications must now supply a TLS service. See the [migration guide](docs/releases/v0.1.1.md).
+* Stop processing an SSE chunk at Alpaca’s slow-reader notice. Retry from a known cursor or an explicit starting point within the existing retry budget. Return `.Backpressure` when recovery would skip the missing events. Treat an internal server error notice as a disconnect.
+* Reject invalid Trading and Broker position-close sizes locally, including blank values, combined quantity and percentage, percentages above 100 and more than nine decimal places.
+* Require unsigned decimal rate-limit headers. Test malformed wait hints, cancellations and header and body timeouts without retrying mutations.
+* Refresh Python, TypeScript and Java comparison pins. All three OpenAPI snapshots and the 20 guide checksums remain unchanged.
+
 ## 0.1.0 — Experimental
 
 [Release notes and installation](docs/releases/v0.1.0.md)

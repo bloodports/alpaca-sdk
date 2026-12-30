@@ -9,7 +9,7 @@
 
 A native [Blood](https://github.com/anomalyco/blood) SDK for Alpaca Trading, Market Data and Broker. Build requests locally, use typed wire records, page through historical data and consume WebSocket or SSE events. The SDK has no foreign-language runtime dependency.
 
-**Experimental · SDK 0.1.1 development · Blood 0.0.28** · [Released v0.1.0 on Blood 0.0.26](docs/releases/v0.1.0.md)
+**Experimental · [SDK 0.1.1 development](docs/releases/v0.1.1.md) · Blood 0.0.28** · [Released v0.1.0 on Blood 0.0.26](docs/releases/v0.1.0.md)
 
 Use the SDK for offline development and evaluation. Blood is pre-alpha and its TLS and cryptography are unaudited. Testing uses synthetic data only. **Do not use this SDK in production, with real funds or with sensitive customer data.**
 
@@ -23,11 +23,9 @@ Use Blood **0.0.28**, Clang 16 or later, Git and curl. The installer verifies th
 
 ### Try the offline demo
 
-For the development branch, clone [bloodports/alpaca-sdk](https://github.com/bloodports/alpaca-sdk) and run the setup commands from the repository root. The [0.1.0 installation guide](docs/releases/v0.1.0.md#start-offline) covers the tagged version.
+Run these commands from the root of this development checkout. The [0.1.0 installation guide](docs/releases/v0.1.0.md#start-offline) covers the tagged version.
 
 ```sh
-git clone https://github.com/bloodports/alpaca-sdk.git
-cd alpaca-sdk
 scripts/install-blood
 export PATH="$HOME/.local/blood-0.0.28:$PATH"
 blood pkg fetch
@@ -130,7 +128,7 @@ For US stock feeds, [`decode_stock_frame(encoding, bytes, capacity)`](examples/s
 
 With your own socket driver, call `Session.receive_stocks(bytes)?` and send any returned `reply`. It shares authentication, subscription state and replay detection with `Session.receive`. The built-in `Session.run` continues to use the generic `Sink`.
 
-Use `Credentials` for a WebSocket login frame. Market Data also accepts `UpgradeHeaders` with an HTTP credential provider. It sends authentication only in the opening handshake. Use `Replay` or `Chunks` for fixtures. The experimental `NativeSocket` and `NativeEvents` layers use Blood's WebSocket and HTTP streaming transports. For SSE, call the builder’s `events()?` and use its `decode_event(item)?` inside a sink. `Events.checkpoint()` reports the last cursor after successful delivery. Bounded time queries preserve both endpoints on reconnect. Reconnects cannot guarantee complete history or exactly-once delivery. See [protocol examples and tests](sdk/streaming/stream_tests.blood) and [native wiring](sdk/streaming/adapters_tests.blood).
+Use `Credentials` for a WebSocket login frame. Market Data also accepts `UpgradeHeaders` with an HTTP credential provider. It sends authentication only in the opening handshake. Use `Replay` or `Chunks` for fixtures. The experimental `NativeSocket` and `NativeEvents` layers use Blood's WebSocket and HTTP streaming transports. For SSE, call the builder’s `events()?` and use its `decode_event(item)?` inside a sink. `Events.checkpoint()` reports the last cursor after successful delivery. Bounded time queries preserve both endpoints on reconnect. On a slow-reader warning, the stream stops before the next record and attempts bounded replay. Without a starting point or remaining retries, it reports `.Backpressure`. Reconnects cannot guarantee complete history or exactly-once delivery. See [protocol examples and tests](sdk/streaming/stream_tests.blood) and [native wiring](sdk/streaming/adapters_tests.blood).
 
 ## Verify
 

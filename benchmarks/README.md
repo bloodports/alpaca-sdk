@@ -100,7 +100,9 @@ Compare runs on the same runner class and check the CPU model. Each row reports 
 
 ## Reproduce
 
-Use Blood 0.0.26 with Clang 18.1.3 (Blacksmith) or Clang 19 (local), Python 3.12, Node 24 with npm, rustup, pkg-config, OpenSSL development headers, GNU time and du, Git and a writable scratch directory. Complete the SDK’s one-time `blood pkg fetch` first. Exact versions are in the result file. From the repository root run the following.
+Use a fresh scratch directory when reference pins change. The historical Blacksmith reports above use Blood 0.0.26 and the SDK revisions recorded in their raw files.
+
+For this checkout use Blood 0.0.28 with Clang 18.1.3 (Blacksmith) or Clang 19 (local), Python 3.12, Node 24 with npm, rustup, pkg-config, OpenSSL development headers, GNU time and du, Git and a writable scratch directory. Complete the SDK’s one-time `blood pkg fetch` first. Exact versions are in the result file. From the repository root run the following.
 
 ```sh
 export ALPACA_REFS="$(mktemp -d)"

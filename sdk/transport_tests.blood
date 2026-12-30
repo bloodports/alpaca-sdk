@@ -116,3 +116,35 @@ test "permanent TLS refusal is never replayed" {
         assert http.ClientStubCtrl.request_count() == 1
     }
 }
+
+test "missing and malformed rate headers never become a zero budget or an early retry" {
+    let resp = http.ClientResponse { status: 429 }
+    assert alpaca.transport.limits(resp).remaining is .None
+    for raw in ["", "  ", "NaN", "Infinity", "-1", "+1", "1.5", "1e2", "18446744073709551616"] {
+        resp.headers.set("X-RateLimit-Remaining", raw)?
+        resp.headers.set("X-RateLimit-Reset", raw)?
+        resp.headers.set("Retry-After", raw)?
+        let rate = alpaca.transport.limits(resp)
+        assert rate.remaining is .None && rate.reset is .None && rate.retry_after is .None
+        assert alpaca.transport.delay(resp, 100, 250, 9000) is .None
+    }
+    resp.headers.set("X-RateLimit-Remaining", " 0 ")?
+    resp.headers.set("X-RateLimit-Reset", " 108 ")?
+    resp.headers.set("Retry-After", " 2 ")?
+    assert alpaca.transport.limits(resp).remaining == .Some(0)
+    assert alpaca.transport.delay(resp, 100, 250, 9000) == .Some(8000)
+}
+
+test "timeouts before headers or during body reads preserve failure and never replay a close" {
+    provide { http.Client.Stub(.empty()), alpaca.auth.Bearer("mock"), alpaca.transport.Offline } {
+        let client = Client { retries: 2 }
+        let close = alpaca.trading.wire.DeleteOpenPosition { symbol_or_asset_id: "SYN" }
+        http.ClientStubCtrl.set_default_reply(.Some(.Err(.Timeout(.Header))))
+        assert (try close.execute(client)) is .Err(.Timeout)
+        http.ClientStubCtrl.set_default_reply(.Some(.Err(.Timeout(.Idle))))
+        assert (try close.execute(client)) is .Err(.Timeout)
+        http.ClientStubCtrl.set_default_reply(.Some(.Err(.Cancelled)))
+        assert (try close.execute(client)) is .Err(.Cancelled)
+        assert http.ClientStubCtrl.request_count() == 3
+    }
+}

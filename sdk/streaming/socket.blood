@@ -80,7 +80,7 @@ priv fn socket_error(err: http.WsConnError) -> alpaca.core.Error {
 }
 
 priv fn send(mut conn: http.WsConn, encoding: Encoding, bytes: [u8], deadline: u64)
-    needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Random } fails { alpaca.core.Error } {
+    needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Random, tls.Tls } fails { alpaca.core.Error } {
     if encoding == .MessagePack {
         conn.send_binary(bytes, deadline) catch { e => fail socket_error(e) }
     } else {
@@ -92,7 +92,7 @@ priv fn send(mut conn: http.WsConn, encoding: Encoding, bytes: [u8], deadline: u
 /// Experimental TLS. WsConn verifies the server and automatically answers control pings.
 /// Timeouts send one active probe before reconnecting. Authentication has its own deadline.
 pub layer NativeSocket: Link needs {
-    Login, Sink, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Random, std.sys.TlsRoots, http.HostLookup,
+    Login, Sink, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Random, std.sys.TlsRoots, tls.Tls, http.HostLookup,
 } {
     fn pump(mut session: Session, env: alpaca.Environment, attempt: u64) fails { alpaca.core.Error } {
         if Sink.stopped() { fail .Cancelled }

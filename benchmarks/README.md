@@ -1,6 +1,6 @@
 # Offline comparison
 
-[Measured results](RESULTS.md) · [All samples and host details](results.json) · [SDK commits](../docs/upstream.json)
+[Measured results](RESULTS.md) · [All samples and host details](results.json) · [Historical SDK commits](https://github.com/bloodports/alpaca-sdk/blob/v0.1.0/docs/upstream.json) · [Current comparison pins](../docs/upstream.json)
 
 Five SDKs process identical synthetic inputs on Linux x86-64. No HTTP, feed connections or order submissions occur during measurement. These numbers describe specific SDKs, adapters and compiler profiles. Live execution quality and network latency are outside the comparison.
 

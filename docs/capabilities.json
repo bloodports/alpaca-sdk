@@ -56,7 +56,7 @@
   },
   "gaps":[
     {"name":"Verified remote compatibility","status":"blocked","reason":"Account use and network transactions are excluded from this review. No credentials were used."},
-    {"name":"Production assurance","status":"blocked","reason":"Blood 0.0.26 TLS and cryptography are pre-alpha and unaudited."},
+    {"name":"Production assurance","status":"blocked","reason":"Blood 0.0.28 TLS and cryptography are pre-alpha and unaudited."},
     {"name":"Automatic document download after 301","status":"unsupported","reason":"Use Document.download only with an independently configured exact host. Automatic arbitrary redirects are unavailable."},
     {"name":"Lossless semantic reconstruction of upstream binary float prices","status":"unsupported","reason":"MessagePack floating inputs have already been rounded by their producer. Raw frame bytes can be retained by the caller."},
     {"name":"Durable or exactly-once event replay","status":"unsupported","reason":"Dedupe is bounded and in memory. Consumers must persist their own checkpoints."},

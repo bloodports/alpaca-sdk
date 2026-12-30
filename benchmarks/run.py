@@ -154,6 +154,15 @@ def summarize(raw, check):
         assert data["host"]["apca"] == rust_sdk()
         assert data["host"]["rustc"].startswith("rustc 1.94.0 ")
         assert all("benchmarks/rust/" + p in data["sha256"] for p in ("Cargo.lock", "Cargo.toml", "src/main.rs"))
+    # Preserve the measured Blacksmith snapshot when development pins advance.
+    # Fresh and isolated workflow runs always validate against current references.
+    if baseline and data.get("commit") == "80a30cfee3d7c76d47fd72897ab32821d8e7fd34":
+        pins = {
+            "alpaca-py": "d25b645fad5ca327d750e3c0bd63c0591f59ed46",
+            "alpaca-trade-api-js": "1f570f400073c046a346d257075b2d1d53f6c41e",
+            "alpaca-trade-api-go": "563c86e47110ece60daa45ebe8ddee3f042f02f5",
+            "apca": "6d22d791b646b2be986d699f9d348d5eae881c0a"
+        }
     assert data["host"]["refs"] == {key: pins[key] for key in refs}
     assert len(data["runs"]) == rounds * len(names)
     for run in data["runs"]:

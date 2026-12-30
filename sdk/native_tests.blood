@@ -11,7 +11,7 @@ priv layer DenyResolution: http.HostLookup {
 
 test "native client uses the injected resolver and maps preflight failure" {
     provide {
-        std.sys.Host, DenyResolution, std.tasks.PoolTasks, http.Client.Live,
+        std.sys.Host, tls.Disabled, DenyResolution, std.tasks.PoolTasks, http.Client.Live,
         alpaca.auth.Bearer("mock"), alpaca.transport.System,
     } {
         let paper = Client { retries: 0 }

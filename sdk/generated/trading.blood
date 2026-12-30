@@ -663,6 +663,7 @@ pub struct DeleteOpenPosition {
 }
 pub fn DeleteOpenPosition.request(p: DeleteOpenPosition) -> alpaca.core.Request fails { alpaca.core.Error } {
     let r = alpaca.core.Request { family: .Trading, method: .Delete, path: "/v2/positions/${alpaca.core.segment(p.symbol_or_asset_id)?}", format: .Json, pagination: .None }
+    alpaca.trading.validate_close_size(p.qty, p.percentage)?
     if p.qty is .Some(x) { r.param("qty", x) }
     if p.percentage is .Some(x) { r.param("percentage", x) }
     r.validate()?

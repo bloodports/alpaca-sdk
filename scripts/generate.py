@@ -336,6 +336,10 @@ def generate(op):
     args = []
     path = op["path"]
     expected = path
+    close_position = name in ("DeleteOpenPosition", "ClosePositionForAccountBySymbol")
+    if close_position:
+        assert method == "Delete" and {"qty", "percentage"} <= params.keys()
+        steps.append("    alpaca.trading.validate_close_size(p.qty, p.percentage)?")
     if name in ("GetAllOrders", "GetAllOrdersForAccount"):
         # The upper bound and default are documented in the parameter prose.
         params["limit"].update(maximum=500)
@@ -362,6 +366,9 @@ def generate(op):
         if paging == "Orders" and key == "direction":
             example = "asc"
         include = not (paging == "Orders" and key in ("before_order_id", "after", "until"))
+        if close_position and key in ("qty", "percentage"):
+            example = "1.25"
+            include = key == "qty"
         lit = json.dumps(example)
         if include:
             args.append(f"{attr}: " + (lit if required else f".Some({lit})"))

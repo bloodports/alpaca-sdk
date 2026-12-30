@@ -113,3 +113,33 @@ test "IPO and fixed income requests use distinct quantities and replacement rule
     assert alpaca.core.text(body, "limit_price")? == "99.125"
     assert alpaca.core.text(body, "time_in_force")? == "day"
 }
+
+test "full and partial closes preserve exact sizes on Trading and Broker" {
+    let order = alpaca.trading.wire.DeleteOpenPosition { symbol_or_asset_id: "SYN" }
+    assert order.request()?.target() == "/v2/positions/SYN"
+    order.qty = .Some("9007199254740993.000000001")
+    assert order.request()?.target().ends_with("?qty=9007199254740993.000000001")
+    let broker = alpaca.broker.wire.ClosePositionForAccountBySymbol {
+        account_id: "synthetic", symbol_or_asset_id: "SYN", percentage: .Some("100.000000000"),
+    }
+    assert broker.request()?.target().ends_with("?percentage=100.000000000")
+    broker.qty = .Some("1")
+    order.percentage = .Some("1")
+    assert (try broker.request()) is .Err(.Invalid)
+    assert (try order.request()) is .Err(.Invalid)
+}
+
+test "invalid position sizes never serialize as full closes" {
+    for size in ["", " ", "\t", "1 ", "0", "-1", "1e2", "NaN", "1.0000000001"] {
+        let order = alpaca.trading.wire.DeleteOpenPosition { symbol_or_asset_id: "SYN", qty: .Some(size.clone()) }
+        let broker = alpaca.broker.wire.ClosePositionForAccountBySymbol {
+            account_id: "synthetic", symbol_or_asset_id: "SYN", percentage: .Some(size.clone()),
+        }
+        assert (try order.request()) is .Err(.Invalid)
+        assert (try broker.request()) is .Err(.Invalid)
+    }
+    let oversized = alpaca.trading.wire.DeleteOpenPosition {
+        symbol_or_asset_id: "SYN", percentage: .Some("0100.000000001"),
+    }
+    assert (try oversized.request()) is .Err(.Invalid)
+}

@@ -1772,10 +1772,10 @@ test "broker getPositionsForAccount wire" {
 }
 
 test "broker closePositionForAccountBySymbol wire" {
-    let op = alpaca.broker.wire.ClosePositionForAccountBySymbol { account_id: "a/b +", symbol_or_asset_id: "a/b +", qty: .Some("a/b +"), percentage: .Some("a/b +") }.request()?
+    let op = alpaca.broker.wire.ClosePositionForAccountBySymbol { account_id: "a/b +", symbol_or_asset_id: "a/b +", qty: .Some("1.25") }.request()?
     assert op.method is .Delete
     assert op.family == .Broker
-    assert op.target() == "/v1/trading/accounts/a%2Fb%20%2B/positions/a%2Fb%20%2B?qty=a%2Fb%20%2B&percentage=a%2Fb%20%2B"
+    assert op.target() == "/v1/trading/accounts/a%2Fb%20%2B/positions/a%2Fb%20%2B?qty=1.25"
     assert op.format == .Json
     assert op.body is .None
     assert op.pagination == .None

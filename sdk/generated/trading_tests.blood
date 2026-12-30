@@ -371,10 +371,10 @@ test "trading getAllOpenPositions wire" {
 }
 
 test "trading deleteOpenPosition wire" {
-    let op = alpaca.trading.wire.DeleteOpenPosition { symbol_or_asset_id: "a/b +", qty: .Some("1.25"), percentage: .Some("1.25") }.request()?
+    let op = alpaca.trading.wire.DeleteOpenPosition { symbol_or_asset_id: "a/b +", qty: .Some("1.25") }.request()?
     assert op.method is .Delete
     assert op.family == .Trading
-    assert op.target() == "/v2/positions/a%2Fb%20%2B?qty=1.25&percentage=1.25"
+    assert op.target() == "/v2/positions/a%2Fb%20%2B?qty=1.25"
     assert op.format == .Json
     assert op.body is .None
     assert op.pagination == .None

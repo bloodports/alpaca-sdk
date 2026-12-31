@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-repo="$ALPACA_REFS/alpaca-trade-api-go"
+repo=$(cd "$ALPACA_REFS/alpaca-trade-api-go" && pwd -P)
 root=$PWD
 python3 - "$repo" <<'PY'
 import json, sys

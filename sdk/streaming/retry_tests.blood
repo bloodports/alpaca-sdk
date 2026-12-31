@@ -79,3 +79,65 @@ test "SSE opening requires the stream media type and accepts an intentional 204 
         assert (try events.resume()) is .Err(.Cancelled)
     }
 }
+
+priv layer InterruptedActivity: EventSource needs { Sink } {
+    fn read(mut events: Events, req: http.ClientRequest, attempt: u64) fails { alpaca.core.Error } {
+        if attempt == 0 {
+            assert events.feed(std.bytes.of_str("retry: 1000\r\n: heartbeat\r\ndata: {\"event_id\":\"a\",\"ref_id\":\"one\"}\r\n\r\n"))?
+            assert events.feed(std.bytes.of_str(": you are reading too sl"))?
+            // Never checkpoint a later record from the chunk containing the gap.
+            let _ = events.feed(std.bytes.of_str("owly, dropped 5 messages\r\ndata: {\"event_id\":\"z\"}\n\n"))?
+            fail .Invalid
+        }
+        assert attempt == 1 && req.url.ends_with("?since_id=a")
+        assert events.feed(std.bytes.of_str("data: {\"event_id\":\"repeated\",\"ref_id\":\"one\"}\n\n"))?
+        assert events.checkpoint() is .Some(c) && c.value == "a"
+        assert !events.feed(std.bytes.of_str("event: end\ndata: {\"event_id\":\"b\",\"ref_id\":\"two\"}\n\n"))?
+    }
+}
+
+test "SSE slow reader warnings stop the chunk and resume at the last accepted activity" {
+    provide { StopAtEnd, InterruptedActivity, alpaca.auth.Basic("mock", "only"), ExpectPause(1000) } {
+        let events = alpaca.broker.wire.SubscribeToActivitiesSse {}.events()?
+        events.run(alpaca.Client.broker_sandbox())?
+        assert events.checkpoint() is .Some(c) && c.value == "b"
+    }
+}
+
+test "SSE drop before a replay cursor surfaces backpressure instead of silently resuming live" {
+    let chunks: Vec<Vec<str>> = [[": you are reading too slowly, dropped 1 messages\n\n"]]
+    provide { StopAtEnd, Chunks(move chunks), alpaca.auth.Basic("mock", "only"), ExpectPause(0) } {
+        let events = alpaca.broker.wire.SubscribeToTradeV2Sse {}.events()?
+        assert (try events.run(alpaca.Client.broker_sandbox())) is .Err(.Backpressure)
+        assert events.checkpoint() is .None
+    }
+}
+
+test "SSE notices survive every byte split and ordinary comments are ignored" {
+    provide { StopAtEnd } {
+        let bytes = std.bytes.of_str(": you are reading too slowly, dropped 10000 messages\r")
+        for i in 0..bytes.len() {
+            let events = alpaca.broker.wire.SubscribeToFundingStatusSse {}.events()?
+            assert events.feed(bytes[0..i])?
+            assert (try events.feed(bytes[i..bytes.len()])) is .Err(.Backpressure)
+        }
+        let events = alpaca.broker.wire.SubscribeToTradeV2Sse {}.events()?
+        assert events.feed(std.bytes.of_str(": heartbeat\r\n\r\n: internal server"))?
+        assert (try events.feed(std.bytes.of_str(" error\n"))) is .Err(.Disconnected)
+        let malformed = alpaca.broker.wire.SubscribeToTradeV2Sse {}.events()?
+        assert (try malformed.feed([58, 32, 255, 10])) is .Err(.Malformed)
+    }
+}
+
+test "SSE drops can replay an explicit start but must respect the retry budget" {
+    let chunks: Vec<Vec<str>> = [
+        [": you are reading too slowly, dropped 2 messages\n"],
+        [": you are reading too slowly, dropped 3 messages\n"],
+    ]
+    provide { StopAtEnd, Chunks(move chunks), alpaca.auth.Basic("mock", "only"), ExpectPause(257) } {
+        let events = alpaca.broker.wire.SubscribeToFundingStatusSse { since_id: .Some("start") }.events()?
+        let client = alpaca.Client { environment: .BrokerSandbox, retries: 1 }
+        assert (try events.run(client)) is .Err(.Backpressure)
+        assert events.resume()?.target().ends_with("?since_id=start")
+    }
+}

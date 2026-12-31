@@ -177,3 +177,15 @@ pub fn EventOrder.request(o: EventOrder) -> alpaca.core.Request
     if seconds > 9223372036 { fail .Invalid }
     o.request_at(std.time.Timestamp { ns: seconds.to_i64() * 1000000000 })?
 }
+
+/// Both APIs close the entire position when neither size is supplied.
+/// An invalid partial size must never become an unqualified close.
+pub fn validate_close_size(qty: Option<str>, percentage: Option<str>) fails { alpaca.core.Error } {
+    if qty is .Some(_) && percentage is .Some(_) { fail .Invalid }
+    let value = qty ?? (percentage ?? "")
+    if qty is .None && percentage is .None { return }
+    let _ = alpaca.models.Decimal.positive(value)?
+    let dot = value.find(".") ?? value.len()
+    if value.len() - dot > 10 { fail .Invalid }
+    if percentage is .Some(_) && higher(value, "100") { fail .Invalid }
+}

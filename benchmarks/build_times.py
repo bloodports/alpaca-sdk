@@ -46,7 +46,8 @@ def prepare(lang, refs, work, cache, env):
         cmd = ["blood", "build", "measure.main", "--dev", "--frozen", "-o", str(exe)]
         return cmd, work, work / "benchmarks/blood/main.blood", exe
     if lang == "Go":
-        module = refs / "alpaca-trade-api-go"
+        # Go applies overlays to physical paths even when the SDK checkout is a symlink.
+        module = (refs / "alpaca-trade-api-go").resolve()
         main = work / "main.go"
         shutil.copy2("benchmarks/go/main.go", main)
         overlay = work / "overlay.json"

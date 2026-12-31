@@ -8,7 +8,7 @@ priv layer AlreadyStopped: Sink {
 test "native adapters honor cancellation before opening sockets" {
     // LiteralLookup cannot resolve any of the SDK's DNS hostnames. No external I/O.
     provide {
-        std.sys.Host, http.LiteralLookup, std.tasks.Tasks.Deterministic, http.tls.Live,
+        std.sys.Host, tls.Disabled, http.LiteralLookup, std.tasks.Tasks.Deterministic, http.tls.Live,
         Credentials("mock", "only"), alpaca.auth.Bearer("mock"), AlreadyStopped,
         alpaca.transport.System, NativeSocket, NativeEvents,
     } {
@@ -34,7 +34,7 @@ priv layer RefuseStreamAddress(expected: str): http.HostLookup, LookupCount {
 
 test "native websocket and SSE attempts are isolated behind the supplied resolver" {
     provide {
-        std.sys.Host, RefuseStreamAddress("stream.data.alpaca.markets"), std.tasks.PoolTasks,
+        std.sys.Host, tls.Disabled, RefuseStreamAddress("stream.data.alpaca.markets"), std.tasks.PoolTasks,
         Credentials("mock", "only"), StopAtEnd, alpaca.transport.System, NativeSocket,
     } {
         let session = Session.new(.Opra, .Json, 8)?
@@ -44,7 +44,7 @@ test "native websocket and SSE attempts are isolated behind the supplied resolve
         assert session.phase() == .Offline
     }
     provide {
-        std.sys.Host, RefuseStreamAddress("broker-api.sandbox.alpaca.markets"), std.tasks.PoolTasks,
+        std.sys.Host, tls.Disabled, RefuseStreamAddress("broker-api.sandbox.alpaca.markets"), std.tasks.PoolTasks,
         http.tls.Live, alpaca.auth.Basic("mock", "only"), StopAtEnd, alpaca.transport.System, NativeEvents,
     } {
         let events = alpaca.broker.wire.SubscribeToAccountStatusSse {}.events()?

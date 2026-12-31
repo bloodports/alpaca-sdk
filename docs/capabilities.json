@@ -36,6 +36,8 @@
   "sse": {
     "status":"implemented","tested":true,"routes_filter":{"format":"Events"},"route_count":15,
     "implementation":"alpaca.streaming.Events","cursor_keys":["since_ulid","since_id","Last-Event-Id"],
+    "slow_reader_notice":{"resume":"checkpoint or explicit start","without_replay_point":"Backpressure","retry_limit":"client.retries"},
+    "internal_error_notice":"Disconnected",
     "duplicate_window":256,"activity_identity":"ref_id","time_window_reconnect":"replay both original time bounds","scope":"Every operation has a request test. The shared parser, cancellation, failure and resume code use representative streams. Native network sessions are unverified."
   },
   "limits": {
@@ -50,13 +52,14 @@
     "ach_transfer_directions":["INCOMING","OUTGOING"],
     "trading_event_contracts":{"paper_only":true,"minimum_limit":"0.01","maximum_limit":"0.99","whole_contracts":true},
     "historical_bar_intervals":{"minute_range":[1,59],"hour_range":[1,23],"day":[1],"week":[1],"month":[1,2,3,4,6,12],"aliases":["T","H","D","W","M"]},
+    "position_close":{"families":["trading","broker"],"at_most_one":["qty","percentage"],"fractional_digits":9,"max_percentage":"100","omit_both":"full close"},
     "order_client_id_max_characters":128,
     "multi_leg_options":[2,4],
     "note":"Plan and venue restrictions can change. The client does not assume an entitlement or enforce plan quotas locally."
   },
   "gaps":[
     {"name":"Verified remote compatibility","status":"blocked","reason":"Account use and network transactions are excluded from this review. No credentials were used."},
-    {"name":"Production assurance","status":"blocked","reason":"Blood 0.0.26 TLS and cryptography are pre-alpha and unaudited."},
+    {"name":"Production assurance","status":"blocked","reason":"Blood 0.0.29 TLS and cryptography are pre-alpha and unaudited."},
     {"name":"Automatic document download after 301","status":"unsupported","reason":"Use Document.download only with an independently configured exact host. Automatic arbitrary redirects are unavailable."},
     {"name":"Lossless semantic reconstruction of upstream binary float prices","status":"unsupported","reason":"MessagePack floating inputs have already been rounded by their producer. Raw frame bytes can be retained by the caller."},
     {"name":"Durable or exactly-once event replay","status":"unsupported","reason":"Dedupe is bounded and in memory. Consumers must persist their own checkpoints."},

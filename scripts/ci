@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-blood --version | grep -F 'blood 0.0.26 '
-# 0.0.26 has no source formatter. --format selects diagnostic output only.
+blood --version | grep -F 'blood 0.0.29 '
+# 0.0.29 has no source formatter. --format selects diagnostic output only.
 python3 scripts/check.py
 python3 benchmarks/run.py --check
 blood pkg fetch --offline

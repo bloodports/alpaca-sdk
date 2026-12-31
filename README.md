@@ -9,7 +9,7 @@
 
 A native [Blood](https://github.com/anomalyco/blood) SDK for Alpaca Trading, Market Data and Broker. Build requests locally, use typed wire records, page through historical data and consume WebSocket or SSE events. The SDK has no foreign-language runtime dependency.
 
-**Experimental · [SDK 0.1.1 development](docs/releases/v0.1.1.md) · Blood 0.0.29** · [Released v0.1.0 on Blood 0.0.26](docs/releases/v0.1.0.md)
+**Experimental · [SDK v0.1.1](https://github.com/bloodports/alpaca-sdk/releases/tag/v0.1.1) · Blood 0.0.29** · [Upgrade from v0.1.0](docs/releases/v0.1.1.md#upgrade-from-010)
 
 Use the SDK for offline development and evaluation. Blood is pre-alpha and its TLS and cryptography are unaudited. Testing uses synthetic data only. **Do not use this SDK in production, with real funds or with sensitive customer data.**
 
@@ -23,9 +23,11 @@ Use Blood **0.0.29**, Clang 16 or later, Git and curl. The installer verifies th
 
 ### Try the offline demo
 
-Run these commands from the root of this development checkout. The [0.1.0 installation guide](docs/releases/v0.1.0.md#start-offline) covers the tagged version.
+Start with a clean checkout of the tagged version. If you already have v0.1.1 checked out, start at `scripts/install-blood`.
 
 ```sh
+git clone --branch v0.1.1 --depth 1 https://github.com/bloodports/alpaca-sdk.git
+cd alpaca-sdk
 scripts/install-blood
 export PATH="$HOME/.local/blood-0.0.29:$PATH"
 blood pkg fetch
@@ -38,18 +40,18 @@ Installation downloads the compiler and the locked packages. The demo itself run
 
 From a checkout, run `scripts/new-consumer "$HOME/my-alpaca-app"` to create a new directory with the SDK, example app, workspace, lockfile and notices. Run `blood run demo.main --frozen` there. Replace `app/main.blood` with the example below to try a single lookup.
 
-For the published v0.1.0 release only, use Blood 0.0.26 and save this standalone `package.blood` in a new directory. Blood fetches the `alpaca` package from the repository’s `sdk` directory. The demo also declares `http` directly because it uses the HTTP stub.
+To use the Git dependency with Blood 0.0.29, save this standalone `package.blood` in a new directory. Blood fetches the `alpaca` package from the repository’s `sdk` directory. The demo also declares `http` directly because it uses the HTTP stub.
 
 ```blood
 Package {
     name: "demo"
-    toolchain: "0.0.26"
+    toolchain: "0.0.29"
     deps: [
         Dep {
             name: "alpaca"
             source: .Git {
                 url: "https://github.com/bloodports/alpaca-sdk.git"
-                tag: "v0.1.0"
+                tag: "v0.1.1"
                 path: "sdk"
             }
             caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler]
@@ -57,15 +59,15 @@ Package {
         Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
     ]
     grants: [
-        Grant { via: ["alpaca", "http.tls"], caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
-        Grant { via: ["http", "schedule"], caps: [.Clock] }
-        Grant { via: ["http", "tls"], caps: [.Fs] }
-        Grant { via: ["http", "tls.io"], caps: [.Fs, .Net] }
+        Grant { via: ["alpaca", "http.tls"], source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+        Grant { via: ["http", "schedule"], source: .Blood, caps: [.Clock] }
+        Grant { via: ["http", "tls"], source: .Blood, caps: [.Fs] }
+        Grant { via: ["http", "tls.io"], source: .Blood, caps: [.Fs, .Net] }
     ]
 }
 ```
 
-In an existing workspace, put the toolchain pin and grants in `workspace.blood`. Merge grants by target. See the [Blood package guide](https://github.com/anomalyco/blood/blob/v0.0.26/docs/guide/packages.md).
+In an existing workspace, put the toolchain pin and grants in `workspace.blood`. Merge grants by target. See the [Blood package guide](https://github.com/anomalyco/blood/blob/v0.0.29/docs/guide/packages.md).
 
 ### First trade lookup, entirely offline
 

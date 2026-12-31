@@ -36,6 +36,7 @@ pub struct Order {
     pub extended_hours: bool = false,
 }
 
+@inline(always)
 priv fn positive(s: str) -> Option<str> fails { alpaca.core.Error } {
     .Some(alpaca.models.Decimal.positive(s)?.text())
 }

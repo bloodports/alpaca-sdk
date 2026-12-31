@@ -71,7 +71,7 @@ pub fn decode_stock_frame(encoding: Encoding, bytes: [u8], capacity: u64) -> Vec
     }
     let opts = frame_limits()
     if bytes.len > opts.max_bytes || capacity == 0 { fail .Backpressure }
-    let reader = msgpack.Reader.with_options(bytes, opts) catch { _ => fail .Malformed }
+    let reader = msgpack.Reader.new(bytes, opts) catch { _ => fail .Malformed }
     let count = reader.read_array_len() catch { _ => fail .Malformed }
     if count.to_u64() > capacity { fail .Backpressure }
     if count <= 1024 { out.reserve(count.to_u64()) }

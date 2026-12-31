@@ -91,7 +91,7 @@ pub fn Encoding.decode(e: Encoding, bytes: [u8]) -> std.json.Value fails { alpac
     let opts = frame_limits()
     if bytes.len > opts.max_bytes { fail .Backpressure }
     if e == .Json { return std.json.Value.parse_bytes(bytes) catch { _ => fail .Malformed } }
-    let reader = msgpack.Reader.with_options(bytes, opts) catch { _ => fail .Malformed }
+    let reader = msgpack.Reader.new(bytes, opts) catch { _ => fail .Malformed }
     // Pull events enforce byte and element limits. We own nesting and framing.
     let value = unpack(mut reader, opts.max_depth)?
     reader.expect_end() catch { _ => fail .Malformed }

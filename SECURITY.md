@@ -1,6 +1,6 @@
 # Security and trading safety
 
-The 0.1.x SDK is experimental. Blood 0.0.28's TLS and cryptography are **pre-alpha and unaudited**. Do not rely on this stack for production, real money, or sensitive customer documents. A passing mock test does not demonstrate server compatibility or transport security.
+The 0.1.x SDK is experimental. Blood 0.0.29's TLS and cryptography are **pre-alpha and unaudited**. Do not rely on this stack for production, real money, or sensitive customer documents. A passing mock test does not demonstrate server compatibility or transport security.
 
 ## Reporting
 

@@ -1,29 +1,33 @@
 # Offline comparison
 
-[Measured results](RESULTS.md) · [All samples and host details](results.json) · [Historical SDK commits](https://github.com/bloodports/alpaca-sdk/blob/v0.1.0/docs/upstream.json) · [Current comparison pins](../docs/upstream.json)
+[Measured results](RESULTS.md) · [All samples and host details](results.json) · [SDK and compiler revisions](../docs/upstream.json)
 
 Five SDKs process identical synthetic inputs on Linux x86-64. No HTTP, feed connections or order submissions occur during measurement. These numbers describe specific SDKs, adapters and compiler profiles. Live execution quality and network latency are outside the comparison.
 
-* [Standard run](https://github.com/bloodports/alpaca-sdk/actions/runs/52377058500) · `80a30cf` · [5 processes per SDK](RESULTS.md) · [Raw samples](results.json) · [Native builds](BUILDS.md) · [Build samples](builds.json)
-* [Extended run](https://github.com/bloodports/alpaca-sdk/actions/runs/52377058500) · `80a30cf` · [15 processes per SDK](extended/RESULTS.md) · [Raw samples](extended/results.json) · [Throughput graphic](../assets/campaign/alpaca-benchmarks.png) · [Memory and startup graphic](../assets/campaign/alpaca-memory-startup.png)
+* [Standard run](https://github.com/bloodports/alpaca-sdk/actions/runs/53056067665) · `130ae51` · [5 processes per SDK](RESULTS.md) · [Raw samples](results.json) · [Native builds](BUILDS.md) · [Build samples](builds.json)
+* [Extended run](https://github.com/bloodports/alpaca-sdk/actions/runs/53056067665) · `130ae51` · [15 processes per SDK](extended/RESULTS.md) · [Raw samples](extended/results.json) · [Throughput graphic](../assets/campaign/alpaca-benchmarks.png) · [Memory and startup graphic](../assets/campaign/alpaca-memory-startup.png)
 
-## Blood 0.0.26 refresh
+## Release comparison
 
-The table compares the [previous snapshot](https://github.com/bloodports/alpaca-sdk/tree/aacff79/benchmarks) and this run. Runtime values use 15 processes per SDK. Build values use three trials. Fixture hashes match. The snapshots came from different jobs and include the first-party package updates, so a change cannot be attributed to the compiler alone. For example, the unchanged Go and Rust clean builds also fell from 13.98 to 9.79 seconds and 28.67 to 20.47 seconds respectively.
+The [v0.1.0 snapshot](https://github.com/bloodports/alpaca-sdk/tree/v0.1.0/benchmarks) and v0.1.1 used identical synthetic fixtures. Runtime rows report medians from 15 fresh processes per SDK. Build rows report three trials. Higher throughput and lower times or memory use are preferable. These jobs ran separately and used different SDK and compiler revisions. Percent changes use unrounded measurements.
 
-| Blood workload | 0.0.25 | 0.0.26 | Change |
+| Blood workload | v0.1.0 · Blood 0.0.26 | v0.1.1 · Blood 0.0.29 | Change |
 |---|---:|---:|---:|
-| JSON bars/s | 4,063,847 | 5,115,997 | +25.9% |
-| Orders serialized/s | 6,367,367 | 7,816,317 | +22.8% |
-| Paginated bars/s | 4,049,405 | 5,039,117 | +24.4% |
-| Typed trades/s | 6,978,091 | 7,881,531 | +12.9% |
-| Generic trades/s | 2,749,289 | 3,175,430 | +15.5% |
-| Startup (ms) | 0.552 | 0.498 | -9.8% |
-| Peak RSS (MiB) | 5.88 | 5.88 | +0.0% |
-| Clean build (s) | 5.10 | 1.55 | -69.6% |
-| Unchanged (ms) | 38.2 | 27.6 | -27.6% |
-| One-line edit (ms) | 261.9 | 189.0 | -27.8% |
-| Cache + output (MiB) | 99.31 | 58.00 | -41.6% |
+| JSON bars/s | 5,115,997 | 5,262,739 | +2.9% |
+| Orders serialized/s | 7,816,317 | 9,559,016 | +22.3% |
+| Paginated bars/s | 5,039,117 | 5,231,070 | +3.8% |
+| Typed trades/s | 7,881,531 | 8,746,156 | +11.0% |
+| Generic trades/s | 3,175,430 | 3,473,388 | +9.4% |
+| Startup (ms) | 0.498 | 0.462 | -7.3% |
+| Peak RSS (MiB) | 5.88 | 5.75 | -2.1% |
+| Clean build (s) | 1.55 | 1.36 | -12.3% |
+| Unchanged (ms) | 27.6 | 24.5 | -11.3% |
+| One-line edit (ms) | 189.0 | 153.8 | -18.7% |
+| Cache + output (MiB) | 58.00 | 58.01 | <0.1% |
+
+### Order construction
+
+The [earlier 0.1.1 candidate](https://github.com/bloodports/alpaca-sdk/actions/runs/52850512982) at `148b4ad` used Blood 0.0.28 and measured 6,316,776 orders/s. After upgrading to Blood 0.0.29 and inlining the private positive-decimal wrapper, the [release benchmark](https://github.com/bloodports/alpaca-sdk/actions/runs/53056067665) at `130ae51` measured 9,559,016 orders/s (+51.3%). Both extended runs emitted the same 125-byte limit-order body. This measures construction, decimal validation, JSON encoding and request validation on fixed inputs. Runner variability and order shape can affect the result. No orders reached Alpaca.
 
 ## Typed stock dispatch
 
@@ -31,26 +35,26 @@ Both sample sizes ran sequentially on one Blacksmith runner with the same binari
 
 | Trade decoder | 5 processes | 15 processes |
 |---|---:|---:|
-| Blood typed | 7.73 (7.38–8.03) | 7.88 (7.58–8.28) |
-| Blood generic | 3.12 (2.98–3.24) | 3.18 (2.97–3.40) |
-| Go | 3.74 (2.57–3.99) | 3.97 (2.54–4.10) |
-| Rust | 1.42 (1.37–1.45) | 1.46 (1.41–1.51) |
-| TypeScript | 1.19 (1.17–1.24) | 1.25 (0.89–1.30) |
-| Python | 0.30 (0.29–0.31) | 0.31 (0.30–0.31) |
+| Blood typed | 8.70 (8.05–8.98) | 8.75 (8.09–8.92) |
+| Blood generic | 3.58 (3.52–3.71) | 3.47 (3.23–3.64) |
+| Go | 4.45 (2.92–4.57) | 4.41 (2.89–4.55) |
+| Rust | 1.61 (1.55–1.64) | 1.57 (1.47–1.61) |
+| TypeScript | 1.37 (1.32–1.43) | 1.35 (1.29–1.39) |
+| Python | 0.34 (0.34–0.35) | 0.33 (0.32–0.36) |
 
-Each Blood process runs both decoders. In the extended run, the typed path processed 2.48 times as many trades per second as the generic path. This comparison applies to US stock trades. Quotes, control messages and other channels still use the general decoder. Treat small differences between runs cautiously, especially when process ranges overlap.
+Each Blood process runs both decoders. In the extended run, the typed path processed 2.52 times as many trades per second as the generic path. This comparison applies to US stock trades. Quotes, control messages and other channels still use the general decoder. Treat small differences between runs cautiously, especially when process ranges overlap.
 
 ## Native development builds
 
 [Build report](BUILDS.md) · [Raw trials](builds.json) · [Build graphic](../assets/campaign/alpaca-builds.png)
 
-The graphic shows medians. These ranges span all three trials. The Blood and Go edit times overlap.
+The graphic shows medians. These ranges span all three trials.
 
 | SDK | Clean (s) | Unchanged (ms) | One-line edit (ms) |
 |---|---:|---:|---:|
-| Blood | 1.49–2.22 | 26–34 | 186–325 |
-| Go | 9.74–11.10 | 40–44 | 259–315 |
-| Rust | 19.77–21.94 | 50–92 | 348–679 |
+| Blood | 1.29–1.41 | 24–27 | 145–159 |
+| Go | 9.07–9.30 | 36–38 | 230–233 |
+| Rust | 18.01–18.51 | 73–74 | 325–376 |
 
 The build test measures what happens when a developer or agent builds the benchmark program against each SDK. It runs after the runtime comparison. It rotates the order of Blood, Go and Rust across three independent trials per SDK, each on up to two logical CPUs. Every trial uses a new directory and builds the same target three times.
 
@@ -100,7 +104,7 @@ Compare runs on the same runner class and check the CPU model. Each row reports 
 
 ## Reproduce
 
-Use a fresh scratch directory when reference pins change. The historical Blacksmith reports above use Blood 0.0.26 and the SDK revisions recorded in their raw files.
+Use a fresh scratch directory when reference pins change. The reports for v0.1.1 use Blood 0.0.29 and the SDK revisions recorded in their raw files.
 
 For this checkout use Blood 0.0.29 with Clang 18.1.3 (Blacksmith) or Clang 19 (local), Python 3.12, Node 24 with npm, rustup, pkg-config, OpenSSL development headers, GNU time and du, Git and a writable scratch directory. Complete the SDK’s one-time `blood pkg fetch` first. Exact versions are in the result file. From the repository root run the following.
 
@@ -142,7 +146,7 @@ SDKs do different amounts of validation, allocation, date conversion and numeric
 
 ## Rust CPU target check
 
-The Blacksmith graphics retain each toolchain’s defaults. [Blood 0.0.26 targets x86-64-v3](https://github.com/anomalyco/blood/blob/v0.0.26/docs/blood-defaults.md#cpu) on Linux x86-64, including AVX2. Rust 1.94.0 uses the x86-64 baseline with SSE2. Libraries can select faster instructions at runtime.
+The Blacksmith graphics retain each toolchain’s defaults. [Blood 0.0.29 targets x86-64-v3](https://github.com/anomalyco/blood/blob/v0.0.29/docs/blood-defaults.md#cpu) on Linux x86-64, including AVX2. Rust 1.94.0 uses the x86-64 baseline with SSE2. Libraries can select faster instructions at runtime.
 
 In a **separate local experiment** on one logical AMD EPYC 9V74 CPU, we rebuilt the same Rust runner and its crates with `-C target-cpu=x86-64-v3`. Ten pairs of processes alternated which build ran first. Each process used five warm-up and 25 timed batches per workload. Each percentage compares throughput within a pair using the two median batch times. Positive values favor v3.
 

@@ -7,6 +7,7 @@
 * Add the opt-in `ReconcileOrder` sink wrapper for Trading. A confirmed resubscription triggers one snapshot per watched client order ID. The application receives a typed result separately from stream events.
 * Bound native Trading subscription confirmation to ten seconds after sending the listen request. A response that omits the requested stream now fails with `.SubscriptionRejected`. Include this variant in exhaustive matches on `alpaca.core.Error`.
 * Refresh the Java and C# comparison pins. Verify that a future stock message after reconnect leaves the next trade and duplicate detection intact. All three OpenAPI and 20 guide checksums are unchanged.
+* Refresh the [Blacksmith benchmarks](benchmarks/README.md#release-comparison) and all three graphics on Blood 0.0.30. Include both sample sizes, native build trials and process ranges alongside v0.1.1.
 
 ## 0.1.1 — Experimental
 

@@ -4,7 +4,7 @@
 
 Five SDKs process identical synthetic inputs on Linux x86-64. No HTTP, feed connections or order submissions occur during measurement. These numbers describe specific SDKs, adapters and compiler profiles. Live execution quality and network latency are outside the comparison.
 
-[Blacksmith run 53135241545](https://github.com/bloodports/alpaca-sdk/actions/runs/53135241545) measured the v0.1.2 candidate at [`117390c`](https://github.com/bloodports/alpaca-sdk/commit/117390c10401d505f67b764db24acabe96d2a0c5) on January 1, 2027. Both runtime sample sizes and the build trials ran on the same Linux x86-64 runner.
+[Blacksmith run 53135241545](https://github.com/bloodports/alpaca-sdk/actions/runs/53135241545) measured the v0.1.2 SDK at [`117390c`](https://github.com/bloodports/alpaca-sdk/commit/117390c10401d505f67b764db24acabe96d2a0c5) on January 1, 2027. Both runtime sample sizes and the build trials ran on the same Linux x86-64 runner.
 
 | Sample | Report | Raw data | Graphics |
 |---|---|---|---|
@@ -14,9 +14,9 @@ Five SDKs process identical synthetic inputs on Linux x86-64. No HTTP, feed conn
 
 ## Release comparison
 
-The [v0.1.0](https://github.com/bloodports/alpaca-sdk/tree/v0.1.0/benchmarks), [v0.1.1](https://github.com/bloodports/alpaca-sdk/tree/v0.1.1/benchmarks) and v0.1.2 candidate runs used identical synthetic fixtures. Runtime rows use 15 fresh processes per SDK. Build rows use three trials. The final column compares the candidate with v0.1.1 using unrounded measurements. Higher rates and lower times, memory and disk use are preferable.
+The [v0.1.0](https://github.com/bloodports/alpaca-sdk/tree/v0.1.0/benchmarks), [v0.1.1](https://github.com/bloodports/alpaca-sdk/tree/v0.1.1/benchmarks) and v0.1.2 runs used identical synthetic fixtures. Runtime rows use 15 fresh processes per SDK. Build rows use three trials. The final column compares v0.1.2 with v0.1.1 using unrounded measurements. Higher rates and lower times, memory and disk use are preferable.
 
-| Blood workload | v0.1.0 · Blood 0.0.26 | v0.1.1 · Blood 0.0.29 | v0.1.2 candidate · Blood 0.0.30 | vs v0.1.1 |
+| Blood workload | v0.1.0 · Blood 0.0.26 | v0.1.1 · Blood 0.0.29 | v0.1.2 · Blood 0.0.30 | vs v0.1.1 |
 |---|---:|---:|---:|---:|
 | JSON bars/s | 5,115,997 | 5,262,739 | 5,076,104 | -3.5% |
 | Orders serialized/s | 7,816,317 | 9,559,016 | 9,288,150 | -2.8% |
@@ -36,7 +36,7 @@ Blood’s throughput medians fell by 2.8% to 5.4% compared with v0.1.1. The benc
 
 The table shows the lowest and highest **process medians** in millions of items per second across 15 processes per job. The ranges overlap for every workload. The observed spread alone cannot establish whether performance changed.
 
-| Workload | [v0.1.1](https://github.com/bloodports/alpaca-sdk/blob/v0.1.1/benchmarks/extended/RESULTS.md) | [v0.1.2 candidate](extended/RESULTS.md) |
+| Workload | [v0.1.1](https://github.com/bloodports/alpaca-sdk/blob/v0.1.1/benchmarks/extended/RESULTS.md) | [v0.1.2](extended/RESULTS.md) |
 |---|---:|---:|
 | JSON bars/s | 4.92–5.43 | 4.81–5.17 |
 | Orders serialized/s | 9.02–9.89 | 8.66–9.70 |
@@ -46,7 +46,7 @@ The table shows the lowest and highest **process medians** in millions of items 
 
 ### Order construction
 
-The v0.1.2 candidate built and serialized 9.23 million orders/s with five processes and 9.29 million with 15. Each process worked on the same fixed limit order, including decimal validation, JSON encoding and request validation. The output remained 125 bytes. No orders reached Alpaca.
+Blood v0.0.30 with SDK v0.1.2 built and serialized 9.23 million orders/s with five processes and 9.29 million with 15. Each process worked on the same fixed limit order, including decimal validation, JSON encoding and request validation. The output remained 125 bytes. No orders reached Alpaca.
 
 The [earlier v0.1.1 candidate](https://github.com/bloodports/alpaca-sdk/actions/runs/52850512982) at `148b4ad` used Blood 0.0.28 and measured 6,316,776 orders/s. After upgrading to Blood 0.0.29 and inlining the private positive-decimal wrapper, the [v0.1.1 release benchmark](https://github.com/bloodports/alpaca-sdk/actions/runs/53056067665) at `130ae51` measured 9,559,016 orders/s (+51.3%).
 
@@ -62,7 +62,7 @@ To check whether the hosted differences repeated on a single machine, we ran the
 | Typed trades | −0.6% | −5.2% |
 | Generic trades | +4.9% | +6.9% |
 
-Each entry is the median of 20 percentage changes. Within each pair we divide the previous median batch time by the candidate median batch time, subtract one and multiply by 100. Positive values mean higher throughput. Every workload showed both increases and decreases across pairs. For example, typed trade throughput ranged from 37.7% lower to 61.6% higher. The wide spread limits how precisely we can estimate a change.
+Each entry is the median of 20 percentage changes. Within each pair we divide the previous median batch time by the v0.1.2 median batch time, subtract one and multiply by 100. Positive values mean higher throughput. Every workload showed both increases and decreases across pairs. For example, typed trade throughput ranged from 37.7% lower to 61.6% higher. The wide spread limits how precisely we can estimate a change.
 
 [Verify the saved pairs or repeat the experiment](#repeat-the-paired-check).
 
@@ -127,10 +127,10 @@ The unchanged order builder also measured 7.5% faster across runs. The changes c
 
 ## Run on GitHub
 
-Open [Actions → SDK benchmarks](https://github.com/bloodports/alpaca-sdk/actions/workflows/benchmark.yml), select **Run workflow**, pick a trusted branch and choose **5** (standard) or **15** (extended) fresh processes per SDK. Choose **both** to run the two suites in sequence on one runner using the same binaries. Enable **Include three isolated build trials per native SDK** to measure development builds as well. For the current candidate, run the following with the build trials enabled.
+Open [Actions → SDK benchmarks](https://github.com/bloodports/alpaca-sdk/actions/workflows/benchmark.yml), select **Run workflow**, pick a trusted branch and choose **5** (standard) or **15** (extended) fresh processes per SDK. Choose **both** to run the two suites in sequence on one runner using the same binaries. Enable **Include three isolated build trials per native SDK** to measure development builds as well. For v0.1.2, run the following with the build trials enabled.
 
 ```sh
-gh workflow run benchmark.yml --repo bloodports/alpaca-sdk --ref release/0.1.2 -f rounds=both -f builds=true
+gh workflow run benchmark.yml --repo bloodports/alpaca-sdk --ref v0.1.2 -f rounds=both -f builds=true
 ```
 
 The manual job uses one `blacksmith-2vcpu-ubuntu-2404` runner. The organization must enable the [Blacksmith GitHub app](https://docs.blacksmith.sh/introduction/quickstart) for this repository. The job fetches the pinned compiler, runtimes, SDKs and dependencies before measuring. The timed workloads use only synthetic data. No Alpaca credentials are needed.
@@ -141,7 +141,7 @@ Compare runs on the same runner class and check the CPU model. Each row reports 
 
 ## Reproduce
 
-Use a fresh scratch directory when reference pins change. To reproduce the recorded candidate, check out `117390c10401d505f67b764db24acabe96d2a0c5`. The raw files record the toolchains, SDK revisions and fixture hashes.
+Use a fresh scratch directory when reference pins change. The v0.1.2 tag has the same SDK, lockfile and benchmark workloads as the measured commit `117390c10401d505f67b764db24acabe96d2a0c5`. The raw files record the toolchains, SDK revisions and fixture hashes.
 
 For this checkout use Blood 0.0.30 with Clang 18.1.3 (Blacksmith) or Clang 19 (local), Python 3.12, Node 24 with npm, rustup, pkg-config, OpenSSL development headers, GNU time and du, Git and a writable scratch directory. Complete the SDK’s one-time `blood pkg fetch` first. Exact versions are in the result file. From the repository root run the following.
 
@@ -166,7 +166,7 @@ To take new measurements on Linux x86-64, use a clone with both revisions availa
 
 ```sh
 python3 benchmarks/release_pairs.py --check benchmarks/paired/0.1.1-0.1.2-*.json
-python3 benchmarks/release_pairs.py --measure v0.1.1 117390c10401d505f67b764db24acabe96d2a0c5
+python3 benchmarks/release_pairs.py --measure v0.1.1 v0.1.2
 ```
 
 Use only trusted revisions. The measurement writes `build/release-pairs.json` by default. Set `--output` to a different file for each repeat.

@@ -9,7 +9,7 @@
 
 A native [Blood](https://github.com/anomalyco/blood) SDK for Alpaca Trading, Market Data and Broker. Build requests locally, use typed wire records, page through historical data and consume WebSocket or SSE events. The SDK has no foreign-language runtime dependency.
 
-**Experimental · SDK v0.1.2 in development · Blood 0.0.30** · [Unreleased changes](CHANGELOG.md#unreleased) · [Published v0.1.1](https://github.com/bloodports/alpaca-sdk/releases/tag/v0.1.1)
+**Experimental · [SDK v0.1.2](https://github.com/bloodports/alpaca-sdk/releases/tag/v0.1.2) · Blood 0.0.30** · [Upgrade from v0.1.1](docs/releases/v0.1.2.md#upgrade-from-011)
 
 Use the SDK for offline development and evaluation. Blood is pre-alpha and its TLS and cryptography are unaudited. Testing uses synthetic data only. **Do not use this SDK in production, with real funds or with sensitive customer data.**
 
@@ -23,10 +23,10 @@ Use Blood **0.0.30**, Git and curl. Linux x86-64 requires Clang 16 or later. On 
 
 ### Try the offline demo
 
-These commands use the v0.1.2 development branch. For the published package on Blood 0.0.29, see the [v0.1.1 installation instructions](https://github.com/bloodports/alpaca-sdk/tree/v0.1.1#install).
+Start from the v0.1.2 tag. If you already have that version checked out, start at `scripts/install-blood`.
 
 ```sh
-git clone --branch release/0.1.2 --depth 1 https://github.com/bloodports/alpaca-sdk.git
+git clone --branch v0.1.2 --depth 1 https://github.com/bloodports/alpaca-sdk.git
 cd alpaca-sdk
 scripts/install-blood
 export PATH="$HOME/.local/blood-0.0.30:$PATH"
@@ -51,7 +51,7 @@ Package {
             name: "alpaca"
             source: .Git {
                 url: "https://github.com/bloodports/alpaca-sdk.git"
-                branch: "release/0.1.2"
+                tag: "v0.1.2"
                 path: "sdk"
             }
             caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler]
@@ -153,7 +153,7 @@ After the one-time dependency fetch, the gate runs offline. It checks generated 
 
 ## Offline performance
 
-[Blacksmith run 53135241545](https://github.com/bloodports/alpaca-sdk/actions/runs/53135241545) measured the [v0.1.2 candidate at `117390c`](https://github.com/bloodports/alpaca-sdk/commit/117390c10401d505f67b764db24acabe96d2a0c5) with Blood 0.0.30 on Linux x86-64. The official Python, TypeScript and Go SDKs and the community Rust SDK `apca` 0.31.0 processed the same synthetic inputs. Runtime tests used one logical AMD EPYC CPU. They exclude network and order execution time.
+[Blacksmith run 53135241545](https://github.com/bloodports/alpaca-sdk/actions/runs/53135241545) measured the [v0.1.2 SDK at `117390c`](https://github.com/bloodports/alpaca-sdk/commit/117390c10401d505f67b764db24acabe96d2a0c5) with Blood 0.0.30 on Linux x86-64. The official Python, TypeScript and Go SDKs and the community Rust SDK `apca` 0.31.0 processed the same synthetic inputs. Runtime tests used one logical AMD EPYC CPU. They exclude network and order execution time.
 
 The **15-process comparison** measured **9.29 million orders built and serialized per second** and **8.29 million typed MessagePack trades decoded per second** in Blood. Those medians were 2.8% and 5.2% below v0.1.1 in separate jobs. The process ranges overlapped for all five Blood workloads. Median peak RSS held at 5.75 MiB and median startup was 0.436 ms.
 

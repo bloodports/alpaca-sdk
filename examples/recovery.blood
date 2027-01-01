@@ -1,0 +1,47 @@
+namespace demo
+
+// Check one already-placed order. Keep raw stream events and REST snapshots
+// separate so a snapshot never gets counted as a second fill.
+priv layer CheckFill: alpaca.streaming.Sink, alpaca.streaming.OrderRecovery {
+    fn stopped() -> bool { false }
+
+    fn accept(item: alpaca.streaming.Event) -> bool fails { alpaca.core.Error } {
+        if item.kind != "trade_updates" { return true }
+        let update = item.decode<alpaca.streaming.TradeUpdate>()?
+        if update.order is .Some(order) && order.client_order_id == .Some("offline-1") {
+            return order.status != .Some("filled")
+        }
+        true
+    }
+
+    fn recovered(id: str, move result: Result<alpaca.models.trading.Order, alpaca.core.Error>) -> bool fails { alpaca.core.Error } {
+        let order = match move result {
+            .Ok(snapshot) => move snapshot,
+            .Err(e) => fail e,
+        }
+        assert id == "offline-1"
+        assert order.status == .Some("filled") && order.filled_qty == .Some("0.1000")
+        false
+    }
+}
+
+pub fn recover_order() fails { alpaca.core.Error } {
+    let client = alpaca.Client.paper()
+    let auth = std.bytes.of_str(r#"{"stream":"authorization","data":{"status":"authorized"}}"#)
+    let ack = std.bytes.of_str(r#"{"stream":"listening","data":{"streams":["trade_updates"]}}"#)
+    let open = std.bytes.of_str(r#"{"stream":"trade_updates","data":{"event":"new","order":{"client_order_id":"offline-1","status":"new"}}}"#)
+    // The first connection ends. No fill event is replayed on the second.
+    let connections: Vec<Vec<Vec<u8>>> = [[auth.clone(), ack.clone(), move open], [move auth, move ack]]
+    provide {
+        http.Client.Stub(.empty()), alpaca.auth.Keys("mock", "only"), alpaca.transport.Offline,
+        alpaca.streaming.Credentials("mock", "only"), CheckFill,
+        alpaca.streaming.ReconcileOrder(client, "offline-1"), alpaca.streaming.Replay(move connections),
+    } {
+        http.ClientStubCtrl.on_get("/v2/orders:by_client_order_id", 200,
+            r#"{"client_order_id":"offline-1","status":"filled","filled_qty":"0.1000"}"#)
+        let session = alpaca.streaming.Session.new(.TradeUpdates, .Json, 16)?
+        session.run(client)?
+        let sent = http.ClientStubCtrl.requests()
+        assert sent.len() == 1 && sent[0].method == .Get
+    }
+}

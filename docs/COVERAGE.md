@@ -21,6 +21,20 @@ All 287 have a Blood request builder and a synthetic contract test. The two Brok
 * **15 SSE operations** expose `events()` and a typed `decode_event` method for each record. The corporate action, admin action and rebalancer decoders switch on the event type and preserve unknown variants as JSON. This includes the single-activity endpoint that the specification advertises as `text/event-stream`. Every route processes a synthetic heartbeat and data frame. Shared replay and cancellation behavior have additional representative offline tests. A clean end of a bounded query or single-activity response completes the reader. A partial record at EOF counts as an interruption.
 * **51 pagers** support the Trading order ID cursor, 38 opaque envelope tokens, two numeric rebalancing offsets, four last-activity IDs, two ACATS `page_token_next` variants, two zero-based VASP directory searches and two array offsets. The deprecated Broker positions endpoint exposes a page number without a documented end marker. Pass it explicitly. Trading order pagination uses the last order ID and requires a compatible direction. Use `before_order_id` for descending order (the default) or `after_order_id` for ascending. Time windows cannot be combined with these cursors. Broker orders expose only time windows, which callers supply explicitly. A page cap raises `PageLimit` if more results would be needed. Cursor repetition raises `PageCycle`. Calling `next` never prefetches.
 
+## Order recovery
+
+The [offline recovery example](../examples/recovery.blood) uses the existing Trading GET by client order ID. The account-scoped Broker version is available for manual checks. Neither adds an endpoint to the count. The current [Trading WebSocket guide](https://docs.alpaca.markets/us/docs/websocket-streaming) distinguishes authorization from the list of accepted streams.
+
+| Situation | SDK behavior |
+| --- | --- |
+| Uninterrupted connection, initial listen, duplicate acknowledgement or disabled stream | No lookup |
+| Reconnect after a confirmed subscription | The first `listening` response containing `trade_updates` marks `Event.trade_subscription` as resumed. The optional sink wrapper makes a single GET if the consumer continues. |
+| No acknowledgement or refused subscription | The native driver times out after 10 seconds and uses the remaining connection retry budget. A valid list missing the requested stream returns `.SubscriptionRejected` immediately. |
+| New environment or a deliberate stop | A new watch starts without recovery. A mismatched watcher and socket environment fails before any REST lookup. |
+| Failed lookup, including HTTP 404 or 429 | The observer gets the error and can continue listening or stop. HTTP cancellation propagates directly. A missing or mismatched client ID or blank status fails with `.Malformed`. |
+
+The snapshot is the latest reported order, with its original quantities and timestamps. It cannot tell you which individual executions were missed. Lookups run synchronously and consume rate-limit capacity. Set an appropriate HTTP timeout. Use the same account for REST and the WebSocket. The SDK can verify environment and order ID, but cannot establish that two credential providers represent the same account.
+
 ## How to use a row
 
 A row identifies the public builder, format, authentication options, declared success status and media types, query bounds, paging strategy and native test. The generated index links directly to the fields and methods. The stock bars route is `alpaca.market_data.wire.StockBars`. Required route and query fields have no default. Optional values use `.Some(value)` or `.None`. Use `field_type`, `field_as` and similar names where a wire key is a Blood keyword. The JSON and URL names remain unchanged.

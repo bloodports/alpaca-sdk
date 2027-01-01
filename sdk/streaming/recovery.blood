@@ -1,0 +1,28 @@
+namespace alpaca.streaming
+
+/// A REST snapshot is separate from a trade event. Return true to keep
+/// listening, including after an inconclusive read, or false to finish.
+pub service OrderRecovery {
+    fn recovered(id: str, move result: Result<alpaca.models.trading.Order, alpaca.core.Error>) -> bool fails { alpaca.core.Error }
+}
+
+/// Wrap a normal Sink to check one pending order after a TradeUpdates gap.
+/// Use the same client and account for HTTP and the socket. Normal streaming
+/// needs no HTTP provider, and no lookup occurs on the first subscription.
+pub layer ReconcileOrder(client: alpaca.Client, client_order_id: str): Sink needs {
+    Sink, OrderRecovery, alpaca.auth.Provider, alpaca.transport.Timing, http.Client,
+} {
+    fn stopped() -> bool { Sink.stopped() }
+
+    fn accept(item: Event) -> bool fails { alpaca.core.Error } {
+        let .Some(ack) = item.trade_subscription else { return Sink.accept(item)? }
+        if ack.environment != .Some(client.environment) { fail .WrongEnvironment }
+        alpaca.trading.validate_client_order_id(client_order_id)?
+        if !Sink.accept(item)? { return false }
+        if !ack.resumed { return true }
+        if Sink.stopped() { fail .Cancelled }
+        let result = try client.reconcile_order(client_order_id)
+        if result is .Err(.Cancelled) || Sink.stopped() { fail .Cancelled }
+        OrderRecovery.recovered(client_order_id, move result)?
+    }
+}

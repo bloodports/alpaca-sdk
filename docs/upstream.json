@@ -1,12 +1,12 @@
 {
   "references": {
-    "alpaca-java": "3a376e093ae7458309e288096c9e0ac874297d7c",
+    "alpaca-java": "395774ba320e5312917685b025c8eb4237c9f810",
     "alpaca-py": "710c238386b8a394e58c7239348bb797082c8306",
-    "alpaca-trade-api-csharp": "fcde428d7253f9a952140d93587a9f0b758bf2d8",
+    "alpaca-trade-api-csharp": "ffe933834c6e04c12fdc105a8b582c9b0a4200e7",
     "alpaca-trade-api-go": "563c86e47110ece60daa45ebe8ddee3f042f02f5",
     "alpaca-trade-api-js": "caf620e49fdf5dfe1f556f8cf2f47cce7e5e334f",
     "apca": "6d22d791b646b2be986d699f9d348d5eae881c0a",
-    "blood": "e81cbcb1b714fe58b5f7105029795fb684385674",
+    "blood": "c28f09053cb2fdabfd3bd6ee6aa8222ad3614309",
     "polymarket-blood-sdk": "40a4a140fe19c7e5c06c1db0e53857ee73e75857"
   },
   "specs": {

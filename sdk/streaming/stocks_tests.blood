@@ -165,3 +165,22 @@ test "US stock frames retain unknown messages and handle repeated fields like th
     let plain = decode_stock_frame(.Json, trade_frame(), 1)?
     assert plain[0] is .Trade { symbol, trade } && symbol == .Some("SYN") && trade.i == .Some(std.u64.MAX)
 }
+
+test "an unknown stock event after reconnect preserves the next trade and the replay window" {
+    provide { Credentials("mock", "only") } {
+        let s = Session.new(.Iex, .Json, 4)?
+        let _ = s.change(.Trades, ["SYN"], true)?
+        let _ = s.begin()?
+        assert s.receive_stocks(auth_ok())?.reply is .Some(_)
+        let original = std.bytes.of_str(r#"[{"T":"t","S":"SYN","t":"2026-01-01T00:00:00Z","i":41}]"#)
+        assert s.receive_stocks(original)?.events.len() == 1
+        s.disconnected()
+        let _ = s.begin()?
+        assert s.receive_stocks(auth_ok())?.reply is .Some(_)
+        let after = std.bytes.of_str(r#"[{"T":"future","S":"SYN","x":"opaque"},{"T":"t","S":"SYN","t":"2026-01-01T00:00:00Z","i":41},{"T":"t","S":"SYN","t":"2026-01-01T00:00:00Z","i":42}]"#)
+        let batch = s.receive_stocks(after)?
+        assert batch.events.len() == 2
+        assert batch.events[0] is .Other(e) && e.kind == "future" && e.payload.get("x")?.as_str() == .Some("opaque")
+        assert batch.events[1] is .Trade { symbol, trade } && symbol == .Some("SYN") && trade.i == .Some(42)
+    }
+}

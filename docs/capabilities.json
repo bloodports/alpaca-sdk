@@ -17,10 +17,19 @@
     {"name":"WebSocket auth message","status":"implemented","tested":true,"layer":"alpaca.streaming.Credentials","keys":["key ID","oauth","access_token"]},
     {"name":"WebSocket upgrade-header authentication","status":"implemented","tested":true,"layer":"alpaca.streaming.UpgradeHeaders","families":["market_data"],"scope":"APCA keys, Broker Basic, or bearer. Trading updates use an auth frame."}
   ],
+  "order_reconciliation": {
+    "status":"implemented","tested":true,"tests":["sdk/reconciliation_tests.blood","sdk/streaming/recovery_tests.blood"],
+    "manual":["alpaca.Client.reconcile_order","alpaca.ManagedAccount.reconcile_order"],
+    "operations":["getOrderByClientOrderId","getOrderByClientOrderIdForAccount"],
+    "automatic":{"opt_in":"alpaca.streaming.ReconcileOrder","feed":"TradeUpdates","environments":["Paper","Live"],"after":"first positive listening acknowledgement after interruption of an active subscription","callback":"alpaca.streaming.OrderRecovery.recovered"},
+    "lookup_key":"client_order_id","method":"GET","max_requests_per_order_per_gap":1,"retries":0,"submits":false,
+    "scope":"Latest order snapshot only. A failed lookup is inconclusive. Broker is manual. No historical execution replay."
+  },
   "websocket": {
     "implementation":"alpaca.streaming.Session",
     "data_hosts":["stream.data.alpaca.markets","stream.data.sandbox.alpaca.markets"],
     "auth_timeout_seconds":10,
+    "trade_updates_ack_timeout_seconds":10,
     "feed_tests":"sdk/streaming/stream_tests.blood",
     "profiles":[
       {"name":"US equities","status":"implemented","tested":true,"feeds":["Iex","Sip","DelayedSip","Boats","Overnight","Test"],"paths":["/v2/iex","/v2/sip","/v2/delayed_sip","/v1beta1/boats","/v1beta1/overnight","/v2/test"],"encodings":["json","msgpack"],"channels":["trades","quotes","bars","dailyBars","updatedBars","statuses","lulds","imbalances"],"automatic":["corrections","cancelErrors"]},
@@ -59,7 +68,7 @@
   },
   "gaps":[
     {"name":"Verified remote compatibility","status":"blocked","reason":"Account use and network transactions are excluded from this review. No credentials were used."},
-    {"name":"Production assurance","status":"blocked","reason":"Blood 0.0.29 TLS and cryptography are pre-alpha and unaudited."},
+    {"name":"Production assurance","status":"blocked","reason":"Blood 0.0.30 TLS and cryptography are pre-alpha and unaudited."},
     {"name":"Automatic document download after 301","status":"unsupported","reason":"Use Document.download only with an independently configured exact host. Automatic arbitrary redirects are unavailable."},
     {"name":"Lossless semantic reconstruction of upstream binary float prices","status":"unsupported","reason":"MessagePack floating inputs have already been rounded by their producer. Raw frame bytes can be retained by the caller."},
     {"name":"Durable or exactly-once event replay","status":"unsupported","reason":"Dedupe is bounded and in memory. Consumers must persist their own checkpoints."},

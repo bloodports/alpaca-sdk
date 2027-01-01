@@ -1,0 +1,347 @@
+namespace alpaca.streaming
+
+priv fn authorized() -> Vec<u8> {
+    std.bytes.of_str(r#"{"stream":"authorization","data":{"status":"authorized"}}"#)
+}
+
+priv fn listening() -> Vec<u8> {
+    std.bytes.of_str(r#"{"stream":"listening","data":{"streams":["trade_updates"]}}"#)
+}
+
+priv fn trade_end() -> Vec<u8> {
+    std.bytes.of_str(r#"{"stream":"end","data":{}}"#)
+}
+
+test "manual TradeUpdates reconnect needs a fresh positive acknowledgement, exactly once" {
+    provide { Credentials("mock", "only") } {
+        let s = Session.new(.TradeUpdates, .Json, 4)?
+        let _ = s.begin()?
+        assert s.receive(authorized())?.reply is .Some(_)
+        let first = s.receive(listening())?
+        assert first.events[0].trade_subscription is .Some(a) && !a.resumed && a.environment is .None
+        s.disconnected()
+        let _ = s.begin()?
+        assert s.receive(authorized())?.events.is_empty()
+        s.disconnected()
+        let _ = s.begin()?
+        let _ = s.receive(authorized())?
+        let next = s.receive(listening())?
+        assert next.events[0].trade_subscription is .Some(a) && a.resumed && a.environment is .None
+        assert s.receive(listening())?.events[0].trade_subscription is .None
+        let _ = s.listen(false)?
+        let _ = s.listen(true)?
+        assert s.receive(listening())?.events[0].trade_subscription is .Some(a) && !a.resumed
+    }
+}
+
+priv layer ExpectFill: OrderRecovery {
+    fn recovered(id: str, move result: Result<alpaca.models.trading.Order, alpaca.core.Error>) -> bool {
+        assert id == "tracked"
+        assert result is .Ok(order) && order.status == .Some("filled") && order.filled_qty == .Some("0.001000")
+        false
+    }
+}
+
+test "a fill lost during a gap is recovered only after a confirmed resubscription" {
+    let scripts: Vec<Vec<Vec<u8>>> = [[authorized(), listening()], [authorized(), listening()]]
+    let c = alpaca.Client { timeout_ms: 987, max_bytes: 1024 }
+    provide {
+        http.Client.Stub(.empty()), alpaca.auth.Keys("mock", "only"), ExpectPause(257),
+        Credentials("mock", "only"), StopAtEnd, ExpectFill, ReconcileOrder(c, "tracked"), Replay(move scripts),
+    } {
+        http.ClientStubCtrl.on_get("/v2/orders:by_client_order_id", 200,
+            r#"{"client_order_id":"tracked","status":"filled","filled_qty":"0.001000"}"#)
+        let s = Session.new(.TradeUpdates, .Json, 4)?
+        s.run(c)?
+        let sent = http.ClientStubCtrl.requests()
+        assert sent.len() == 1 && sent[0].method == .Get
+        assert sent[0].url == "https://paper-api.alpaca.markets/v2/orders:by_client_order_id?client_order_id=tracked"
+        assert sent[0].timeout.total_ms == 987 && sent[0].max_response_bytes == 1024
+        assert s.phase() == .Offline
+    }
+}
+
+priv layer NoRecovery: OrderRecovery {
+    fn recovered(id: str, move result: Result<alpaca.models.trading.Order, alpaca.core.Error>) -> bool fails { alpaca.core.Error } {
+        fail .Invalid
+    }
+}
+
+test "no extra REST request for normal operation, an unconfirmed start or an interrupted login" {
+    let same: Vec<Vec<Vec<u8>>> = [[authorized(), listening(), listening(), trade_end()]]
+    let early: Vec<Vec<Vec<u8>>> = [[authorized()], [authorized(), listening(), trade_end()]]
+    let login: Vec<Vec<Vec<u8>>> = [[authorized(), listening()], [authorized(), trade_end()]]
+    let disabled: Vec<Vec<Vec<u8>>> = [[authorized(), listening()], [authorized(), listening(), trade_end()]]
+    let runs = [(move same, true), (move early, true), (move login, true), (move disabled, false)]
+    for (scripts, enabled) in runs {
+        let c = alpaca.Client.paper()
+        provide {
+            http.Client.Stub(.empty()), alpaca.auth.Keys("mock", "only"), alpaca.transport.Offline,
+            Credentials("mock", "only"), StopAtEnd, NoRecovery, ReconcileOrder(c, "tracked"), Replay(scripts.clone()),
+        } {
+            let s = Session.new(.TradeUpdates, .Json, 4)?
+            if !enabled { let _ = s.listen(false)? }
+            s.run(c)?
+            assert http.ClientStubCtrl.request_count() == 0
+        }
+    }
+}
+
+test "an unavailable, malformed or unauthorized subscription cannot trigger recovery" {
+    for (reply, rejected) in [
+        (r#"{"stream":"listening","data":{"streams":[]}}"#, true),
+        (r#"{"stream":"listening","data":{"streams":["other"]}}"#, true),
+        (r#"{"stream":"listening","data":{"streams":["trade_updates",42]}}"#, false),
+        (r#"{"stream":"listening","data":{"streams":"trade_updates"}}"#, false),
+        (r#"{"stream":"listening","data":{}}"#, false),
+    ] {
+        let scripts: Vec<Vec<Vec<u8>>> = [[authorized(), listening()], [authorized(), std.bytes.of_str(reply)]]
+        let c = alpaca.Client.paper()
+        provide {
+            http.Client.Stub(.empty()), alpaca.auth.Keys("mock", "only"), alpaca.transport.Offline,
+            Credentials("mock", "only"), StopAtEnd, NoRecovery, ReconcileOrder(c, "tracked"), Replay(move scripts),
+        } {
+            let s = Session.new(.TradeUpdates, .Json, 4)?
+            let outcome = try s.run(c)
+            if rejected {
+                assert outcome is .Err(.SubscriptionRejected)
+            } else {
+                assert outcome is .Err(.Malformed)
+            }
+            assert http.ClientStubCtrl.request_count() == 0
+        }
+    }
+    let refused = std.bytes.of_str(r#"{"stream":"authorization","data":{"status":"unauthorized"}}"#)
+    let scripts: Vec<Vec<Vec<u8>>> = [[authorized(), listening()], [move refused, listening()]]
+    let c = alpaca.Client.paper()
+    provide {
+        http.Client.Stub(.empty()), alpaca.auth.Keys("mock", "only"), alpaca.transport.Offline,
+        Credentials("mock", "only"), StopAtEnd, NoRecovery, ReconcileOrder(c, "tracked"), Replay(move scripts),
+    } {
+        let s = Session.new(.TradeUpdates, .Json, 4)?
+        assert (try s.run(c)) is .Err(.Authentication)
+        assert http.ClientStubCtrl.request_count() == 0
+    }
+}
+
+priv layer Pending: OrderRecovery {
+    fn recovered(id: str, move result: Result<alpaca.models.trading.Order, alpaca.core.Error>) -> bool {
+        assert id == "local"
+        assert result is .Ok(order) && order.status == .Some("partially_filled")
+        true
+    }
+}
+
+test "duplicate ACKs do not multiply lookups across two MessagePack reconnects" {
+    let encoding = Encoding.MessagePack
+    let auth = encoding.control(Encoding.Json.decode(authorized())?)?
+    let ack = encoding.control(Encoding.Json.decode(listening())?)?
+    let done = encoding.control(Encoding.Json.decode(trade_end())?)?
+    let scripts: Vec<Vec<Vec<u8>>> = [
+        [auth.clone(), ack.clone(), ack.clone()],
+        [auth.clone(), ack.clone(), ack.clone()],
+        [move auth, ack.clone(), move ack, move done],
+    ]
+    let c = alpaca.Client { environment: .Live }
+    provide {
+        http.Client.Stub(.empty()), alpaca.auth.Bearer("mock"), alpaca.transport.Offline,
+        Credentials("oauth", "mock"), StopAtEnd, Pending, ReconcileOrder(c, "local"), Replay(move scripts),
+    } {
+        http.ClientStubCtrl.on_get("/v2/orders:by_client_order_id", 200,
+            r#"{"client_order_id":"local","status":"partially_filled"}"#)
+        let s = Session.new(.TradeUpdates, encoding, 4)?
+        s.run(c)?
+        let sent = http.ClientStubCtrl.requests()
+        assert sent.len() == 2
+        for req in sent {
+            assert req.method == .Get && req.url == "https://api.alpaca.markets/v2/orders:by_client_order_id?client_order_id=local"
+            assert req.headers.get("Authorization") == .Some("Bearer mock")
+        }
+    }
+}
+
+test "the native setup deadline does not slide with heartbeats and resets after confirmation" {
+    provide { Credentials("mock", "only") } {
+        let s = Session.new(.TradeUpdates, .Json, 4)?
+        let _ = s.begin()?
+        assert socket_deadline(s, 10, 100, false)? == 100
+        assert (try socket_deadline(s, 100, 100, false)) is .Err(.Timeout)
+        let _ = s.receive(authorized())?
+        assert socket_deadline(s, 110, 200, false)? == 200
+        assert socket_deadline(s, 199, 200, false)? == 200
+        assert (try socket_deadline(s, 200, 200, false)) is .Err(.Timeout)
+        let _ = s.receive(listening())?
+        assert socket_deadline(s, 250, 200, false)? == http.read_deadline(250, 20000)
+        assert socket_deadline(s, 300, 200, true)? == http.read_deadline(300, 5000)
+        s.disconnected()
+        let _ = s.begin()?
+        let _ = s.receive(authorized())?
+        assert (try socket_deadline(s, 500, 400, false)) is .Err(.Timeout)
+        let _ = s.listen(false)?
+        assert socket_deadline(s, 500, 400, false)? == http.read_deadline(500, 20000)
+    }
+}
+
+priv layer WaitForUpdate(expected_status: u16): Sink, OrderRecovery {
+    let calls: std.sync.Atomic<u64> = std.sync.Atomic.new<u64>(0)
+
+    fn stopped() -> bool { false }
+    fn accept(item: Event) -> bool fails { alpaca.core.Error } {
+        if item.kind != "trade_updates" { return true }
+        let update = item.decode<TradeUpdate>()?
+        if update.event == "partial_fill" {
+            // The repeated execution on the second connection stays suppressed.
+            assert calls.fetch_add(1, std.sync.Ordering.AcqRel) == 0
+            return true
+        }
+        assert update.event == "fill" && calls.load(std.sync.Ordering.Acquire) == 2
+        false
+    }
+    fn recovered(id: str, move result: Result<alpaca.models.trading.Order, alpaca.core.Error>) -> bool {
+        assert calls.fetch_add(1, std.sync.Ordering.AcqRel) == 1
+        assert result is .Err(.Remote { status, code: .Some(123), .. }) && status == expected_status
+        true
+    }
+}
+
+test "an inconclusive lookup can leave the stream running without repeating a fill or retrying HTTP" {
+    let statuses: Vec<u16> = [404, 429, 503]
+    for status in statuses {
+        let partial = std.bytes.of_str(r#"{"stream":"trade_updates","data":{"execution_id":"one","event":"partial_fill"}}"#)
+        let fill = std.bytes.of_str(r#"{"stream":"trade_updates","data":{"execution_id":"two","event":"fill"}}"#)
+        let scripts: Vec<Vec<Vec<u8>>> = [
+            [authorized(), listening(), partial.clone()],
+            [authorized(), listening(), move partial, move fill],
+        ]
+        let c = alpaca.Client.paper()
+        provide {
+            http.Client.Stub(.empty()), alpaca.auth.Keys("mock", "only"), ExpectPause(257),
+            Credentials("mock", "only"), WaitForUpdate(status), ReconcileOrder(c, "tracked"), Replay(move scripts),
+        } {
+            http.ClientStubCtrl.on_get("/v2/orders:by_client_order_id", status, r#"{"code":123}"#)
+            let s = Session.new(.TradeUpdates, .Json, 4)?
+            s.run(c)?
+            let sent = http.ClientStubCtrl.requests()
+            assert sent.len() == 1 && sent[0].method == .Get
+        }
+    }
+}
+
+priv layer PropagateTimeout: OrderRecovery {
+    fn recovered(id: str, move result: Result<alpaca.models.trading.Order, alpaca.core.Error>) -> bool fails { alpaca.core.Error } {
+        assert result is .Err(.Timeout)
+        fail .Timeout
+    }
+}
+
+test "lookup cancellation and observer timeout leave no extra socket or REST attempts" {
+    for cancel in [true, false] {
+        let scripts: Vec<Vec<Vec<u8>>> = [[authorized(), listening()], [authorized(), listening()], [authorized(), listening()]]
+        let c = alpaca.Client.paper()
+        provide {
+            http.Client.Stub(.empty()), alpaca.auth.Keys("mock", "only"), ExpectPause(257),
+            Credentials("mock", "only"), StopAtEnd, PropagateTimeout, ReconcileOrder(c, "tracked"), Replay(move scripts),
+        } {
+            let s = Session.new(.TradeUpdates, .Json, 4)?
+            if cancel {
+                http.ClientStubCtrl.set_default_reply(.Some(.Err(.Cancelled)))
+                assert (try s.run(c)) is .Err(.Cancelled)
+            } else {
+                http.ClientStubCtrl.set_default_reply(.Some(.Err(.Timeout(.Total))))
+                assert (try s.run(c)) is .Err(.Timeout)
+            }
+            assert http.ClientStubCtrl.request_count() == 1
+        }
+    }
+}
+
+priv layer StopOnResume: Sink {
+    let stop: std.sync.Atomic<u64> = std.sync.Atomic.new<u64>(0)
+    fn stopped() -> bool { stop.load(std.sync.Ordering.Acquire) > 0 }
+    fn accept(item: Event) -> bool {
+        if item.trade_subscription is .Some(ack) && ack.resumed {
+            let _ = stop.fetch_add(1, std.sync.Ordering.AcqRel)
+        }
+        true
+    }
+}
+
+test "a stop during acknowledgement cancels before the GET" {
+    let scripts: Vec<Vec<Vec<u8>>> = [[authorized(), listening()], [authorized(), listening()]]
+    let c = alpaca.Client.paper()
+    provide {
+        http.Client.Stub(.empty()), alpaca.auth.Keys("mock", "only"), ExpectPause(257),
+        Credentials("mock", "only"), StopOnResume, NoRecovery, ReconcileOrder(c, "tracked"), Replay(move scripts),
+    } {
+        let s = Session.new(.TradeUpdates, .Json, 4)?
+        assert (try s.run(c)) is .Err(.Cancelled)
+        assert http.ClientStubCtrl.request_count() == 0
+    }
+}
+
+test "a paper watcher cannot look up a live order and bad IDs are refused before lookup" {
+    for live in [true, false] {
+        let scripts: Vec<Vec<Vec<u8>>> = [[authorized(), listening()], [authorized(), listening()]]
+        let c = alpaca.Client.paper()
+        let id = if live { "tracked" } else { " " }
+        provide {
+            http.Client.Stub(.empty()), alpaca.auth.Keys("mock", "only"), alpaca.transport.Offline,
+            Credentials("mock", "only"), StopAtEnd, NoRecovery, ReconcileOrder(c, id), Replay(move scripts),
+        } {
+            let s = Session.new(.TradeUpdates, .Json, 4)?
+            if live {
+                assert (try s.run(alpaca.Client { environment: .Live })) is .Err(.WrongEnvironment)
+            } else {
+                assert (try s.run(c)) is .Err(.Invalid)
+            }
+            assert http.ClientStubCtrl.request_count() == 0
+        }
+    }
+}
+
+priv layer TimeoutOnResubscribe: Link needs { Login } {
+    fn pump(mut session: Session, env: alpaca.Environment, attempt: u64) fails { alpaca.core.Error } {
+        let _ = session.begin()?
+        assert session.receive(authorized())?.reply is .Some(_)
+        if attempt == 1 {
+            let _ = socket_deadline(session, 101, 100, false)?
+            fail .Invalid
+        }
+        let batch = session.receive(listening())?
+        let .Some(ack) = batch.events[0].trade_subscription else { fail .Invalid }
+        assert ack.environment == .Some(env)
+        if attempt == 0 {
+            assert !ack.resumed
+            fail .Disconnected
+        }
+        assert attempt == 2 && ack.resumed
+    }
+}
+
+test "an acknowledgement timeout preserves the gap and respects the reconnect budget" {
+    provide { Credentials("mock", "only"), TimeoutOnResubscribe, alpaca.transport.Offline } {
+        let s = Session.new(.TradeUpdates, .Json, 4)?
+        s.run(alpaca.Client.paper())?
+        let limited = Session.new(.TradeUpdates, .Json, 4)?
+        assert (try limited.run(alpaca.Client { retries: 1 })) is .Err(.Timeout)
+        let short = Session.new(.TradeUpdates, .Json, 4)?
+        assert (try short.run(alpaca.Client { max_wait_ms: 249 })) is .Err(.Disconnected)
+    }
+}
+
+test "switching a disconnected session from paper to live starts a fresh watch" {
+    let s = Session.new(.TradeUpdates, .Json, 4)?
+    let first: Vec<Vec<Vec<u8>>> = [[authorized(), listening()]]
+    provide { Credentials("mock", "only"), StopAtEnd, alpaca.transport.Offline, Replay(move first) } {
+        assert (try s.run(alpaca.Client { retries: 0 })) is .Err(.Disconnected)
+    }
+    let second: Vec<Vec<Vec<u8>>> = [[authorized(), listening(), trade_end()]]
+    let live = alpaca.Client { environment: .Live }
+    provide {
+        http.Client.Stub(.empty()), alpaca.auth.Keys("mock", "only"), alpaca.transport.Offline,
+        Credentials("mock", "only"), StopAtEnd, NoRecovery, ReconcileOrder(live, "tracked"), Replay(move second),
+    } {
+        s.run(live)?
+        assert http.ClientStubCtrl.request_count() == 0
+    }
+}

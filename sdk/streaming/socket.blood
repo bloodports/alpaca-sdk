@@ -20,8 +20,16 @@ pub fn Session.run(mut session: Session, client: alpaca.Client)
     loop {
         if session.phase == .Cancelled { fail .Cancelled }
         session.sink_failed = false
+        session.driver_env = .Some(client.environment)
         let result = try Link.pump(mut session, client.environment, attempt)
+        session.driver_env = .None
         session.disconnected()
+        // A consumer stop or cancellation ends the watch. Only a transport
+        // interruption should carry an order gap into the next connection.
+        if session.feed == .TradeUpdates && (session.sink_failed || result is .Ok(_) || result is .Err(.Cancelled)) {
+            session.trade = .Initial
+            session.recent = Recent {}
+        }
         match result {
             .Ok(_) => return,
             .Err(e) => {
@@ -89,8 +97,22 @@ priv fn send(mut conn: http.WsConn, encoding: Encoding, bytes: [u8], deadline: u
     }
 }
 
+priv fn Session.setting_up(s: Session) -> bool {
+    s.phase == .Authenticating || (s.feed == .TradeUpdates && s.listening && !(s.trade is .Active(_)))
+}
+
+// Use a fixed deadline per setup step. A peer sending heartbeats or other
+// buffered frames must not keep an unconfirmed subscription alive forever.
+priv fn socket_deadline(s: Session, now: u64, setup: u64, probing: bool) -> u64 fails { alpaca.core.Error } {
+    if s.setting_up() {
+        if now >= setup { fail .Timeout }
+        return setup
+    }
+    http.read_deadline(now, if probing { 5000 } else { 20000 })
+}
+
 /// Experimental TLS. WsConn verifies the server and automatically answers control pings.
-/// Timeouts send one active probe before reconnecting. Authentication has its own deadline.
+/// Timeouts send one active probe before reconnecting. Login and Trading subscription confirmation each have a deadline.
 pub layer NativeSocket: Link needs {
     Login, Sink, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Random, std.sys.TlsRoots, tls.Tls, http.HostLookup,
 } {
@@ -101,17 +123,15 @@ pub layer NativeSocket: Link needs {
         let login = session.handshake()?
         let conn = http.WsConn.connect(url, login.headers, .None, http.WsDialConfig {}) catch { e => fail socket_error(e) }
         defer http.WsConn.abort(move conn)
-        let auth_deadline = http.read_deadline(std.sys.Clock.now(), 10000)
-        if login.frame is .Some(bytes) { send(mut conn, encoding, bytes, auth_deadline)? }
+        let setup_deadline = http.read_deadline(std.sys.Clock.now(), 10000)
+        if login.frame is .Some(bytes) { send(mut conn, encoding, bytes, setup_deadline)? }
         let probing = false
         loop {
             if Sink.stopped() { fail .Cancelled }
-            let deadline = if session.phase == .Authenticating { auth_deadline } else {
-                http.read_deadline(std.sys.Clock.now(), if probing { 5000 } else { 20000 })
-            }
+            let deadline = socket_deadline(session, std.sys.Clock.now(), setup_deadline, probing)?
             let incoming = conn.next_event(deadline) catch {
                 http.WsConnError.Transport(.Timeout {}) => {
-                    if probing || session.phase == .Authenticating { fail .Timeout }
+                    if probing || session.setting_up() { fail .Timeout }
                     conn.send_ping([], http.read_deadline(std.sys.Clock.now(), 5000)) catch { e => fail socket_error(e) }
                     probing = true
                     continue
@@ -129,6 +149,7 @@ pub layer NativeSocket: Link needs {
             let batch = inspect_frame(mut session, bytes)?
             if batch.reply is .Some(command) {
                 send(mut conn, encoding, command, http.read_deadline(std.sys.Clock.now(), 5000))?
+                if session.setting_up() { setup_deadline = http.read_deadline(std.sys.Clock.now(), 10000) }
             }
             if !deliver(mut session, batch)? { return }
         }

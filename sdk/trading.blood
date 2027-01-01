@@ -41,15 +41,18 @@ priv fn positive(s: str) -> Option<str> fails { alpaca.core.Error } {
     .Some(alpaca.models.Decimal.positive(s)?.text())
 }
 
-priv fn check_id(id: Option<str>) fails { alpaca.core.Error } {
-    if id is .Some(s) {
-        if s.trim().is_empty() { fail .Invalid }
-        let n: u64 = 0
-        for _ in s.chars() {
-            n += 1
-            if n > 128 { fail .Invalid }
-        }
+/// Alpaca limits a client order ID to 128 characters. Keep the original spelling.
+pub fn validate_client_order_id(id: str) fails { alpaca.core.Error } {
+    if id.trim().is_empty() { fail .Invalid }
+    let n: u64 = 0
+    for _ in id.chars() {
+        n += 1
+        if n > 128 { fail .Invalid }
     }
+}
+
+priv fn check_id(id: Option<str>) fails { alpaca.core.Error } {
+    if id is .Some(s) { validate_client_order_id(s)? }
 }
 
 /// Builds the shared Trading and Broker order fields without floating-point conversions.

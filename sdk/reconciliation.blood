@@ -1,0 +1,33 @@
+namespace alpaca
+
+priv fn Client.single_read(c: Client) -> Client {
+    let once = c
+    let none: Retries = 0
+    once.retries = none
+    once
+}
+
+priv fn check_snapshot(expected: str, actual: Option<str>, status: Option<str>) fails { alpaca.core.Error } {
+    let .Some(id) = actual else { fail .Malformed }
+    let .Some(state) = status else { fail .Malformed }
+    if id != expected || state.trim().is_empty() { fail .Malformed }
+}
+
+/// One read after an ambiguous submission or a stream gap. A missing order
+/// is inconclusive. No error authorizes resubmission.
+pub fn Client.reconcile_order(c: Client, client_order_id: str) -> alpaca.models.trading.Order
+    needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
+    alpaca.trading.validate_client_order_id(client_order_id)?
+    let order = c.single_read().order_by_client_id(client_order_id)?
+    check_snapshot(client_order_id, order.client_order_id, order.status)?
+    order
+}
+
+/// The Broker equivalent stays scoped to this account, including in sandbox.
+pub fn ManagedAccount.reconcile_order(a: ManagedAccount, client_order_id: str) -> alpaca.models.broker.Order
+    needs { alpaca.auth.Provider, alpaca.transport.Timing, http.Client } fails { alpaca.core.Error } {
+    alpaca.trading.validate_client_order_id(client_order_id)?
+    let order = a.client.single_read().for_account(a.id)?.order_by_client_id(client_order_id)?
+    check_snapshot(client_order_id, order.client_order_id, order.status)?
+    order
+}

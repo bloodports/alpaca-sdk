@@ -106,6 +106,11 @@ pub layer Credentials(key: str, secret: str): Login {
 @derive(Copy, Eq)
 pub enum Phase { Offline, Authenticating, Ready, Cancelled }
 
+// Authorization starts a listen request. Only a positive acknowledgement
+// establishes coverage. Retain a gap across any failed reconnect attempts.
+@derive(Copy)
+priv enum TradeState { Initial, Active(Option<alpaca.Environment>), Recovering(Option<alpaca.Environment>) }
+
 priv struct Topic { channel: Channel, symbol: str }
 
 pub struct Session {
@@ -114,6 +119,8 @@ pub struct Session {
     priv phase: Phase = .Offline,
     priv topics: Vec<Topic> = [],
     priv listening: bool = true,
+    priv trade: TradeState = .Initial,
+    priv driver_env: Option<alpaca.Environment> = .None,
     priv capacity: u64,
     priv recent: Recent = Recent {},
     priv sink_failed: bool = false,
@@ -130,11 +137,13 @@ pub fn Session.url(s: Session, env: alpaca.Environment) -> str fails { alpaca.co
 
 pub fn Session.cancel(mut s: Session) {
     s.phase = .Cancelled
+    s.trade = .Initial
     s.topics.clear()
     s.recent = Recent {}
 }
 
 pub fn Session.disconnected(mut s: Session) {
+    if s.trade is .Active(env) { s.trade = .Recovering(env) }
     if s.phase != .Cancelled { s.phase = .Offline }
 }
 
@@ -143,6 +152,11 @@ pub fn Session.handshake(mut s: Session) -> Handshake needs { Login } fails { al
     if s.phase == .Cancelled { fail .Cancelled }
     if s.phase != .Offline { fail .Invalid }
     let login = Login.prepare(s.feed, s.encoding)?
+    // A new environment is a distinct subscription and duplicate window.
+    if s.trade is .Recovering(env) && env != s.driver_env {
+        s.trade = .Initial
+        s.recent = Recent {}
+    }
     login.headers.push(("Content-Type", s.encoding.media()))
     s.phase = .Authenticating
     login
@@ -191,6 +205,7 @@ priv fn listen_message(e: Encoding, enabled: bool) -> Vec<u8> fails { alpaca.cor
 pub fn Session.listen(mut s: Session, enabled: bool) -> Option<Vec<u8>> fails { alpaca.core.Error } {
     if s.phase == .Cancelled { fail .Cancelled }
     if s.feed != .TradeUpdates { fail .Invalid }
+    if !enabled { s.trade = .Initial }
     s.listening = enabled
     if s.phase == .Ready { .Some(listen_message(s.encoding, enabled)?) } else { .None }
 }
@@ -296,7 +311,7 @@ priv fn is_data(mut s: Session, item: Event, mut reply: Option<Vec<u8>>) -> bool
     }
     let trading = s.feed == .TradeUpdates
     if trading {
-        if alpaca.core.text(item.payload, "status")? != "authorized" { fail .Authentication }
+        if item.kind != "authorization" || alpaca.core.text(item.payload, "status")? != "authorized" { fail .Authentication }
     } else {
         let message = alpaca.core.text(item.payload, "msg")?
         if message == "connected" { return false }
@@ -312,12 +327,33 @@ priv fn is_data(mut s: Session, item: Event, mut reply: Option<Vec<u8>>) -> bool
     false
 }
 
+priv fn confirm_trades(mut s: Session, data: std.json.Value) -> Option<TradeSubscription> fails { alpaca.core.Error } {
+    let .Some(streams) = data.get_view("streams") else { fail .Malformed }
+    if !streams.is_array() { fail .Malformed }
+    let found = false
+    for i in 0..streams.len() {
+        let .Some(value) = streams.at_view(i) else { fail .Malformed }
+        let .Some(name) = value.as_str() else { fail .Malformed }
+        if name == "trade_updates" { found = true }
+    }
+    if !s.listening { return .None }
+    if !found { fail .SubscriptionRejected }
+    if s.trade is .Active(_) { return .None }
+    let resumed = s.trade is .Recovering(_)
+    s.trade = .Active(s.driver_env)
+    .Some(TradeSubscription { resumed, environment: s.driver_env })
+}
+
 priv fn inspect_frame(mut s: Session, bytes: [u8]) -> Batch fails { alpaca.core.Error } {
     check_receiving(s)?
     let incoming = decode_frame(s.encoding, bytes, s.feed == .TradeUpdates, s.capacity)?
     let out = Batch {}
     for item in move incoming {
-        if is_data(mut s, item, mut out.reply)? { out.events.push(move item) }
+        if !is_data(mut s, item, mut out.reply)? { continue }
+        if s.feed == .TradeUpdates && item.kind == "listening" {
+            item.trade_subscription = confirm_trades(mut s, item.payload)?
+        }
+        out.events.push(move item)
     }
     out
 }

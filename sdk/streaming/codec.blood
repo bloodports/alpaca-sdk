@@ -98,10 +98,19 @@ pub fn Encoding.decode(e: Encoding, bytes: [u8]) -> std.json.Value fails { alpac
     value
 }
 
+/// Present on the first positive trade_updates acknowledgement per subscription.
+/// A manual driver has no SDK-selected environment.
+@derive(Copy)
+pub struct TradeSubscription {
+    pub resumed: bool,
+    pub environment: Option<alpaca.Environment>,
+}
+
 pub struct Event {
     pub kind: str,
     pub symbol: Option<str>,
     pub payload: std.json.Value,
+    pub trade_subscription: Option<TradeSubscription> = .None,
     /// SSE only. Persist after processing the event if durable replay is needed.
     pub cursor: Option<alpaca.core.Pair> = .None,
 }

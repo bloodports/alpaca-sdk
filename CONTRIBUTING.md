@@ -6,7 +6,7 @@ Use synthetic data. Keep upstream checkouts, real account responses, credentials
 
 ## Local workflow
 
-1. Install Blood 0.0.29, Clang 16 or later and Python 3.11 or later as described in the README. Run `blood pkg fetch` once to populate the package cache from the lockfile.
+1. Install Blood 0.0.30, Clang 16+ on Linux x86-64 or Clang 18+ (Apple Clang 17+) on arm64 and Python 3.11 or later as described in the README. Run `blood pkg fetch` once to populate the package cache from the lockfile.
 2. Make changes under `sdk/` or in the generator. A public type and its companion methods live in the same namespace. Keep host services injectable. Never wire a host network provider into a default example.
 3. Run focused tests such as `blood test sdk/streaming/stream_tests.blood --frozen`. Use `scripts/ci` before review. The project property test fixes its own seed. A global `--seed` filters out ordinary tests on this release.
 4. Include synthetic valid and invalid cases. Check exact strings, omitted versus null fields, unknown versions, mutation safety and cancellation. Include attribution and review the license first if proposing a port.

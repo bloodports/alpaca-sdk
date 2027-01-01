@@ -9,7 +9,7 @@
 
 A native [Blood](https://github.com/anomalyco/blood) SDK for Alpaca Trading, Market Data and Broker. Build requests locally, use typed wire records, page through historical data and consume WebSocket or SSE events. The SDK has no foreign-language runtime dependency.
 
-**Experimental · [SDK v0.1.1](https://github.com/bloodports/alpaca-sdk/releases/tag/v0.1.1) · Blood 0.0.29** · [Upgrade from v0.1.0](docs/releases/v0.1.1.md#upgrade-from-010)
+**Experimental · SDK v0.1.2 in development · Blood 0.0.30** · [Unreleased changes](CHANGELOG.md#unreleased) · [Published v0.1.1](https://github.com/bloodports/alpaca-sdk/releases/tag/v0.1.1)
 
 Use the SDK for offline development and evaluation. Blood is pre-alpha and its TLS and cryptography are unaudited. Testing uses synthetic data only. **Do not use this SDK in production, with real funds or with sensitive customer data.**
 
@@ -19,17 +19,17 @@ This independent [bloodports](https://bloodports.org) project has no affiliation
 
 ## Install
 
-Use Blood **0.0.29**, Clang 16 or later, Git and curl. The installer verifies the official compiler archive on Linux x86-64 (AVX2), Linux arm64 and macOS arm64. Python 3.11+ is needed only for maintenance and CI.
+Use Blood **0.0.30**, Git and curl. Linux x86-64 requires Clang 16 or later. On arm64 use Clang 18+ or Apple Clang 17+. The installer verifies the official compiler archive on Linux x86-64 (AVX2), Linux arm64 and macOS arm64. Python 3.11+ is needed only for maintenance and CI.
 
 ### Try the offline demo
 
-Start with a clean checkout of the tagged version. If you already have v0.1.1 checked out, start at `scripts/install-blood`.
+These commands use the v0.1.2 development branch. For the published package on Blood 0.0.29, see the [v0.1.1 installation instructions](https://github.com/bloodports/alpaca-sdk/tree/v0.1.1#install).
 
 ```sh
-git clone --branch v0.1.1 --depth 1 https://github.com/bloodports/alpaca-sdk.git
+git clone --branch release/0.1.2 --depth 1 https://github.com/bloodports/alpaca-sdk.git
 cd alpaca-sdk
 scripts/install-blood
-export PATH="$HOME/.local/blood-0.0.29:$PATH"
+export PATH="$HOME/.local/blood-0.0.30:$PATH"
 blood pkg fetch
 blood run demo.main --frozen
 ```
@@ -40,18 +40,18 @@ Installation downloads the compiler and the locked packages. The demo itself run
 
 From a checkout, run `scripts/new-consumer "$HOME/my-alpaca-app"` to create a new directory with the SDK, example app, workspace, lockfile and notices. Run `blood run demo.main --frozen` there. Replace `app/main.blood` with the example below to try a single lookup.
 
-To use the Git dependency with Blood 0.0.29, save this standalone `package.blood` in a new directory. Blood fetches the `alpaca` package from the repository’s `sdk` directory. The demo also declares `http` directly because it uses the HTTP stub.
+To use the Git dependency with Blood 0.0.30, save this standalone `package.blood` in a new directory. Blood fetches the `alpaca` package from the repository’s `sdk` directory. The demo also declares `http` directly because it uses the HTTP stub.
 
 ```blood
 Package {
     name: "demo"
-    toolchain: "0.0.29"
+    toolchain: "0.0.30"
     deps: [
         Dep {
             name: "alpaca"
             source: .Git {
                 url: "https://github.com/bloodports/alpaca-sdk.git"
-                tag: "v0.1.1"
+                branch: "release/0.1.2"
                 path: "sdk"
             }
             caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler]
@@ -67,7 +67,7 @@ Package {
 }
 ```
 
-In an existing workspace, put the toolchain pin and grants in `workspace.blood`. Merge grants by target. See the [Blood package guide](https://github.com/anomalyco/blood/blob/v0.0.29/docs/guide/packages.md).
+Commit `package.lock` to pin the resolved branch revision. In an existing workspace, put the toolchain pin and grants in `workspace.blood`. Merge grants by target. See the [Blood package guide](https://github.com/anomalyco/blood/blob/v0.0.30/docs/guide/packages.md).
 
 ### First trade lookup, entirely offline
 
@@ -118,7 +118,7 @@ The [pinned specifications](docs/upstream.json) define **287 operations**, inclu
 
 Inject `alpaca.auth.Keys` for APCA headers, `Basic` for Broker credentials or `Bearer` for an existing access token. The optional `alpaca.auth.exchange` supports client-secret POST and a caller-signed JWT assertion for Broker and Market Data. Reuse the returned token until near expiry. The SDK does not store keys or sign JWTs. Keep credentials in server-side services. Never log prepared requests, stream login frames, signed URLs or raw account data.
 
-The offline pair is `http.Client.Stub` with `alpaca.transport.Offline`. For experimental native HTTP, provide `http.Client.Live`, `alpaca.transport.System` and a `tls.Tls` implementation on Blood 0.0.29. Callers may supply their own HTTP, authentication and timing layers. Keep verification enabled and disable provider-level automatic redirects and retries. [Security guidance](SECURITY.md) explains the trust boundary.
+The offline pair is `http.Client.Stub` with `alpaca.transport.Offline`. For experimental native HTTP, provide `http.Client.Live`, `alpaca.transport.System` and a `tls.Tls` implementation on Blood 0.0.30. Callers may supply their own HTTP, authentication and timing layers. Keep verification enabled and disable provider-level automatic redirects and retries. [Security guidance](SECURITY.md) explains the trust boundary.
 
 Calls fail with `alpaca.core.Error`. A `.Remote` failure carries status, optional numeric code, request ID and rate metadata, without echoing the body. Cancellation, timeout, malformed data and wrong environments are distinct failures. The default is two retries on transient **GET** failures with exponential delay, jitter and server hints. A mutation is attempted once. If its outcome is ambiguous, reconcile by client order ID before taking further action.
 
@@ -141,13 +141,13 @@ scripts/ci
 blood test --release --frozen
 ```
 
-After the one-time dependency fetch, the gate runs offline. It checks generated output and whitespace, verifies the lock, runs Blood check and lint, builds the demo and benchmark, runs the demo and executes native tests. Blood 0.0.29 has no source formatter. [Blood CI](https://github.com/bloodports/alpaca-sdk/actions/workflows/ci.yml) runs on Blacksmith Linux x86-64 for pushes and PRs. Manual dispatch can add Linux arm64 and macOS arm64. The recorded local verification covers Linux x86-64.
+After the one-time dependency fetch, the gate runs offline. It checks generated output and whitespace, verifies the lock, runs Blood check and lint, builds the demo and benchmark, runs the demo and executes native tests. Blood 0.0.30 has no source formatter. [Blood CI](https://github.com/bloodports/alpaca-sdk/actions/workflows/ci.yml) runs on Blacksmith Linux x86-64 for pushes and PRs. Manual dispatch can add Linux arm64 and macOS arm64. The recorded local verification covers Linux x86-64.
 
 ## Offline performance
 
 To measure a branch, open [SDK benchmarks](https://github.com/bloodports/alpaca-sdk/actions/workflows/benchmark.yml) and select **Run workflow**. Choose 5 or 15 processes per SDK, or select **both** to run both sizes on one runner. Optionally include three isolated development build trials per native SDK. The Blacksmith job reports latency, throughput, variation across processes, startup and peak memory. Download the raw JSON and Markdown report from the run. The checked-in comparison below stays unchanged.
 
-The [offline benchmark](benchmarks/README.md) compares Blood to the official Python, TypeScript and Go SDKs and the community Rust SDK `apca` 0.31.0 on identical synthetic inputs. The table shows Blood 0.0.29 median throughput from [Blacksmith run 53056067665](https://github.com/bloodports/alpaca-sdk/actions/runs/53056067665) on one logical AMD EPYC CPU. Each SDK ran in five fresh processes with 125 measured batches per workload. The trade comparison uses Blood’s typed US stock decoder. The last row shows the same frames decoded into generic events.
+The [offline benchmark](benchmarks/README.md) compares Blood to the official Python, TypeScript and Go SDKs and the community Rust SDK `apca` 0.31.0 on identical synthetic inputs. The table shows SDK v0.1.1 median throughput on Blood 0.0.29 from [Blacksmith run 53056067665](https://github.com/bloodports/alpaca-sdk/actions/runs/53056067665) on one logical AMD EPYC CPU. Each SDK ran in five fresh processes with 125 measured batches per workload. The trade comparison uses Blood’s typed US stock decoder. The last row shows the same frames decoded into generic events.
 
 <!-- benchmark-table -->
 | Workload | Blood | alpaca-py | TypeScript | Go | Rust |

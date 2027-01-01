@@ -19,6 +19,7 @@ pub enum Error {
     Transport,
     Disconnected,
     Stream { code: u64 },
+    SubscriptionRejected,
     Backpressure,
     PageCycle,
     PageLimit,

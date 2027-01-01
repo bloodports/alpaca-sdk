@@ -67,7 +67,7 @@ Package {
 }
 ```
 
-Commit `package.lock` to pin the resolved branch revision. In an existing workspace, put the toolchain pin and grants in `workspace.blood`. Merge grants by target. See the [Blood package guide](https://github.com/anomalyco/blood/blob/v0.0.30/docs/guide/packages.md).
+In an existing workspace, put the toolchain pin and grants in `workspace.blood`. Merge grants by target. See the [Blood package guide](https://github.com/anomalyco/blood/blob/v0.0.30/docs/guide/packages.md).
 
 ### First trade lookup, entirely offline
 
@@ -120,7 +120,7 @@ Inject `alpaca.auth.Keys` for APCA headers, `Basic` for Broker credentials or `B
 
 The offline pair is `http.Client.Stub` with `alpaca.transport.Offline`. For experimental native HTTP, provide `http.Client.Live`, `alpaca.transport.System` and a `tls.Tls` implementation on Blood 0.0.30. Callers may supply their own HTTP, authentication and timing layers. Keep verification enabled and disable provider-level automatic redirects and retries. [Security guidance](SECURITY.md) explains the trust boundary.
 
-Calls fail with `alpaca.core.Error`. A `.Remote` failure carries status, optional numeric code, request ID and rate metadata, without echoing the body. Cancellation, timeout, malformed data and wrong environments are distinct failures. The default is two retries on transient **GET** failures with exponential delay, jitter and server hints. A mutation is attempted once. If its outcome is ambiguous, reconcile by client order ID before taking further action.
+Calls fail with `alpaca.core.Error`. A `.Remote` failure carries status, optional numeric code, request ID and rate metadata, without echoing the body. Cancellation, timeout, malformed data and wrong environments are distinct failures. The default is two retries on transient **GET** failures with exponential delay, jitter and server hints. A mutation is attempted once. If an order submission has an ambiguous outcome, keep its original client order ID. Call `client.reconcile_order(id)?` for Trading or `account.reconcile_order(id)?` for a managed Broker account. Each makes one GET with no retries, checks the returned ID and requires a status. A 404 leaves the outcome unresolved. Never use it as a signal to resubmit.
 
 ## Streaming
 
@@ -131,6 +131,14 @@ For US stock feeds, [`decode_stock_frame(encoding, bytes, capacity)`](examples/s
 With your own socket driver, call `Session.receive_stocks(bytes)?` and send any returned `reply`. It shares authentication, subscription state and replay detection with `Session.receive`. The built-in `Session.run` continues to use the generic `Sink`.
 
 Use `Credentials` for a WebSocket login frame. Market Data also accepts `UpgradeHeaders` with an HTTP credential provider. It sends authentication only in the opening handshake. Use `Replay` or `Chunks` for fixtures. The experimental `NativeSocket` and `NativeEvents` layers use Blood's WebSocket and HTTP streaming transports. For SSE, call the builder’s `events()?` and use its `decode_event(item)?` inside a sink. `Events.checkpoint()` reports the last cursor after successful delivery. Bounded time queries preserve both endpoints on reconnect. On a slow-reader warning, the stream stops before the next record and attempts bounded replay. Without a starting point or remaining retries, it reports `.Backpressure`. Reconnects cannot guarantee complete history or exactly-once delivery. See [protocol examples and tests](sdk/streaming/stream_tests.blood) and [native wiring](sdk/streaming/adapters_tests.blood).
+
+### Recover an order after a disconnect
+
+The [offline example](examples/recovery.blood) simulates an order filling between two connections. Add `alpaca.streaming.ReconcileOrder(client, id)` alongside your `Sink` and implement `alpaca.streaming.OrderRecovery`. Use the same account and environment for HTTP and the Trading socket.
+
+On a healthy stream there is no lookup. After a gap the wrapper waits for a fresh `trade_updates` confirmation, then makes one GET. The `recovered` callback receives the snapshot or lookup error separately from real stream events. Return `true` to keep listening or `false` to finish. The snapshot cannot reconstruct missed executions. The SDK never submits or replaces an order during recovery.
+
+The native driver allows ten seconds for confirmation. If Alpaca omits the requested stream from its reply, the SDK returns `.SubscriptionRejected`. Manual drivers can check `Event.trade_subscription` for a resumed subscription and choose when to reconcile. See [recovery behavior and limits](docs/COVERAGE.md#order-recovery).
 
 ## Verify
 

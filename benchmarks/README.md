@@ -50,6 +50,22 @@ The v0.1.2 candidate built and serialized 9.23 million orders/s with five proces
 
 The [earlier v0.1.1 candidate](https://github.com/bloodports/alpaca-sdk/actions/runs/52850512982) at `148b4ad` used Blood 0.0.28 and measured 6,316,776 orders/s. After upgrading to Blood 0.0.29 and inlining the private positive-decimal wrapper, the [v0.1.1 release benchmark](https://github.com/bloodports/alpaca-sdk/actions/runs/53056067665) at `130ae51` measured 9,559,016 orders/s (+51.3%).
 
+### Paired check on one local CPU
+
+To check whether the hosted differences repeated on a single machine, we ran the two Blood versions back-to-back on one logical AMD EPYC 9V74 CPU with Debian Clang 19.1.7. Each of two sessions ran 20 pairs of fresh processes, alternating which version started first. Both sessions produced identical executable hashes for each revision. These local samples are separate from the Blacksmith results and graphics.
+
+| Throughput change from v0.1.1 | [First 20 pairs](paired/0.1.1-0.1.2-a.json) | [Second 20 pairs](paired/0.1.1-0.1.2-b.json) |
+|---|---:|---:|
+| JSON bars | −3.1% | −1.5% |
+| Orders serialized | −0.8% | −2.5% |
+| Paginated bars | −5.1% | +0.7% |
+| Typed trades | −0.6% | −5.2% |
+| Generic trades | +4.9% | +6.9% |
+
+Each entry is the median of 20 percentage changes. Within each pair we divide the previous median batch time by the candidate median batch time, subtract one and multiply by 100. Positive values mean higher throughput. Every workload showed both increases and decreases across pairs. For example, typed trade throughput ranged from 37.7% lower to 61.6% higher. The wide spread limits how precisely we can estimate a change.
+
+[Verify the saved pairs or repeat the experiment](#repeat-the-paired-check).
+
 ## Typed stock dispatch
 
 The five-process and 15-process suites ran sequentially on one Blacksmith runner with the same binaries and inputs. Each process contributed 25 timed batches of 1,024 trades per path. Values are pooled median rates in millions of trades per second. Parentheses show the slowest and fastest process medians.
@@ -141,6 +157,19 @@ python3 benchmarks/build_times.py --check
 Use `--rounds 15` for a longer run. To deliberately replace the checked-in baseline, run `benchmarks/run` without arguments. This updates the raw data, report and root README table. Use `python3 benchmarks/run.py --summary-only` to regenerate the tables from existing measurements.
 
 The online step fetches the three commits into scratch. Python packages are pinned in `requirements.txt`, the TypeScript checkout supplies its npm lock, and the Go checkout supplies go.mod and go.sum. The source build of alpaca-py uses a dynamic version, so the commit is the identifier. The Go toolchain archive is checksum-verified. The offline build uses a Go overlay to expose the SDK's private message dispatcher to the harness without changing the reference checkout. The setup script installs rustc 1.94.0 via rustup and fetches the crates in `rust/Cargo.lock`. These runtimes are only needed for benchmarking.
+
+### Repeat the paired check
+
+The [paired runner](release_pairs.py) builds each revision in its own temporary directory and runs both release binaries on the same fixtures. To check the archived timings without compilers or network access, run the first command below. It also prints the full range for each session.
+
+To take new measurements on Linux x86-64, use a clone with both revisions available. Install Blood 0.0.29 and 0.0.30 with the installer from each revision and populate their package caches with `blood pkg fetch`. The default compiler directories are `~/.local/blood-0.0.29` and `~/.local/blood-0.0.30`. Use `--compilers` to select a different parent directory. Run `benchmarks/fixtures.py` with the benchmark Python dependencies to prepare `build/pages.ndjson`.
+
+```sh
+python3 benchmarks/release_pairs.py --check benchmarks/paired/0.1.1-0.1.2-*.json
+python3 benchmarks/release_pairs.py --measure v0.1.1 117390c10401d505f67b764db24acabe96d2a0c5
+```
+
+Use only trusted revisions. The measurement writes `build/release-pairs.json` by default. Set `--output` to a different file for each repeat.
 
 ## Method
 

@@ -3,6 +3,7 @@
 ## Unreleased
 
 * Move the compiler and all eight first-party dependency pins to Blood 0.0.30. On Linux arm64 and macOS arm64, use Clang 18+ or Apple Clang 17+. The Linux x86-64 minimum stays at Clang 16.
+* Add `Client.reconcile_order` and `ManagedAccount.reconcile_order`. Both issue a single GET, verify the exact client order ID and require a nonblank status. An ambiguous response or a missing order never triggers another submission.
 
 ## 0.1.1 — Experimental
 

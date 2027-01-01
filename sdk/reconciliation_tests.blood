@@ -1,0 +1,65 @@
+namespace alpaca
+
+test "Trading reconciliation uses one exact client ID and preserves the wire amounts and time" {
+    provide { http.Client.Stub(.empty()), alpaca.auth.Keys("mock", "only"), alpaca.transport.Offline } {
+        http.ClientStubCtrl.on_get("/v2/orders:by_client_order_id", 200,
+            r#"{"client_order_id":"a+1/x y","status":"partially_filled","filled_qty":"0.000000001","filled_avg_price":"101.0400","updated_at":"2026-01-01T00:00:00.123456789Z"}"#)
+        let order = Client.paper().reconcile_order("a+1/x y")?
+        assert order.status == .Some("partially_filled")
+        assert order.filled_qty == .Some("0.000000001")
+        assert order.filled_avg_price == .Some("101.0400")
+        assert order.updated_at == .Some("2026-01-01T00:00:00.123456789Z")
+        let sent = http.ClientStubCtrl.requests()
+        assert sent.len() == 1 && sent[0].method == .Get
+        assert sent[0].url == "https://paper-api.alpaca.markets/v2/orders:by_client_order_id?client_order_id=a%2B1%2Fx%20y"
+        assert sent[0].headers.get("APCA-API-KEY-ID") == .Some("mock")
+    }
+}
+
+test "Broker reconciliation keeps the managed account scope and unknown status" {
+    provide { http.Client.Stub(.empty()), alpaca.auth.Basic("mock", "only"), alpaca.transport.Offline } {
+        let a = Client.broker_sandbox().for_account("managed")?
+        http.ClientStubCtrl.on_get("/v1/trading/accounts/managed/orders:by_client_order_id", 200,
+            r#"{"client_order_id":"my+id","status":"new_state","filled_qty":"1.000000000"}"#)
+        let order = a.reconcile_order("my+id")?
+        assert order.status == .Some("new_state") && order.filled_qty == .Some("1.000000000")
+        let sent = http.ClientStubCtrl.requests()
+        assert sent.len() == 1 && sent[0].method == .Get
+        assert sent[0].url == "https://broker-api.sandbox.alpaca.markets/v1/trading/accounts/managed/orders:by_client_order_id?client_order_id=my%2Bid"
+        assert sent[0].headers.get("Authorization") is .Some(_)
+    }
+}
+
+test "reconciliation never guesses success from a different or incomplete order" {
+    for body in [
+        r#"{"status":"filled"}"#, r#"{"client_order_id":"other","status":"filled"}"#,
+        r#"{"client_order_id":"id","status":" "}"#, r#"{"client_order_id":"id","status":null}"#,
+    ] {
+        provide { http.Client.Stub(.empty()), alpaca.auth.Bearer("mock"), alpaca.transport.Offline } {
+            http.ClientStubCtrl.on_get("/v2/orders:by_client_order_id", 200, body)
+            http.ClientStubCtrl.on_get("/v1/trading/accounts/m/orders:by_client_order_id", 200, body)
+            assert (try Client.paper().reconcile_order("id")) is .Err(.Malformed)
+            let a = Client.broker_sandbox().for_account("m")?
+            assert (try a.reconcile_order("id")) is .Err(.Malformed)
+            assert http.ClientStubCtrl.request_count() == 2
+        }
+    }
+}
+
+test "reconciliation validates client IDs and never retries an inconclusive read" {
+    provide { http.Client.Stub(.empty()), alpaca.auth.Bearer("mock"), alpaca.transport.Offline } {
+        let a = Client.broker_sandbox().for_account("m")?
+        let c = Client.paper()
+        let long = ""
+        for _ in 0..129 { long.push("x") }
+        assert (try c.reconcile_order("  ")) is .Err(.Invalid)
+        assert (try a.reconcile_order(long)) is .Err(.Invalid)
+        assert (try Client.data().reconcile_order("id")) is .Err(.WrongEnvironment)
+        assert http.ClientStubCtrl.request_count() == 0
+        http.ClientStubCtrl.set_default_reply(.Some(.Err(.Timeout(.Total))))
+        assert (try a.reconcile_order("id")) is .Err(.Timeout)
+        assert (try c.reconcile_order("id")) is .Err(.Timeout)
+        assert http.ClientStubCtrl.request_count() == 2
+        for req in http.ClientStubCtrl.requests() { assert req.method == .Get }
+    }
+}
